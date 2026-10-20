@@ -1,0 +1,79 @@
+"""Postgres-backed work queue contracts."""
+
+from datetime import datetime
+from enum import StrEnum
+from typing import Annotated, Any, Literal
+
+from pydantic import Field
+
+from ..common import ApiError, Contract
+
+
+class JobStatus(StrEnum):
+    QUEUED = "queued"
+    RUNNING = "running"
+    SUCCEEDED = "succeeded"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+
+
+class JobKind(StrEnum):
+    PROCESS_DOCUMENT = "process_document"
+    EXPORT = "export"
+    WEBHOOK_DELIVERY = "webhook_delivery"
+
+
+class RetryPolicy(Contract):
+    max_attempts: int = Field(3, ge=1)
+    base_delay_s: float = Field(5.0, ge=0)
+    factor: float = Field(2.0, ge=1)
+    max_delay_s: float = Field(300.0, ge=0)
+    stale_after_s: float = Field(900.0, gt=0)  # a running job with no heartbeat is reclaimed
+
+    def delay_for(self, attempt: int) -> float:
+        """Delay before retry after the given (1-based) failed attempt."""
+        return min(self.max_delay_s, self.base_delay_s * self.factor ** max(0, attempt - 1))
+
+
+class ProcessDocumentJob(Contract):
+    kind: Literal["process_document"] = "process_document"
+    document_id: str
+    run_id: str
+    user_id: str
+
+
+class ExportJob(Contract):
+    kind: Literal["export"] = "export"
+    document_id: str
+    result_id: str
+    format: str
+    user_id: str
+
+
+class WebhookDeliveryJob(Contract):
+    kind: Literal["webhook_delivery"] = "webhook_delivery"
+    endpoint_id: str
+    event_type: str
+    body: dict[str, Any]
+
+
+JobPayload = Annotated[
+    ProcessDocumentJob | ExportJob | WebhookDeliveryJob, Field(discriminator="kind")
+]
+
+
+class Job(Contract):
+    job_id: str
+    kind: JobKind
+    status: JobStatus = JobStatus.QUEUED
+    priority: int = 0
+    payload: JobPayload
+    idempotency_key: str | None = None
+    attempts: int = 0
+    max_attempts: int = 3
+    run_after: datetime
+    locked_by: str | None = None
+    locked_at: datetime | None = None
+    last_error: ApiError | None = None
+    created_at: datetime
+    updated_at: datetime

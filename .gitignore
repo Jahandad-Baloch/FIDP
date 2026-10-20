@@ -1,0 +1,11 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+new_files/
+fidp_fixes/
+# Virtual environments
+.venv

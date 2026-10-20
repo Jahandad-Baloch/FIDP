@@ -1,0 +1,207 @@
+"""SQLAlchemy 2.0 tables.
+Contract models are stored as JSON/JSONB blobs; hot filter columns are real columns."""
+
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import BigInteger, Float, ForeignKey, Index, Integer, String, Text, UniqueConstraint
+from sqlalchemy.orm import Mapped, mapped_column
+
+from .base import Base, JSONType, UtcDateTime
+
+PK = dict(primary_key=True)
+
+
+class UserRow(Base):
+    __tablename__ = "users"
+    user_id: Mapped[str] = mapped_column(String(64), **PK)
+    display_name: Mapped[str] = mapped_column(String(200))
+    email: Mapped[str | None] = mapped_column(String(320), nullable=True, unique=True)
+    org_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    role: Mapped[str] = mapped_column(String(16), default="admin")
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime)
+
+
+class UserSettingsRow(Base):
+    __tablename__ = "user_settings"
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.user_id"), primary_key=True)
+    default_document_type: Mapped[str] = mapped_column(String(32), default="auto")
+    llm: Mapped[dict] = mapped_column(JSONType)
+    hitl: Mapped[dict] = mapped_column(JSONType)
+    ui: Mapped[dict] = mapped_column(JSONType)
+    updated_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+
+
+class CredentialRow(Base):
+    __tablename__ = "provider_credentials"
+    credential_id: Mapped[str] = mapped_column(String(64), **PK)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.user_id"), index=True)
+    provider: Mapped[str] = mapped_column(String(32))
+    label: Mapped[str] = mapped_column(String(200))
+    encrypted_key: Mapped[str] = mapped_column(Text)  # Fernet token
+    last4: Mapped[str] = mapped_column(String(4))
+    status: Mapped[str] = mapped_column(String(16), default="active")
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime)
+
+
+class DocumentRow(Base):
+    __tablename__ = "documents"
+    document_id: Mapped[str] = mapped_column(String(64), **PK)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.user_id"))
+    filename: Mapped[str] = mapped_column(String(500))
+    size_bytes: Mapped[int] = mapped_column(BigInteger)
+    sha256: Mapped[str] = mapped_column(String(64))
+    mime_type: Mapped[str] = mapped_column(String(100), default="application/pdf")
+    source_artifact_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    batch_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    priority: Mapped[int] = mapped_column(Integer, default=0)
+    page_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    requested_type: Mapped[str] = mapped_column(String(32), default="auto")
+    detected_type: Mapped[dict | None] = mapped_column(JSONType, nullable=True)
+    status: Mapped[str] = mapped_column(String(24), default="uploaded")
+    current_run_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    current_result_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    current_result_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    review_summary: Mapped[dict | None] = mapped_column(JSONType, nullable=True)
+    uploaded_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    updated_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    error: Mapped[dict | None] = mapped_column(JSONType, nullable=True)
+    deleted_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+    __table_args__ = (
+        Index("ix_documents_user_status", "user_id", "status"),
+        Index("ix_documents_user_sha", "user_id", "sha256"),
+    )
+
+
+class RunRow(Base):
+    __tablename__ = "runs"
+    run_id: Mapped[str] = mapped_column(String(64), **PK)
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.document_id"), index=True)
+    config: Mapped[dict] = mapped_column(JSONType)  # RunConfigSnapshot
+    status: Mapped[str] = mapped_column(String(24), default="pending")
+    started_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+    finished_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+    parent_run_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    triggered_by: Mapped[str] = mapped_column(String(64), default="system")
+    trace_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    error: Mapped[dict | None] = mapped_column(JSONType, nullable=True)
+
+
+class RunNodeRow(Base):
+    __tablename__ = "run_nodes"
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    run_id: Mapped[str] = mapped_column(ForeignKey("runs.run_id"), index=True)
+    node_id: Mapped[str] = mapped_column(String(64))
+    kind: Mapped[str] = mapped_column(String(32))
+    status: Mapped[str] = mapped_column(String(24), default="pending")
+    attempt: Mapped[int] = mapped_column(Integer, default=1)
+    started_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+    ended_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+    metrics: Mapped[dict | None] = mapped_column(JSONType, nullable=True)
+    error: Mapped[dict | None] = mapped_column(JSONType, nullable=True)
+    artifact_refs: Mapped[list] = mapped_column(JSONType, default=list)
+    trace_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    __table_args__ = (UniqueConstraint("run_id", "node_id", "attempt"),)
+
+
+class ArtifactRow(Base):
+    __tablename__ = "artifacts"
+    artifact_id: Mapped[str] = mapped_column(String(64), **PK)
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.document_id"), index=True)
+    run_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    kind: Mapped[str] = mapped_column(String(32))
+    storage_uri: Mapped[str] = mapped_column(Text)
+    sha256: Mapped[str] = mapped_column(String(64))
+    size_bytes: Mapped[int] = mapped_column(BigInteger)
+    content_type: Mapped[str] = mapped_column(String(100))
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    meta: Mapped[dict] = mapped_column(JSONType, default=dict)
+
+
+class ResultRow(Base):
+    __tablename__ = "results"
+    result_id: Mapped[str] = mapped_column(String(64), **PK)
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.document_id"), index=True)
+    run_id: Mapped[str] = mapped_column(String(64))
+    version: Mapped[int] = mapped_column(Integer)
+    parent_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    document_type: Mapped[str] = mapped_column(String(32))
+    schema_version: Mapped[str] = mapped_column(String(16))
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    created_by: Mapped[str] = mapped_column(String(64))
+    document_info: Mapped[dict] = mapped_column(JSONType)
+    extraction: Mapped[dict] = mapped_column(JSONType)
+    validation: Mapped[dict] = mapped_column(JSONType)
+    field_meta: Mapped[dict] = mapped_column(JSONType)
+    node_ids: Mapped[dict] = mapped_column(JSONType)
+    provenance: Mapped[dict] = mapped_column(JSONType)
+    approval: Mapped[dict] = mapped_column(JSONType)
+    __table_args__ = (UniqueConstraint("document_id", "version"),)
+
+
+class CorrectionRow(Base):
+    __tablename__ = "corrections"
+    id: Mapped[str] = mapped_column(String(64), **PK)
+    document_id: Mapped[str] = mapped_column(ForeignKey("documents.document_id"), index=True)
+    result_id: Mapped[str] = mapped_column(ForeignKey("results.result_id"), index=True)
+    kind: Mapped[str] = mapped_column(String(8), default="value")
+    pointer: Mapped[str] = mapped_column(Text)
+    node_id: Mapped[str] = mapped_column(String(32))
+    op: Mapped[str] = mapped_column(String(16))
+    old: Mapped[Any] = mapped_column(JSONType, nullable=True)
+    new: Mapped[Any] = mapped_column(JSONType, nullable=True)
+    user_id: Mapped[str] = mapped_column(String(64))
+    at: Mapped[datetime] = mapped_column(UtcDateTime)
+    reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class JobRow(Base):
+    __tablename__ = "jobs"
+    job_id: Mapped[str] = mapped_column(String(64), **PK)
+    kind: Mapped[str] = mapped_column(String(32))
+    status: Mapped[str] = mapped_column(String(16), default="queued")
+    priority: Mapped[int] = mapped_column(Integer, default=0)
+    payload: Mapped[dict] = mapped_column(JSONType)
+    idempotency_key: Mapped[str | None] = mapped_column(String(200), nullable=True, unique=True)
+    attempts: Mapped[int] = mapped_column(Integer, default=0)
+    max_attempts: Mapped[int] = mapped_column(Integer, default=3)
+    run_after: Mapped[datetime] = mapped_column(UtcDateTime)
+    locked_by: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    locked_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+    last_error: Mapped[dict | None] = mapped_column(JSONType, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    updated_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    __table_args__ = (Index("ix_jobs_claim", "status", "run_after", "priority"),)
+
+
+class LlmCallRow(Base):
+    __tablename__ = "llm_calls"
+    call_id: Mapped[str] = mapped_column(String(64), **PK)
+    user_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    document_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    run_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    node_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    provider: Mapped[str] = mapped_column(String(32))
+    model: Mapped[str] = mapped_column(String(100))
+    prompt_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    tokens_in: Mapped[int] = mapped_column(Integer, default=0)
+    tokens_out: Mapped[int] = mapped_column(Integer, default=0)
+    tokens_cached: Mapped[int] = mapped_column(Integer, default=0)
+    cost_usd: Mapped[float | None] = mapped_column(Float, nullable=True)
+    latency_ms: Mapped[int] = mapped_column(Integer, default=0)
+    status: Mapped[str] = mapped_column(String(8), default="success")
+    error: Mapped[dict | None] = mapped_column(JSONType, nullable=True)
+    trace_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    span_id: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    started_at: Mapped[datetime] = mapped_column(UtcDateTime, index=True)
+
+
+class AuditEventRow(Base):
+    __tablename__ = "audit_events"
+    event_id: Mapped[str] = mapped_column(String(64), **PK)
+    at: Mapped[datetime] = mapped_column(UtcDateTime, index=True)
+    user_id: Mapped[str] = mapped_column(String(64), index=True)
+    action: Mapped[str] = mapped_column(String(32))
+    target_type: Mapped[str] = mapped_column(String(32))
+    target_id: Mapped[str] = mapped_column(String(64))
+    details: Mapped[dict] = mapped_column(JSONType, default=dict)

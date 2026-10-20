@@ -1,0 +1,235 @@
+"""Scalar alignment: find where a single value (balance, name, date, id) is printed.
+Scored by match quality x context (label proximity, region), with explicit ambiguity handling."""
+
+import re
+from dataclasses import dataclass, field
+
+from fidp_contracts.alignment import AlignerConfig, ScalarBinding
+from fidp_contracts.layout import WordRegion
+from fidp_contracts.provenance import LinkStatus
+
+from .forms import (
+    amounts_equal,
+    date_match,
+    id_similarity,
+    norm_text,
+    parse_partial_date,
+    text_similarity,
+    to_date,
+    to_decimal,
+)
+from .view import LayoutView
+
+
+@dataclass
+class Cand:
+    word_ids: list[str]
+    page: int
+    line_idx: int
+    x0: float
+    quality: float
+    origin: str  # scan | kv | kv_mismatch
+    context: float = 0.8
+    note: str | None = None
+    score: float = 0.0
+    bbox: tuple = (0, 0, 0, 0)
+
+
+@dataclass
+class ScalarResult:
+    status: LinkStatus
+    confidence: float | None
+    word_ids: list[str] = field(default_factory=list)
+    candidates: list[list[str]] = field(default_factory=list)
+    note: str | None = None
+
+
+def _label_lines(view: LayoutView, patterns: list[str]) -> list[tuple[int, int]]:
+    if not patterns:
+        return []
+    rx = [re.compile(p) for p in patterns]
+    return [
+        (l.page, l.idx)
+        for l in view.layout.lines
+        if l.region not in (WordRegion.FURNITURE,) and any(r.search(norm_text(l.text)) for r in rx)
+    ]
+
+
+def _context(binding, label_lines, page, idx) -> float:
+    if not binding.label_patterns:
+        return 0.8
+    for p, i in label_lines:
+        if p == page and i == idx:
+            return 1.0
+    for p, i in label_lines:
+        if p == page and 0 < idx - i <= 2:
+            return 0.9
+    return 0.4
+
+
+def _make(view, wids, quality, origin, binding, label_lines, note=None) -> Cand:
+    ws = [view.word[i] for i in wids]
+    c = Cand(
+        wids,
+        ws[0].page,
+        view.line_idx(ws[0]),
+        ws[0].bbox[0],
+        quality,
+        origin,
+        _context(binding, label_lines, ws[0].page, view.line_idx(ws[0])),
+        note,
+        bbox=(
+            min(w.bbox[0] for w in ws),
+            min(w.bbox[1] for w in ws),
+            max(w.bbox[2] for w in ws),
+            max(w.bbox[3] for w in ws),
+        ),
+    )
+    if binding.avoid_table and any(w.region == WordRegion.TABLE for w in ws):
+        c.context *= 0.5
+    return c
+
+
+def collect(view: LayoutView, binding: ScalarBinding, value, cfg: AlignerConfig) -> list[Cand]:
+    labels = _label_lines(view, binding.label_patterns)
+    out: list[Cand] = []
+    t = binding.type
+    if t == "amount":
+        v = to_decimal(value)
+        if v is None:
+            return out
+        for kv in view.layout.key_values:
+            if binding.label_patterns and any(
+                re.search(p, kv.label_norm) for p in binding.label_patterns
+            ):
+                pdf = to_decimal(kv.value)
+                if pdf is not None and amounts_equal(pdf, v, cfg.amount):
+                    out.append(_make(view, kv.value_word_ids, 1.0, "kv", binding, labels))
+                else:
+                    out.append(
+                        _make(
+                            view,
+                            kv.value_word_ids,
+                            0.45,
+                            "kv_mismatch",
+                            binding,
+                            labels,
+                            f"value differs: pdf={kv.value}",
+                        )
+                    )
+        for w in view.amount_index().get(abs(v), []):
+            if w.region not in (WordRegion.FURNITURE, WordRegion.TABLE_HEADER):
+                out.append(_make(view, [w.id], 1.0, "scan", binding, labels))
+    elif t == "date":
+        d = to_date(value)
+        for ln in view.layout.lines:
+            if ln.region in (WordRegion.FURNITURE, WordRegion.TABLE_HEADER):
+                continue
+            ws = [view.word[i] for i in ln.word_ids]
+            for a in range(len(ws)):
+                for b in range(a + 1, min(a + 4, len(ws)) + 1):
+                    ok, full = date_match(
+                        parse_partial_date(" ".join(w.text for w in ws[a:b]), cfg.date), d
+                    )
+                    if ok and (full or binding.allow_partial):
+                        out.append(
+                            _make(
+                                view,
+                                [w.id for w in ws[a:b]],
+                                1.0 if full else 0.7,
+                                "scan",
+                                binding,
+                                labels,
+                                None if full else "year not printed",
+                            )
+                        )
+        out = _drop_subsets(out)
+    else:  # text | id
+        target = str(value)
+        n = max(1, len(norm_text(target).split()))
+        sim = id_similarity if t == "id" else text_similarity
+        for seg in view.layout.segments:
+            ln = view.line[seg.line]
+            if ln.region in (WordRegion.FURNITURE, WordRegion.TABLE_HEADER):
+                continue
+            ws = [view.word[i] for i in seg.word_ids]
+            best = (0.0, 0, 0)
+            for size in range(max(1, n - 1), n + 2):
+                for a in range(0, len(ws) - size + 1):
+                    s = sim(target, " ".join(w.text for w in ws[a : a + size]))
+                    if s > best[0] + 1e-9:
+                        best = (s, a, a + size)
+            if best[0] >= cfg.scalar_min:
+                out.append(
+                    _make(
+                        view,
+                        [w.id for w in ws[best[1] : best[2]]],
+                        best[0],
+                        "scan",
+                        binding,
+                        labels,
+                    )
+                )
+    return out
+
+
+def _drop_subsets(cands: list[Cand]) -> list[Cand]:
+    keep = []
+    for c in cands:
+        s = set(c.word_ids)
+        if not any(o is not c and s < set(o.word_ids) and o.quality >= c.quality for o in cands):
+            keep.append(c)
+    return keep
+
+
+def _dist(c: Cand, near) -> float:
+    page, rect = near
+    cy, ny = (c.bbox[1] + c.bbox[3]) / 2, (rect[1] + rect[3]) / 2
+    return abs(c.page - page) * 10_000 + abs(cy - ny)
+
+
+def align_scalar(
+    view: LayoutView,
+    binding: ScalarBinding,
+    value,
+    cfg: AlignerConfig,
+    evidence_lines: set[str] | None = None,
+    prefer_near=None,
+) -> ScalarResult:
+    cands = collect(view, binding, value, cfg)
+    cands = [c for c in cands if c.quality >= cfg.scalar_min or c.origin == "kv_mismatch"]
+    if not cands:
+        return ScalarResult(LinkStatus.UNLINKED, None, note="value not found in layout")
+    for c in cands:
+        c.score = c.quality * (0.5 + 0.5 * c.context)
+        if evidence_lines and view.word[c.word_ids[0]].line in evidence_lines:
+            c.score = min(1.0, c.score + cfg.weights.evidence_boost)
+    cands.sort(key=lambda c: (-c.score, c.page, c.line_idx, c.x0))
+    top = cands[0]
+    near = [
+        c
+        for c in cands
+        if top.score - c.score <= cfg.ambiguity_margin and c.word_ids != top.word_ids
+    ]
+    near = [top] + near
+
+    if len(near) > 1 and binding.repeat_policy == "ambiguous" and prefer_near is None:
+        return ScalarResult(
+            LinkStatus.AMBIGUOUS,
+            None,
+            candidates=[c.word_ids for c in near[: cfg.max_ambiguous_candidates]],
+            note=f"{len(near)} equally plausible locations",
+        )
+    chosen = min(
+        near,
+        key=(lambda c: _dist(c, prefer_near))
+        if prefer_near
+        else (lambda c: (c.page, c.line_idx, c.x0)),
+    )
+    exact = chosen.origin in ("kv", "scan") and chosen.quality >= cfg.exact_text
+    return ScalarResult(
+        LinkStatus.EXACT if exact else LinkStatus.FUZZY,
+        round(min(0.99, chosen.score), 4),
+        chosen.word_ids,
+        note=chosen.note,
+    )

@@ -1,0 +1,83 @@
+"""Queue-level contracts: one DocumentRecord per uploaded file."""
+
+from datetime import datetime
+from enum import StrEnum
+
+from .common import ApiError, Confidence, Contract
+from .doctypes import DocumentType, DocumentTypeChoice
+
+
+class DocumentStatus(StrEnum):
+    UPLOADED = "uploaded"
+    QUEUED = "queued"
+    PROCESSING = "processing"
+    NEEDS_REVIEW = "needs_review"
+    IN_REVIEW = "in_review"
+    APPROVED = "approved"
+    EXPORTED = "exported"
+    FAILED = "failed"
+    CANCELLED = "cancelled"
+
+
+S = DocumentStatus
+ALLOWED_TRANSITIONS: dict[DocumentStatus, set[DocumentStatus]] = {
+    S.UPLOADED: {S.QUEUED, S.CANCELLED},
+    S.QUEUED: {S.PROCESSING, S.CANCELLED},
+    S.PROCESSING: {S.NEEDS_REVIEW, S.APPROVED, S.FAILED, S.CANCELLED},
+    S.NEEDS_REVIEW: {S.IN_REVIEW, S.QUEUED, S.APPROVED},  # QUEUED = re-run
+    S.IN_REVIEW: {S.NEEDS_REVIEW, S.APPROVED, S.QUEUED},
+    S.APPROVED: {S.EXPORTED, S.IN_REVIEW, S.QUEUED},
+    S.EXPORTED: {S.IN_REVIEW, S.QUEUED},
+    S.FAILED: {S.QUEUED},
+    S.CANCELLED: {S.QUEUED},
+}
+
+
+def can_transition(src: DocumentStatus, dst: DocumentStatus) -> bool:
+    return dst in ALLOWED_TRANSITIONS[src]
+
+
+class DetectedType(Contract):
+    type: DocumentType
+    confidence: Confidence
+    method: str = "heuristic"  # heuristic | llm | manual
+
+
+class ReviewSummary(Contract):
+    pending: int = 0  # distinct items needing review
+    low_confidence: int = 0
+    ambiguous: int = 0
+    unlinked: int = 0
+    failed_checks: int = 0
+
+
+class DocumentRecord(Contract):
+    """Operational data only. What the document *says* lives in DocumentInfo (result)."""
+
+    document_id: str
+    user_id: str
+    filename: str
+    size_bytes: int
+    sha256: str
+    mime_type: str = "application/pdf"
+    source_artifact_id: str | None = None
+    batch_id: str | None = None
+    priority: int = 0
+    page_count: int | None = None
+    requested_type: DocumentTypeChoice = "auto"
+    detected_type: DetectedType | None = None
+    status: DocumentStatus = DocumentStatus.UPLOADED
+    current_run_id: str | None = None
+    current_result_id: str | None = None
+    current_result_version: int | None = None
+    review_summary: ReviewSummary | None = None
+    uploaded_at: datetime
+    updated_at: datetime
+    error: ApiError | None = None
+    deleted_at: datetime | None = None  # soft delete
+
+    @property
+    def effective_type(self) -> DocumentType | None:
+        if self.requested_type != "auto":
+            return DocumentType(self.requested_type)
+        return self.detected_type.type if self.detected_type else None
