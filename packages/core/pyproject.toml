@@ -1,12 +1,17 @@
-
 [project]
 name = "fidp-core"
 version = "0.1.0"
-description = ""
-requires-python = ">=3.12"
+description = "Framework-free FIDP domain logic: geometry, alignment, doctype plugins, review"
+requires-python = ">=3.12,<3.14"
 dependencies = [
+    "fidp-contracts",
     "pydantic>=2.7.0",
+    "rapidfuzz>=3.9.0",
+    "pdfplumber>=0.11.0",
 ]
+
+[tool.uv.sources]
+fidp-contracts = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

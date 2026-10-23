@@ -1,3 +1,4 @@
+# FILE: packages/core/src/fidp_core/geometry/geometry_index.py
 """
 geometry_index.py - build a persistent geometry index for native (digital) bank-statement PDFs.
 
@@ -31,11 +32,13 @@ import unicodedata
 from collections import Counter
 from dataclasses import asdict, dataclass, field
 from decimal import Decimal, InvalidOperation
+from itertools import pairwise
 from statistics import median
+from typing import Any
 
 import pdfplumber
 
-# ----- params
+#  params
 
 
 @dataclass
@@ -54,7 +57,7 @@ MONEY_RE = re.compile(r"^[\$\(\-]*\d[\d,]*\.\d{2}[\)\-]*$")
 FOOTER_RE = re.compile(r"^(continued on next page|page \d+ of \d+)$", re.I)
 
 
-# ----- helpers
+#  helpers
 
 
 def norm(text: str) -> str:
@@ -79,7 +82,7 @@ def _r(v: float) -> float:
     return round(float(v), 2)
 
 
-def _union(boxes) -> list:
+def _union(boxes) -> list[float]:
     return [
         _r(min(b[0] for b in boxes)),
         _r(min(b[1] for b in boxes)),
@@ -88,7 +91,7 @@ def _union(boxes) -> list:
     ]
 
 
-# ----- model
+#  model
 
 
 @dataclass
@@ -104,12 +107,12 @@ class Word:
     size: float
     line: str = ""
     seg: str = ""
-    region: str = "other"  # other | header | furniture | table_header | table | label | value
+    region: str = "other"  # other | furniture | table_header | table | label | value
     role: str | None = None  # date | desc | withdrawn | deposited | balance
-    row: str | None = None
+    ref: str | None = None
 
     @property
-    def box(self):
+    def box(self) -> list[float]:
         return [self.x0, self.top, self.x1, self.bottom]
 
 
@@ -123,8 +126,8 @@ class Line:
     x1: float
     bottom: float
     text: str
-    word_ids: list
-    seg_ids: list
+    word_ids: list[str]
+    seg_ids: list[str]
     region: str = "other"
 
 
@@ -133,15 +136,15 @@ class Segment:
     id: str
     line: str
     text: str
-    word_ids: list
-    bbox: list
+    word_ids: list[str]
+    bbox: list[float]
 
 
 @dataclass
 class Cell:
     text: str
-    word_ids: list
-    rects: list  # one rect per physical line the cell spans
+    word_ids: list[str]
+    rects: list[list[float]]  # one rect per physical line the cell spans
 
 
 @dataclass
@@ -149,33 +152,33 @@ class Row:
     id: str
     page: int
     kind: str  # txn | opening_balance | closing_balance
-    line_ids: list
-    bbox: list  # tight union of the row's words
-    band: list  # full-width y band for hit-testing / row highlight
-    cells: dict = field(default_factory=dict)
-    values: dict = field(default_factory=dict)  # normalized decimals as strings
-    checks: dict = field(default_factory=dict)
-    warnings: list = field(default_factory=list)
+    line_ids: list[str]
+    bbox: list[float]  # tight union of the row's words
+    band: list[float]  # full-width y band for hit-testing / row highlight
+    cells: dict[str, Cell] = field(default_factory=dict)
+    values: dict[str, str] = field(default_factory=dict)  # normalized decimals as strings
+    checks: dict[str, bool] = field(default_factory=dict)
+    warnings: list[str] = field(default_factory=list)
 
 
-# ----- index
+#  index
 
 
 class GeometryIndex:
     def __init__(self, params: Params | None = None):
         self.p = params or Params()
-        self.pages: list[dict] = []
+        self.pages: list[dict[str, Any]] = []
         self.words: list[Word] = []
         self.lines: list[Line] = []
         self.segments: list[Segment] = []
         self.rows: list[Row] = []
-        self.label_values: list[dict] = []
-        self.checks: dict = {}
-        self.columns: dict = {}
+        self.label_values: list[dict[str, Any]] = []
+        self.checks: dict[str, Any] = {}
+        self.columns: dict[str, Any] = {}
         self._w: dict[str, Word] = {}
         self._l: dict[str, Line] = {}
 
-    # ---- build -----
+    # ---- build
     @classmethod
     def build(cls, pdf_path: str, params: Params | None = None) -> GeometryIndex:
         ix = cls(params)
@@ -201,10 +204,10 @@ class GeometryIndex:
         ix._build_label_values()
         ix._validate()
         ix._w = {w.id: w for w in ix.words}
-        ix._l = {l.id: l for l in ix.lines}
+        ix._l = {ln.id: ln for ln in ix.lines}
         return ix
 
-    # ---- words -> lines -> segments -----
+    # ---- words -> lines -> segments
     def _extract_lines(self, page, pno: int) -> list[Line]:
         raw = page.extract_words(
             x_tolerance=self.p.x_tolerance,
@@ -214,7 +217,7 @@ class GeometryIndex:
             extra_attrs=["size"],
         )
         raw.sort(key=lambda w: ((w["top"] + w["bottom"]) / 2, w["x0"]))
-        groups: list[list[dict]] = []
+        groups: list[list[dict[str, Any]]] = []
         for w in raw:
             c = (w["top"] + w["bottom"]) / 2
             if groups:
@@ -252,7 +255,7 @@ class GeometryIndex:
             # segments
             seg_ids, cur = [], [objs[0]]
             segs_objs = []
-            for a, b in zip(objs, objs[1:]):
+            for a, b in pairwise(objs):
                 if b.x0 - a.x1 > self.p.seg_gap_factor * size:
                     segs_objs.append(cur)
                     cur = []
@@ -293,7 +296,7 @@ class GeometryIndex:
             lines.append(ln)
         return lines
 
-    # ---- table discovery ------
+    # ---- table discovery -
     def _is_row_start(self, ws: list[Word]) -> bool:
         return (
             len(ws) >= 2
@@ -301,7 +304,7 @@ class GeometryIndex:
             and re.fullmatch(r"\d{1,2}", ws[1].text) is not None
         )
 
-    def _find_rows(self, lines: list[Line], pno: int) -> list[dict]:
+    def _find_rows(self, lines: list[Line], pno: int) -> list[dict[str, Any]]:
         """Pass 1: locate header, row-start lines and continuation lines (no columns yet)."""
         wmap = {w.id: w for w in self.words if w.page == pno}
         header_i = None
@@ -343,10 +346,10 @@ class GeometryIndex:
                 cur["cont"].append(ln)
         return rows
 
-    # ---- columns -----
-    def _cluster_columns(self, pending) -> dict:
+    # ---- columns
+    def _cluster_columns(self, pending) -> dict[str, Any]:
         xs = []
-        for pno, rows in pending:
+        for _pno, rows in pending:
             for r in rows:
                 for wid in r["first"].word_ids:
                     w = self._word_tmp(wid)
@@ -356,7 +359,7 @@ class GeometryIndex:
             return {}
         xs.sort()
         clusters, cur = [], [xs[0]]
-        for a, b in zip(xs, xs[1:]):
+        for a, b in pairwise(xs):
             if b - a > self.p.col_cluster_gap:
                 clusters.append(cur)
                 cur = []
@@ -387,8 +390,8 @@ class GeometryIndex:
             return [("balance",)]
         return []
 
-    # ----- rows -----
-    def _build_rows(self, pno: int, raw_rows: list[dict]):
+    #  rows
+    def _build_rows(self, pno: int, raw_rows: list[dict[str, Any]]):
         centers = self.columns.get("centers", [])
         best = None
         for roles in self._role_options(len(centers)):
@@ -482,7 +485,7 @@ class GeometryIndex:
         for role, cell in r.cells.items():
             for wid in cell.word_ids:
                 w = self._word_tmp(wid)
-                w.role, w.row, w.region = role, r.id, "table"
+                w.role, w.ref, w.region = role, r.id, "table"
 
     def _chain_check(self, rows: list[Row], carry: Decimal | None):
         prev = carry
@@ -498,10 +501,9 @@ class GeometryIndex:
             if bal is not None:
                 prev = bal
 
-    # ---- non-table "label ... amount" pairs -----
+    # ---- non-table "label ... amount" pairs
     def _build_label_values(self):
         wmap = {w.id: w for w in self.words}
-        lmap = {l.id: l for l in self.lines}
         smap = {s.id: s for s in self.segments}
         for ln in self.lines:
             if ln.region in ("table_header", "furniture"):
@@ -522,19 +524,26 @@ class GeometryIndex:
                 for w in label_ws:
                     w.region, w.role = "label", "label"
                 last.region, last.role = "value", "value"
+
+                kv_id = f"p{ln.page}kv{len(self.label_values)}"
+                # for w in label_ws + [last]:
+                for w in [*label_ws, last]:
+                    w.ref = kv_id
+
                 self.label_values.append(
                     {
+                        "id": kv_id,
+                        "page": ln.page,
                         "label": " ".join(w.text for w in label_ws),
                         "label_norm": norm(" ".join(w.text for w in label_ws)),
                         "value": str(parse_money(last.text)),
                         "label_word_ids": [w.id for w in label_ws],
                         "value_word_ids": [last.id],
                         "rects": [_union([w.box for w in label_ws]), last.box],
-                        "page": ln.page,
                     }
                 )
 
-    # ---- cross-checks -----
+    # ---- cross-checks
     def _validate(self):
         txns = [r for r in self.rows if r.kind == "txn"]
         w_sum = sum(
@@ -560,7 +569,7 @@ class GeometryIndex:
             if "total deposits" in lv["label_norm"]:
                 self.checks["summary_deposits_match"] = Decimal(lv["value"]) == d_sum
 
-    # ---- queries (used by the sync layer) -----
+    # ---- queries (used by the sync layer)
     def word(self, wid: str) -> Word:
         return self._w[wid]
 
@@ -596,7 +605,7 @@ class GeometryIndex:
                 hits.append(w)
         return sorted(hits, key=lambda w: w.id)
 
-    def spans_for(self, word_ids: list[str]) -> list[dict]:
+    def spans_for(self, word_ids: list[str]) -> list[dict[str, Any]]:
         """Provenance-ready spans: one rect per physical line, grouped by page."""
         by_page: dict[int, dict[str, list[Word]]] = {}
         for i in word_ids:
@@ -608,14 +617,14 @@ class GeometryIndex:
             spans.append(
                 {
                     "page": pg,
-                    "wordIds": [w.id for w in ws],
+                    "word_ids": [w.id for w in ws],
                     "rects": [_union([w.box for w in lw]) for lw in lines.values()],
                 }
             )
         return spans
 
-    # ---- persistence -----
-    def to_dict(self) -> dict:
+    # ---- persistence
+    def to_dict(self) -> dict[str, Any]:
         return {
             "version": 1,
             "params": asdict(self.p),
@@ -623,7 +632,7 @@ class GeometryIndex:
             "columns": self.columns,
             "checks": self.checks,
             "words": [asdict(w) for w in self.words],
-            "lines": [asdict(l) for l in self.lines],
+            "lines": [asdict(ln) for ln in self.lines],
             "segments": [asdict(s) for s in self.segments],
             "rows": [asdict(r) for r in self.rows],
             "label_values": self.label_values,
@@ -632,12 +641,3 @@ class GeometryIndex:
     def save(self, path: str):
         with open(path, "w", encoding="utf-8") as f:
             json.dump(self.to_dict(), f, indent=1)
-
-
-if __name__ == "__main__":
-    pdf_path = "data/May_2023_e-Statement.pdf"
-    geometry_index = "extracted_output/geometry_index.json"
-
-    ix = GeometryIndex.build(pdf_path)
-    print(json.dumps({"columns": ix.columns, "checks": ix.checks}, indent=1))
-    ix.save(geometry_index)

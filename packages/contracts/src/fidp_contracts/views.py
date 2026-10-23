@@ -1,25 +1,27 @@
+# FILE: packages/contracts/src/fidp_contracts/views.py
 """Frontend-facing read/request models: bootstrap,
 queue list, document detail, auth, layout slices."""
 
 from datetime import datetime
 from enum import StrEnum
-from typing import Literal
+from typing import Any, Literal
 
 from pydantic import Field, SecretStr
 
 from .artifacts import Artifact
 from .catalog import ModelCatalogEntry, PipelineDefinition
-from .common import ApiError, Contract
+from .common import ApiError, Contract, JsonPointer, NodeId
 from .doctypes.base import DocumentType, DocumentTypeDescriptor
 from .documents import DocumentRecord, DocumentStatus, ReviewSummary
 from .layout import KeyValue, LayoutLine, LayoutPage, LayoutSegment, LayoutWord, Table
 from .pipeline.kinds import NodeStatus
 from .pipeline.runs import PipelineNodeState
-from .results import Approval
+from .provenance import ProvenanceMap
+from .results import Approval, Correction, FieldMeta
 from .settings import LlmSelection, ProviderCredentialView, Role, UserProfile, UserSettings
 
 
-# ---- bootstrap / health ---------------------------------------------------------------------
+# ---- bootstrap / health ----
 class UploadLimits(Contract):
     max_size_bytes: int = 25 * 1024 * 1024
     max_pages: int = 200
@@ -56,7 +58,7 @@ class HealthStatus(Contract):
     worker_heartbeat_age_s: float | None = None
 
 
-# ---- queue list / bulk ----------------------------------------------------------------------
+# ---- queue list / bulk ----
 class DocumentSort(StrEnum):
     UPLOADED_DESC = "-uploaded_at"
     UPLOADED_ASC = "uploaded_at"
@@ -107,7 +109,7 @@ class BulkActionResponse(Contract):
         return [r for r in self.results if not r.ok]
 
 
-# ---- document detail ------------------------------------------------------------------------
+# ---- document detail ----
 class RunSummary(Contract):
     run_id: str
     status: NodeStatus
@@ -174,7 +176,18 @@ class LayoutPageSlice(Contract):
     key_values: list[KeyValue] = []
 
 
-# ---- auth -----------------------------------------------------------------------------------
+# ---- save / auth ----
+class SaveResultRequest(Contract):
+    """Reviewer edits saved as a new result version (optimistic concurrency on base_version)."""
+
+    base_version: int = Field(ge=1)
+    extraction: dict[str, Any]
+    corrections: list[Correction] = []
+    field_meta: dict[JsonPointer, FieldMeta] = {}
+    node_ids: dict[JsonPointer, NodeId] = {}
+    provenance: ProvenanceMap | None = None  # client-side re-alignment; None = keep current
+
+
 class LoginRequest(Contract):
     email: str
     password: SecretStr

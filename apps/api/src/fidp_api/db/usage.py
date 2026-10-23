@@ -1,3 +1,6 @@
+# FILE: apps/api/src/fidp_api/db/usage.py
+"""Per-user LLM usage: record calls and aggregate them by day and model."""
+
 from datetime import UTC, date, datetime, time
 
 from fidp_contracts.llm import LlmCallRecord, UsageRecord, UsageSummary

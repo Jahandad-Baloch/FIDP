@@ -1,3 +1,4 @@
+# FILE: packages/contracts/src/fidp_contracts/catalog.py
 """Static, code-defined catalog served read-only to the frontend."""
 
 from typing import Literal
@@ -20,6 +21,7 @@ class ModelCatalogEntry(Contract):
     max_context_tokens: int | None = None
     input_cost_per_mtok: float | None = None
     output_cost_per_mtok: float | None = None
+    cached_input_cost_per_mtok: float | None = None
 
 
 class PipelineNodeDef(Contract):

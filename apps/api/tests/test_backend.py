@@ -1,10 +1,10 @@
+# FILE: apps/api/tests/test_backend.py
 from datetime import UTC, date, datetime, timedelta
 
 import pytest
-from app.contracts import *  # noqa: F403
-from app.db import queue
-from app.db.base import Base
-from app.db.mapping import (
+from fidp_api.db import queue
+from fidp_api.db.base import Base
+from fidp_api.db.mapping import (
     corrections_to_rows,
     document_from_row,
     document_to_row,
@@ -14,22 +14,54 @@ from app.db.mapping import (
     result_to_row,
     row_to_result,
 )
-from app.db.usage import record_call, usage_summary
-from app.result_migrations import (
+from fidp_api.db.models import CorrectionRow, DocumentRow, JobRow, LlmCallRow, ResultRow
+from fidp_api.db.usage import record_call, usage_summary
+from fidp_api.security import CredentialVault, credential_view, generate_master_key
+from fidp_contracts.alignment import AlignmentReport
+from fidp_contracts.doctypes.base import DocumentType
+from fidp_contracts.documents import DetectedType, DocumentRecord, DocumentStatus, ReviewSummary
+from fidp_contracts.errors import (
+    ERROR_SPECS,
+    PROVIDER_ERROR_CODE,
+    ErrorCode,
+    ProviderErrorKind,
+    make_error,
+)
+from fidp_contracts.llm import LlmCallRecord, TokenUsage
+from fidp_contracts.pipeline.jobs import JobKind, JobStatus, ProcessDocumentJob, RetryPolicy
+from fidp_contracts.pipeline.runs import RunConfigSnapshot, SseEnvelope
+from fidp_contracts.pipeline.state import (
+    AlignOutput,
+    ClassifyOutput,
+    ExtractOutput,
+    GeometryOutput,
+    HitlAction,
+    HitlDecision,
+    HitlInterrupt,
+    PipelineState,
+    ValidateOutput,
+)
+from fidp_contracts.provenance import ProvenanceMap
+from fidp_contracts.results import Correction, CorrectionOp, ValidationReport
+from fidp_contracts.settings import (
+    HitlPolicy,
+    LlmProvider,
+    LlmSelection,
+    ProviderCredentialCreate,
+)
+from fidp_contracts.testing import make_result
+from fidp_core.cost import compute_cost
+from fidp_core.result_migrations import (
     MigrationError,
     _clear_for_tests,
     migrate_result,
     register_migration,
 )
-from app.security import CredentialVault, credential_view, generate_master_key
 from pydantic import ValidationError
 from sqlalchemy import create_engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
-from tests.test_contracts import make_result
-
-from ..db.models import CorrectionRow, DocumentRow, JobRow, ResultRow
 
 T0 = datetime(2026, 10, 17, 12, 0, tzinfo=UTC)
 
@@ -48,7 +80,7 @@ def job_payload(i=0):
     return ProcessDocumentJob(document_id=f"d{i}", run_id=f"r{i}", user_id="u1")
 
 
-# ---------------------------------------------------------------- persistence round trips
+# ---- persistence round trips
 def test_document_roundtrip(s):
     rec = DocumentRecord(
         document_id="d1",
@@ -122,12 +154,10 @@ def test_job_and_llm_call_roundtrip(s):
     s.add(llm_call_to_row(call))
     s.commit()
     s.expire_all()
-    from fidp_api.db.models import LlmCallRow
-
     assert llm_call_from_row(s.get(LlmCallRow, "c1")) == call
 
 
-# ---------------------------------------------------------------- queue
+# ---- queue
 def test_idempotent_enqueue_and_priority_order(s):
     a = queue.enqueue(s, job_payload(1), idempotency_key="doc1:run1", now=T0)
     assert queue.enqueue(s, job_payload(1), idempotency_key="doc1:run1", now=T0).job_id == a.job_id
@@ -200,7 +230,7 @@ def test_stale_job_recovery_and_heartbeat(s):
     assert s.get(JobRow, a.job_id).status == "failed"
 
 
-# ---------------------------------------------------------------- usage / vault
+# ---- usage / vault
 def test_usage_summary(s):
     def call(i, day, model, tin, tout, cost, status="success"):
         return LlmCallRecord(
@@ -267,7 +297,7 @@ def test_credential_vault(s):
         CredentialVault(None)
 
 
-# ---------------------------------------------------------------- taxonomy / HITL / state / SSE
+# ---- taxonomy / HITL / state / SSE
 def test_error_taxonomy_is_complete():
     assert set(ERROR_SPECS) == set(ErrorCode)
     assert (
@@ -352,7 +382,7 @@ def test_compute_cost():
     assert compute_cost(TokenUsage(input_tokens=1), None, 15.0) is None
 
 
-# ---------------------------------------------------------------- result migrations
+# ---- result migrations
 def test_result_migrations_chain():
     _clear_for_tests()
 

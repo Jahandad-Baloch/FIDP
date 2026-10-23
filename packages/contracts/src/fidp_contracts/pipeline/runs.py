@@ -58,7 +58,7 @@ class PipelineRun(Contract):
     error: ApiError | None = None  # summary of the failing node's error
 
 
-# ---- SSE events (server -> client) -----
+# ---- SSE events (server -> client)
 class RunStatusEvent(Contract):
     type: Literal["run_status"] = "run_status"
     run_id: str

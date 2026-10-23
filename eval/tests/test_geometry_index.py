@@ -1,0 +1,69 @@
+# FILE: eval/tests/test_geometry_index.py
+"""Geometry index against the synthetic statement's known ground truth.
+
+Lives in eval (not core) because it needs the PDF generator, and core must not import eval.
+"""
+
+from decimal import Decimal
+
+import pytest
+from fidp_core.geometry.geometry_index import GeometryIndex
+from fidp_eval.synthetic.statement import expected_rows, make_pdf
+
+
+@pytest.fixture(scope="module")
+def ix(tmp_path_factory) -> GeometryIndex:
+    pdf = tmp_path_factory.mktemp("pdf") / "synthetic_statement.pdf"
+    make_pdf(str(pdf))
+    return GeometryIndex.build(str(pdf))
+
+
+def test_rows_match_ground_truth(ix):
+    truth = expected_rows()
+    assert len(ix.rows) == len(truth)
+    for r, (kind, w, d, b) in zip(ix.rows, truth, strict=True):
+        assert r.kind == kind, r.id
+        assert r.values.get("withdrawn") == w, (r.id, "withdrawn")
+        assert r.values.get("deposited") == d, (r.id, "deposited")
+        assert Decimal(r.values["balance"]) == Decimal(b), (r.id, "balance")
+
+
+def test_checks_pass(ix):
+    assert ix.checks["balance_chain_failures"] == []
+    assert ix.checks["summary_withdrawals_match"]
+    assert ix.checks["summary_deposits_match"]
+
+
+def test_multiline_description_has_one_rect_per_line(ix):
+    assert len(ix.rows[1].cells["desc"].rects) == 2
+
+
+def test_duplicate_amounts_map_to_distinct_rows(ix):
+    ones = [
+        r.id
+        for r in ix.rows
+        if r.values.get("withdrawn") == "1.00" or r.values.get("deposited") == "1.00"
+    ]
+    assert len(set(ones)) == len(ones) == 6
+
+
+def test_side_by_side_blocks_stay_separate_segments(ix):
+    acct = [s for s in ix.segments if s.text == "Your account number:"]
+    line_ids = [ln.id for ln in ix.lines]
+    assert acct
+    assert len(ix.lines[line_ids.index(acct[0].line)].seg_ids) == 2
+
+
+def test_pdf_to_data_hit_test(ix):
+    wid = ix.rows[3].cells["withdrawn"].word_ids[0]  # May 1 Withdrawal, 1,300.00
+    wd = ix.word(wid)
+    hit = ix.hit_test(wd.page, (wd.x0 + wd.x1) / 2, (wd.top + wd.bottom) / 2)
+    assert hit.id == wid
+    assert hit.row == ix.rows[3].id
+    assert hit.role == "withdrawn"
+    assert ix.row_at(wd.page, wd.top + 1).id == ix.rows[3].id
+
+
+def test_data_to_pdf_spans(ix):
+    spans = ix.spans_for(ix.rows[1].cells["desc"].word_ids)
+    assert spans

@@ -3,6 +3,7 @@ __pycache__/
 *.py[oc]
 build/
 dist/
+scripts-extras/
 wheels/
 *.egg-info
 new_files/

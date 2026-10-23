@@ -1,3 +1,4 @@
+# FILE: packages/contracts/src/fidp_contracts/settings.py
 """User profile, credential views, and HITL policy contracts."""
 
 from datetime import datetime

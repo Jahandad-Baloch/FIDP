@@ -1,6 +1,7 @@
+# FILE: packages/contracts/src/fidp_contracts/doctypes/registry.py
 """Payload registry. To add a document type: new module here + one registry line."""
 
-from typing import Annotated
+from typing import Annotated, Any
 
 from pydantic import BaseModel, Field
 
@@ -13,7 +14,7 @@ EXTRACTION_MODELS: dict[DocumentType, type[BaseModel]] = {
     DocumentType.BANK_STATEMENT: BankStatementExtraction,
     DocumentType.INVOICE: InvoiceExtraction,
 }
-RESULT_MODELS: dict[DocumentType, type[ExtractionResult]] = {
+RESULT_MODELS: dict[DocumentType, type[ExtractionResult[Any, Any]]] = {
     DocumentType.BANK_STATEMENT: BankStatementResult,
     DocumentType.INVOICE: InvoiceResult,
 }

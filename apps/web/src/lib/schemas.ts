@@ -1,0 +1,92 @@
+// apps/web/schemas.ts
+// Zod form schemas. Their output types must stay assignable to the generated wire types (checked in schemas.test.ts).
+import { z } from 'zod'
+import type { UploadLimits } from './contracts'
+
+const PROVIDERS = ['openai', 'anthropic', 'google', 'openai_compatible'] as const
+export const DOC_TYPE_CHOICES = ['auto', 'bank_statement', 'invoice'] as const   // extend with new document types
+export const EVENT_TYPES = ['document.needs_review', 'document.approved', 'document.failed', 'export.ready'] as const
+
+/** JSON-pointer pattern where '*' stands for one whole segment, e.g. '/transactions/*\/balance'. */
+export const isValidPointerPattern = (p: string) => /^(?:\/(?:[^/~*]|~[01])*|\/\*)+$/.test(p) && !p.includes('//')
+const pointerPattern = z.string().refine(isValidPointerPattern, { message: 'Must look like /field or /items/*/field' })
+const unit = z.number().min(0).max(1)
+
+export const llmSelectionSchema = z.object({
+  provider: z.enum(PROVIDERS),
+  model: z.string().trim().min(1, 'Choose a model'),
+  temperature: z.number().min(0).max(2),
+  max_output_tokens: z.number().int().positive().nullable(),
+  base_url: z.string().url().nullable(),
+  credential_id: z.string().nullable(),
+}).superRefine((v, ctx) => {
+  if (v.provider === 'openai_compatible' && !v.base_url)
+    ctx.addIssue({ code: 'custom', path: ['base_url'], message: 'Base URL is required for OpenAI-compatible servers' })
+})
+
+export const hitlPolicySchema = z.object({
+  confidence_threshold: unit,
+  per_field_thresholds: z.record(pointerPattern, unit),
+  always_review: z.array(pointerPattern),
+  review_unlinked: z.boolean(),
+  review_ambiguous: z.boolean(),
+  review_fuzzy: z.boolean(),
+  review_failed_checks: z.boolean(),
+  auto_approve_when_clean: z.boolean(),
+})
+
+export const uiPreferencesSchema = z.object({
+  theme: z.enum(['system', 'light', 'dark']),
+  density: z.enum(['comfortable', 'compact']),
+  show_confidence_badges: z.boolean(),
+  highlight_opacity: z.number().min(0.05).max(1),
+})
+
+export const settingsFormSchema = z.object({
+  user_id: z.string(),
+  default_document_type: z.enum(DOC_TYPE_CHOICES),
+  llm: llmSelectionSchema,
+  hitl: hitlPolicySchema,
+  ui: uiPreferencesSchema,
+  updated_at: z.string().nullable(),
+})
+
+export const credentialFormSchema = z.object({
+  provider: z.enum(PROVIDERS),
+  label: z.string().trim().min(1).max(200),
+  api_key: z.string().trim().min(8, 'That key looks too short'),
+})
+
+const urlOk = (u: string) => {
+  try {
+    const x = new URL(u)
+    return x.protocol === 'https:' || (x.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(x.hostname))
+  } catch { return false }
+}
+
+export const webhookFormSchema = z.object({
+  url: z.string().max(2048).refine(urlOk, { message: 'Must be https (http is allowed only for localhost)' }),
+  description: z.string().max(500),
+  events: z.array(z.enum(EVENT_TYPES)).nonempty('Pick at least one event')
+    .refine(e => new Set(e).size === e.length, { message: 'Duplicate events' }),
+})
+
+export const exportFormSchema = z.object({
+  format: z.enum(['json', 'csv', 'xlsx']),
+  result_version: z.number().int().positive().nullable(),
+  include_provenance: z.boolean(),
+}).superRefine((v, ctx) => {
+  if (v.include_provenance && v.format !== 'json')
+    ctx.addIssue({ code: 'custom', path: ['include_provenance'], message: 'Provenance can only be embedded in JSON exports' })
+})
+
+/** Upload form. Limits come from BootstrapResponse.upload_limits so the client never hard-codes them. */
+export const makeUploadFormSchema = (limits: UploadLimits) => z.object({
+  files: z.array(z.object({
+    name: z.string().min(1).max(500),
+    size: z.number().int().positive().max(limits.max_size_bytes, 'File is too large'),
+    type: z.string().refine(t => limits.allowed_mime_types.includes(t), { message: 'Only PDF files are accepted' }),
+  })).min(1, 'Choose at least one file').max(limits.max_batch, `At most ${limits.max_batch} files per upload`),
+  requested_type: z.enum(DOC_TYPE_CHOICES),
+  priority: z.number().int().min(0),
+})

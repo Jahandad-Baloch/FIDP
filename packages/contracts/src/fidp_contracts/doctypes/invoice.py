@@ -3,6 +3,7 @@
 
 from datetime import date
 from decimal import Decimal
+from typing import Literal
 
 from ..common import Contract, CurrencyCode
 from ..results import ExtractionResult
@@ -28,5 +29,5 @@ class InvoiceExtraction(Contract):
     line_items: list[InvoiceLineItem] = []
 
 
-class InvoiceResult(ExtractionResult[InvoiceExtraction]):
-    document_type = DocumentType.INVOICE
+class InvoiceResult(ExtractionResult[InvoiceExtraction, Literal[DocumentType.INVOICE]]):
+    document_type: Literal[DocumentType.INVOICE] = DocumentType.INVOICE

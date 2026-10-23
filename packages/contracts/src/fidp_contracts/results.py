@@ -1,3 +1,4 @@
+# FILE: packages/contracts/src/fidp_contracts/results.py
 """Extraction result envelope: generalizes BankStatementResult to any document type."""
 
 from datetime import date, datetime
@@ -9,6 +10,9 @@ from pydantic import BaseModel, model_validator
 from .common import Confidence, Contract, CurrencyCode, JsonPointer, NodeId
 from .doctypes import DocumentType
 from .provenance import ProvenanceMap
+
+DocTypeT = TypeVar("DocTypeT", bound=DocumentType, default=DocumentType)
+PayloadT = TypeVar("PayloadT", bound=BaseModel)
 
 
 class DocumentInfo(Contract):
@@ -40,6 +44,7 @@ class FieldMeta(Contract):
     confidence: Confidence | None = None  # model-reported or calibrated; may be absent
     source: FieldSource = FieldSource.LLM
     review_state: ReviewState = ReviewState.PENDING
+    confidence_components: dict[str, float] = {}  # e.g. {"alignment": 0.97}
 
 
 class CorrectionOp(StrEnum):
@@ -109,22 +114,19 @@ class Approval(Contract):
     at: datetime | None = None
 
 
-T = TypeVar("T", bound=BaseModel)
-
-
-class ExtractionResult(Contract, Generic[T]):
+class ExtractionResult(Contract, Generic[PayloadT, DocTypeT]):
     result_id: str
     document_id: str
     run_id: str
     version: int  # optimistic-concurrency token
     parent_version: int | None = None
-    document_type: DocumentType
+    document_type: DocTypeT
     schema_version: str
     created_at: datetime
     created_by: str  # user_id or "system"
 
     document_info: DocumentInfo
-    extraction: T
+    extraction: PayloadT
     validation: ValidationReport = ValidationReport()
 
     field_meta: dict[JsonPointer, FieldMeta] = {}

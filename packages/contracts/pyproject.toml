@@ -1,12 +1,9 @@
-
 [project]
 name = "fidp-contracts"
 version = "0.1.0"
 description = "Pure Pydantic wire contracts and schemas for FIDP"
-requires-python = ">=3.12"
-dependencies = [
-    "pydantic>=2.7.0",
-]
+requires-python = ">=3.12,<3.14"
+dependencies = ["pydantic>=2.7.0"]
 
 [build-system]
 requires = ["hatchling"]

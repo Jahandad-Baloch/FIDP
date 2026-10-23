@@ -2,26 +2,18 @@
 name = "fidp-workspace"
 version = "0.1.0"
 description = "Financial Intelligent Document Processing Monorepo"
-requires-python = ">=3.12"
-dependencies = [
-    "fidp-contracts",
-    "fidp-api",
-    "fidp-eval",
-    "fidp-core",
-]
+requires-python = ">=3.12,<3.14"
+dependencies = ["fidp-contracts", "fidp-core", "fidp-api", "fidp-eval"]
 
 [tool.uv]
 package = false
 
 [tool.uv.workspace]
-members = [
-    "packages/contracts",
-    "apps/api",
-    "eval",
-]
+members = ["packages/contracts", "packages/core", "apps/api", "eval"]
 
 [tool.uv.sources]
 fidp-contracts = { workspace = true }
+fidp-core = { workspace = true }
 fidp-api = { workspace = true }
 fidp-eval = { workspace = true }
 
@@ -31,11 +23,36 @@ dev = [
     "pytest-asyncio>=0.23.0",
     "ruff>=0.4.0",
     "mypy>=1.10.0",
+    "import-linter>=2.0",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["packages/contracts/tests", "packages/core/tests", "apps/api/tests", "eval/tests"]
+addopts = "--import-mode=importlib"
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
 
+exclude = ["scripts-extras"]
+
 [tool.ruff.lint]
-select = ["E", "F", "I", "UP", "B", "SIM"]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF"]
+# E501: existing docstrings run past 100 columns.
+# RUF012: pydantic models use [] / {} field defaults.
+ignore = ["E501", "RUF012"]
+
+[tool.importlinter]
+root_packages = ["fidp_api", "fidp_eval", "fidp_core", "fidp_contracts"]
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "Layering: api/eval -> core -> contracts"
+type = "layers"
+layers = ["fidp_api | fidp_eval", "fidp_core", "fidp_contracts"]
+
+[[tool.importlinter.contracts]]
+name = "Contracts stay pure"
+type = "forbidden"
+source_modules = ["fidp_contracts"]
+forbidden_modules = ["fastapi", "sqlalchemy", "pdfplumber", "rapidfuzz", "langgraph"]

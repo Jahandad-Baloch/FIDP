@@ -1,3 +1,4 @@
+# FILE: packages/contracts/src/fidp_contracts/layout.py
 """Generalized layout index (artifact produced by the geometry node, served per page)."""
 
 from enum import StrEnum

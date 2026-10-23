@@ -1,3 +1,4 @@
+# FILE: packages/contracts/src/fidp_contracts/artifacts.py
 """Stored files produced or consumed by the pipeline."""
 
 from datetime import datetime

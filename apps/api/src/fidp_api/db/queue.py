@@ -1,3 +1,4 @@
+# FILE: apps/api/src/fidp_api/db/queue.py
 """Postgres-backed job queue: SELECT ... FOR UPDATE SKIP LOCKED,
 retries with backoff, stale-lock recovery.
 Synchronous Session API (workers are plain processes; FastAPI calls it from a threadpool)."""
@@ -6,7 +7,7 @@ from datetime import datetime, timedelta
 
 from fidp_contracts.common import ApiError, new_id, utcnow
 from fidp_contracts.errors import ErrorCode, make_error
-from fidp_contracts.pipeline.jobs import Job, JobKind, JobStatus, RetryPolicy
+from fidp_contracts.pipeline.jobs import Job, JobKind, JobPayload, JobStatus, RetryPolicy
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -17,7 +18,7 @@ from .models import JobRow
 
 def enqueue(
     s: Session,
-    payload,
+    payload: JobPayload,
     *,
     priority: int = 0,
     run_after: datetime | None = None,

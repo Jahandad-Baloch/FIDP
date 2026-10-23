@@ -1,4 +1,4 @@
-# FILE: apps/api/app/adapters/layout_adapter.py
+# FILE: packages/core/src/fidp_core/geometry/layout_adapter.py
 """GeometryIndex dictionary to LayoutIndex wire adapter (formerly adapters.py)."""
 
 from typing import Any
@@ -17,16 +17,19 @@ from fidp_contracts.layout import (
 )
 
 
+def _box(o: dict[str, Any]) -> tuple[float, float, float, float]:
+    return (o["x0"], o["top"], o["x1"], o["bottom"])
+
+
 def layout_from_geometry_dict(d: dict[str, Any], table_kind: str = "transactions") -> LayoutIndex:
     """Convert GeometryIndex.to_dict() (geometry_index.py) into a LayoutIndex."""
-    box = lambda o: (o["x0"], o["top"], o["x1"], o["bottom"])
     words = [
         LayoutWord(
             id=w["id"],
             page=w["page"],
             text=w["text"],
             norm=w["norm"],
-            bbox=box(w),
+            bbox=_box(w),
             size=w["size"],
             line=w["line"],
             seg=w["seg"],
@@ -38,16 +41,16 @@ def layout_from_geometry_dict(d: dict[str, Any], table_kind: str = "transactions
     ]
     lines = [
         LayoutLine(
-            id=l["id"],
-            page=l["page"],
-            idx=l["idx"],
-            bbox=box(l),
-            text=l["text"],
-            word_ids=l["word_ids"],
-            seg_ids=l["seg_ids"],
-            region=l["region"],
+            id=ln["id"],
+            page=ln["page"],
+            idx=ln["idx"],
+            bbox=_box(ln),
+            text=ln["text"],
+            word_ids=ln["word_ids"],
+            seg_ids=ln["seg_ids"],
+            region=ln["region"],
         )
-        for l in d["lines"]
+        for ln in d["lines"]
     ]
     segs = [
         LayoutSegment(
@@ -75,7 +78,7 @@ def layout_from_geometry_dict(d: dict[str, Any], table_kind: str = "transactions
     roles = cols.get("roles") or []
     centers = cols.get("centers") or []
     columns = [TableColumn(role="date"), TableColumn(role="desc")] + [
-        TableColumn(role=r, x_anchor=c, align="right") for r, c in zip(roles, centers)
+        TableColumn(role=r, x_anchor=c, align="right") for r, c in zip(roles, centers, strict=True)
     ]
     rows = [
         TableRow(

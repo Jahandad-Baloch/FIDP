@@ -1,3 +1,4 @@
+# FILE: packages/core/src/fidp_core/aligner/rows.py
 """Array alignment: pair JSON items with table rows by monotone sequence alignment (DP), then
 link each field to the row's cell. Solves "the same amount appears five times"."""
 
@@ -21,7 +22,7 @@ from .forms import (
 from .view import LayoutView
 
 
-# ---------------------------------------------------------------- field-level comparison
+# ---- field-level comparison
 def parse_json_value(ftype: str, v: Any):
     if v is None:
         return None
@@ -55,7 +56,7 @@ def cell_score(fb: FieldBinding, jv: Any, text: str, cfg: AlignerConfig) -> floa
     )
 
 
-# ---------------------------------------------------------------- results
+# ---- results
 @dataclass
 class FieldResult:
     status: LinkStatus
@@ -74,7 +75,7 @@ class ItemResult:
     out_of_order: bool = False
 
 
-# ---------------------------------------------------------------- matrix + DP
+# ---- matrix + DP
 def _evidence_lines(evidence: dict[str, list[str]], base: str, i: int) -> set[str]:
     key = f"{base}/{i}"
     out: set[str] = set()
@@ -99,7 +100,7 @@ def score_matrix(
         for r in rows
     ]
     S = []
-    for i, it in enumerate(items):
+    for i, _it in enumerate(items):
         ev = _evidence_lines(evidence, binding.pointer, i)
         line = []
         for j, r in enumerate(rows):
@@ -142,7 +143,7 @@ def monotone_match(S: list[list[float]], thr: float) -> dict[int, int]:
     return out
 
 
-# ---------------------------------------------------------------- field linking
+# ---- field linking
 def _confidence(status: LinkStatus, sim: float, row_score: float, item: ItemResult, cfg) -> float:
     if status == LinkStatus.EXACT:
         c = 0.97 + 0.03 * min(1.0, row_score)
@@ -191,18 +192,23 @@ def _swap_candidate(item_json, f, fb, row, binding, cfg) -> FieldResult | None:
     if fb.type != "amount":
         return None
     for f2, fb2 in binding.fields.items():
-        if f2 != f and fb2.type == "amount" and fb2.role in row.cells and item_json.get(f2) is None:
-            if cell_score(fb, item_json[f], row.cells[fb2.role].text, cfg) == 1.0:
-                return FieldResult(
-                    LinkStatus.FUZZY,
-                    0.4,
-                    list(row.cells[fb2.role].word_ids),
-                    f"value found in '{fb2.role}' column instead (possible column swap)",
-                )
+        if (
+            f2 != f
+            and fb2.type == "amount"
+            and fb2.role in row.cells
+            and item_json.get(f2) is None
+            and cell_score(fb, item_json[f], row.cells[fb2.role].text, cfg) == 1.0
+        ):
+            return FieldResult(
+                LinkStatus.FUZZY,
+                0.4,
+                list(row.cells[fb2.role].word_ids),
+                f"value found in '{fb2.role}' column instead (possible column swap)",
+            )
     return None
 
 
-# ---------------------------------------------------------------- entry point
+# ---- entry point
 def align_array(
     view: LayoutView,
     binding: ArrayBinding,
@@ -215,7 +221,7 @@ def align_array(
     rows = [r for r in (table.rows if table else []) if r.kind in binding.row_kinds]
     results = [ItemResult(i) for i in range(len(items))]
     if not items or not rows:
-        for r_, it in zip(results, items):
+        for r_, it in zip(results, items, strict=True):
             link_fields(it, r_, binding, cfg)
         return results, [r.id for r in rows]
 
@@ -235,7 +241,7 @@ def align_array(
         reverse=True,
     )
     ooo: set[int] = set()
-    for s, i, j in loose:
+    for _s, i, j in loose:
         if i not in pairs and j not in used:
             pairs[i] = j
             used.add(j)
@@ -245,7 +251,7 @@ def align_array(
         r_ = results[i]
         r_.row, r_.score, r_.out_of_order = rows[j], S[i][j], i in ooo
         r_.twin = any(k != j and S[i][k] >= S[i][j] - 1e-9 for k in range(len(rows)))
-    for r_, it in zip(results, items):
+    for r_, it in zip(results, items, strict=True):
         link_fields(it, r_, binding, cfg)
     missing = [rows[j].id for j in range(len(rows)) if j not in used]
     return results, missing

@@ -1,3 +1,4 @@
+# FILE: packages/core/src/fidp_core/aligner/scalars.py
 """Scalar alignment: find where a single value (balance, name, date, id) is printed.
 Scored by match quality x context (label proximity, region), with explicit ambiguity handling."""
 
@@ -49,9 +50,9 @@ def _label_lines(view: LayoutView, patterns: list[str]) -> list[tuple[int, int]]
         return []
     rx = [re.compile(p) for p in patterns]
     return [
-        (l.page, l.idx)
-        for l in view.layout.lines
-        if l.region not in (WordRegion.FURNITURE,) and any(r.search(norm_text(l.text)) for r in rx)
+        (ln.page, ln.idx)
+        for ln in view.layout.lines
+        if ln.region != WordRegion.FURNITURE and any(r.search(norm_text(ln.text)) for r in rx)
     ]
 
 
@@ -211,7 +212,7 @@ def align_scalar(
         for c in cands
         if top.score - c.score <= cfg.ambiguity_margin and c.word_ids != top.word_ids
     ]
-    near = [top] + near
+    near = [top, *near]
 
     if len(near) > 1 and binding.repeat_policy == "ambiguous" and prefer_near is None:
         return ScalarResult(

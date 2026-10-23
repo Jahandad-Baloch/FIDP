@@ -1,3 +1,4 @@
+# FILE: packages/contracts/src/fidp_contracts/pipeline/jobs.py
 """Postgres-backed work queue contracts."""
 
 from datetime import datetime
@@ -24,11 +25,13 @@ class JobKind(StrEnum):
 
 
 class RetryPolicy(Contract):
-    max_attempts: int = Field(3, ge=1)
-    base_delay_s: float = Field(5.0, ge=0)
-    factor: float = Field(2.0, ge=1)
-    max_delay_s: float = Field(300.0, ge=0)
-    stale_after_s: float = Field(900.0, gt=0)  # a running job with no heartbeat is reclaimed
+    max_attempts: int = Field(default=3, ge=1)
+    base_delay_s: float = Field(default=5.0, ge=0)
+    factor: float = Field(default=2.0, ge=1)
+    max_delay_s: float = Field(default=300.0, ge=0)
+    stale_after_s: float = Field(
+        default=900.0, gt=0
+    )  # a running job with no heartbeat is reclaimed
 
     def delay_for(self, attempt: int) -> float:
         """Delay before retry after the given (1-based) failed attempt."""

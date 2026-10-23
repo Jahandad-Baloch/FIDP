@@ -1,6 +1,7 @@
+# FILE: apps/api/src/fidp_api/db/base.py
 """Column types that work on PostgreSQL (JSONB, tz-aware) and on SQLite (tests)."""
 
-from datetime import timezone
+from datetime import UTC
 
 from sqlalchemy import JSON, DateTime
 from sqlalchemy.dialects.postgresql import JSONB
@@ -18,14 +19,14 @@ class UtcDateTime(TypeDecorator):
 
     def process_bind_param(self, value, dialect):
         if value is not None and value.tzinfo is None:
-            value = value.replace(tzinfo=timezone.utc)
-        return value.astimezone(timezone.utc) if value is not None else None
+            value = value.replace(tzinfo=UTC)
+        return value.astimezone(UTC) if value is not None else None
 
     def process_result_value(self, value, dialect):
         if value is not None and value.tzinfo is None:
-            value = value.replace(tzinfo=timezone.utc)
+            value = value.replace(tzinfo=UTC)
         return value
 
 
 class Base(DeclarativeBase):
-    pass
+    """Declarative base shared by every table in `fidp_api.db.models`."""

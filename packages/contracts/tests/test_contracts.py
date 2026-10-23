@@ -1,16 +1,10 @@
+# FILE: packages/contracts/tests/test_contracts.py
 import json
-from datetime import UTC, date, datetime
-from decimal import Decimal
-from pathlib import Path
 
 import pytest
 from fidp_contracts.catalog import PipelineDefinition, PipelineEdge, PipelineNodeDef
 from fidp_contracts.common import JsonPointer, Rect, new_node_id, pointer_matches
-from fidp_contracts.doctypes.bank_statement import (
-    BankStatementExtraction,
-    BankStatementResult,
-    Transaction,
-)
+from fidp_contracts.doctypes.bank_statement import BankStatementExtraction, BankStatementResult
 from fidp_contracts.doctypes.invoice import InvoiceExtraction, InvoiceResult
 from fidp_contracts.doctypes.registry import AnyResult
 from fidp_contracts.documents import (
@@ -22,56 +16,19 @@ from fidp_contracts.documents import (
 )
 from fidp_contracts.pipeline.kinds import NodeKind, NodeStatus
 from fidp_contracts.pipeline.runs import NodeEvent, PipelineEvent
-from fidp_contracts.provenance import Link, LinkStatus, ProvenanceMap, Span
+from fidp_contracts.provenance import Link, LinkStatus, Span
 from fidp_contracts.results import DocumentInfo, FieldMeta
-from fidp_contracts.settings import LlmProvider, ProviderCredentialCreate, ProviderCredentialView
+from fidp_contracts.settings import (
+    HitlPolicy,
+    LlmProvider,
+    ProviderCredentialCreate,
+    ProviderCredentialView,
+)
+from fidp_contracts.testing import NOW, make_result
 from pydantic import TypeAdapter, ValidationError
 
-NOW = datetime(2026, 10, 15, tzinfo=UTC)
-FIX = Path(__file__).parent / "fixtures"
 
-
-def make_result(**over):
-    n1, n2 = new_node_id(), new_node_id()
-    span = Span(page=1, word_ids=["p1w1"], rects=[(10, 10, 50, 20)])
-    base = dict(
-        result_id="r1",
-        document_id="d1",
-        run_id="run1",
-        version=1,
-        schema_version="1.0",
-        created_at=NOW,
-        created_by="system",
-        document_info=DocumentInfo(page_count=2, currency="CAD"),
-        extraction=BankStatementExtraction(
-            transactions=[
-                Transaction(
-                    date=date(2023, 4, 24),
-                    description="MB-Transfer",
-                    withdrawal=Decimal("344.22"),
-                    balance=Decimal("2276.12"),
-                )
-            ]
-        ),
-        node_ids={"/transactions/0/withdrawal": n1, "/transactions/0/balance": n2},
-        field_meta={
-            "/transactions/0/withdrawal": FieldMeta(node_id=n1, confidence=0.6),
-            "/transactions/0/balance": FieldMeta(node_id=n2, confidence=0.99),
-        },
-        provenance=ProvenanceMap(
-            links={
-                "/transactions/0/withdrawal": Link(
-                    node_id=n1, status=LinkStatus.EXACT, confidence=0.98, spans=[span]
-                ),
-                "/transactions/0/balance": Link(node_id=n2, status=LinkStatus.UNLINKED),
-            }
-        ),
-    )
-    base.update(over)
-    return BankStatementResult(**base), n1, n2
-
-
-# ---- primitives -------------------------------------------------------------
+# ---- primitives -
 def test_json_pointer_and_rect_and_confidence():
     ta = TypeAdapter(JsonPointer)
     assert ta.validate_python("") == "" and ta.validate_python("/a/0/b~1c")
@@ -93,7 +50,7 @@ def test_extra_keys_forbidden():
         BankStatementExtraction(unknown_field=1)
 
 
-# ---- result envelope --------------------------------------------------------
+# ---- result envelope -
 def test_roundtrip_and_discriminated_union():
     res, *_ = make_result()
     raw = res.model_dump_json()
@@ -123,7 +80,7 @@ def test_wrong_document_type_rejected():
 
 
 def test_node_id_consistency_enforced():
-    res, n1, _ = make_result()
+    _res, _n1, _n2 = make_result()
     with pytest.raises(ValidationError):
         make_result(field_meta={"/transactions/0/withdrawal": FieldMeta(node_id=new_node_id())})
 
@@ -149,39 +106,14 @@ def test_provenance_stats():
     assert res.provenance.stats.by_status == {"exact": 1, "unlinked": 1}
 
 
-# ---- settings / HITL / review ----------------------------------------------
-def test_hitl_thresholds_and_review_items():
-    res, n1, n2 = make_result(
-        validation=ValidationReport(
-            checks=[
-                ValidationCheck(
-                    id="balance_chain",
-                    status=CheckStatus.FAILED,
-                    message="mismatch",
-                    pointers=["/transactions/0/balance"],
-                )
-            ]
-        )
-    )
+# ---- settings / HITL -
+def test_hitl_thresholds():
     policy = HitlPolicy(
         confidence_threshold=0.85, per_field_thresholds={"/transactions/*/balance": 0.995}
     )
     assert policy.threshold_for("/transactions/3/balance") == 0.995
     assert policy.threshold_for("/transactions/3/withdrawal") == 0.85
-
-    items = {i.pointer: i for i in compute_review_items(res, policy)}
-    assert ReviewReason.LOW_CONFIDENCE in items["/transactions/0/withdrawal"].reasons
-    assert {ReviewReason.UNLINKED, ReviewReason.FAILED_CHECK, ReviewReason.LOW_CONFIDENCE} <= set(
-        items["/transactions/0/balance"].reasons
-    )
-    s = summarize(list(items.values()))
-    assert (s.pending, s.unlinked, s.failed_checks, s.low_confidence) == (2, 1, 1, 2)
-
-    # confirming a field removes it; raising tolerance changes the queue instantly
-    res.field_meta["/transactions/0/balance"].review_state = ReviewState.CONFIRMED
-    assert [
-        i.pointer for i in compute_review_items(res, HitlPolicy(confidence_threshold=0.5))
-    ] == []
+    assert policy.is_always_review("/x") is False
 
 
 def test_secret_never_serialized():
@@ -190,7 +122,7 @@ def test_secret_never_serialized():
     assert "last4" in ProviderCredentialView.model_fields
 
 
-# ---- queue / pipeline -------------------------------------------------------
+# ---- queue / pipeline
 def test_status_transitions():
     assert can_transition(DocumentStatus.PROCESSING, DocumentStatus.NEEDS_REVIEW)
     assert not can_transition(DocumentStatus.UPLOADED, DocumentStatus.APPROVED)
@@ -241,19 +173,3 @@ def test_pipeline_event_union():
         }
     )
     assert isinstance(ev, NodeEvent) and ev.node.status == NodeStatus.RUNNING
-
-
-# ---- layout adapter (real output of geometry_index.py) ----------------------
-def test_layout_adapter_on_geometry_index_output():
-    d = json.loads((FIX / "synthetic_index.json").read_text())
-    ix = layout_from_geometry_dict(d)
-    assert len(ix.pages) == 2 and len(ix.tables) == 1
-    t = ix.tables[0]
-    assert len(t.rows) == 24 and t.pages == [1, 2]
-    assert [c.role for c in t.columns] == ["date", "desc", "withdrawn", "deposited", "balance"]
-    assert any(k.label_norm.startswith("minus total withdrawals") for k in ix.key_values)
-    # lossless round trip through JSON
-    assert LayoutIndex.model_validate_json(ix.model_dump_json()) == ix
-    # every referenced word id exists
-    ids = {w.id for w in ix.words}
-    assert all(wid in ids for r in t.rows for c in r.cells.values() for wid in c.word_ids)

@@ -1,22 +1,26 @@
+# FILE: eval/src/fidp_eval/score.py
 """Scoring for the evaluation harness: does each JSON value link to the right place in the PDF?"""
 
 from fidp_contracts.alignment import LayoutProfile
-from fidp_contracts.evaluation import EvalFailure, EvalMetrics, EvalRun, FieldScore, GroundTruth
+from fidp_contracts.common import Rect
+from fidp_contracts.evaluation import EvalFailure, EvalMetrics, FieldScore, GroundTruth
 from fidp_contracts.provenance import LinkStatus, ProvenanceMap
-from fidp_core.aligner.engine import get_ptr, iter_leaves
+from fidp_core.pointers import get_ptr, iter_leaves
 
 USABLE = {LinkStatus.EXACT, LinkStatus.FUZZY, LinkStatus.MANUAL}
 
 
-def rect_inter(a, b) -> float:
+def rect_inter(a: Rect, b: Rect) -> float:
+    """Overlap area of two rects."""
     return max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
 
 
-def area(r) -> float:
+def area(r: Rect) -> float:
+    """Area of a rect."""
     return max(0.0, r[2] - r[0]) * max(0.0, r[3] - r[1])
 
 
-def rects_iou(a: list, b: list) -> float:
+def rects_iou(a: list[Rect], b: list[Rect]) -> float:
     """IoU of two sets of (non-overlapping, per-line) rects on the same page."""
     inter = sum(rect_inter(x, y) for x in a for y in b)
     union = sum(map(area, a)) + sum(map(area, b)) - inter
@@ -41,8 +45,10 @@ def score_alignment(
     extraction: dict | None = None,
     iou_threshold: float = 0.5,
 ) -> tuple[EvalMetrics, list[EvalFailure]]:
+    """Compare links to ground truth: link precision/recall/coverage, IoU and per-field failures."""
     stats: dict[str, dict[str, int]] = {}
-    ious, failures = [], []
+    ious: list[float] = []
+    failures: list[EvalFailure] = []
     truth_ptrs = {t.pointer for t in truth.links}
     for t in truth.links:
         st = stats.setdefault(
@@ -83,7 +89,7 @@ def score_alignment(
     lnk = sum(v["linked"] for v in stats.values())
     cor = sum(v["correct"] for v in stats.values())
 
-    acc = None
+    acc: float | None = None
     if extraction is not None:
         leaves = list(iter_leaves(truth.expected_extraction))
         wrong = [
@@ -102,21 +108,3 @@ def score_alignment(
         mean_iou=round(sum(ious) / len(ious), 4) if ious else 0.0,
         by_field_type=by_type,
     ), failures
-
-
-def render_markdown(run: EvalRun) -> str:
-    a = run.aggregate
-    lines = [
-        f"### Evaluation `{run.run_id}` on `{run.dataset_id}` ({len(run.cases)} documents, IoU >= {run.iou_threshold})",
-        "",
-        f"Link precision **{a.link_precision:.1%}** · recall **{a.link_recall:.1%}** · coverage **{a.coverage:.1%}** · "
-        f"mean IoU **{a.mean_iou:.2f}**",
-        "",
-        "| Field type | Links | Linked | Correct | Precision | Recall |",
-        "|---|---|---|---|---|---|",
-    ]
-    for name, s in sorted(a.by_field_type.items()):
-        lines.append(
-            f"| {name} | {s.total} | {s.linked} | {s.correct} | {s.precision:.1%} | {s.recall:.1%} |"
-        )
-    return "\n".join(lines) + "\n"

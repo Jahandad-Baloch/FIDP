@@ -1,7 +1,7 @@
+# FILE: packages/core/src/fidp_core/aligner/engine.py
 """Orchestrates alignment: LayoutIndex + extraction JSON (+ evidence) -> ProvenanceMap + report."""
 
 import time
-from collections.abc import Iterator
 from dataclasses import dataclass
 from typing import Any
 
@@ -9,7 +9,9 @@ from fidp_contracts.alignment import AlignerConfig, AlignmentReport, FieldTypeSt
 from fidp_contracts.common import new_node_id
 from fidp_contracts.layout import LayoutIndex
 from fidp_contracts.provenance import Link, LinkStatus, ProvenanceMap, Span
+from fidp_contracts.results import FieldMeta, FieldSource
 
+from ..pointers import get_ptr, iter_leaves
 from .rows import align_array
 from .scalars import align_scalar
 from .view import LayoutView
@@ -22,33 +24,6 @@ class AlignmentOutput:
     provenance: ProvenanceMap
     node_ids: dict[str, str]
     report: AlignmentReport
-
-
-# ---------------------------------------------------------------- JSON pointer helpers
-def _unesc(seg: str) -> str:
-    return seg.replace("~1", "/").replace("~0", "~")
-
-
-def get_ptr(doc: Any, pointer: str) -> Any:
-    cur = doc
-    for seg in [s for s in pointer.split("/")[1:]]:
-        seg = _unesc(seg)
-        try:
-            cur = cur[int(seg)] if isinstance(cur, list) else cur[seg]
-        except (KeyError, IndexError, ValueError, TypeError):
-            return None
-    return cur
-
-
-def iter_leaves(doc: Any, base: str = "") -> Iterator[str]:
-    if isinstance(doc, dict):
-        for k, v in doc.items():
-            yield from iter_leaves(v, f"{base}/{str(k).replace('~', '~0').replace('/', '~1')}")
-    elif isinstance(doc, list):
-        for i, v in enumerate(doc):
-            yield from iter_leaves(v, f"{base}/{i}")
-    elif doc is not None:
-        yield base
 
 
 def _evidence_for(evidence: dict[str, list[str]], pointer: str) -> set[str]:
@@ -64,7 +39,7 @@ def _agg_conf(vals: list[float | None]) -> float | None:
     return round(sum(v) / len(v), 4) if v else None
 
 
-# ---------------------------------------------------------------- main entry
+# ---- main entry
 def align_document(
     layout: LayoutIndex,
     extraction: dict[str, Any],
@@ -77,7 +52,10 @@ def align_document(
     t0 = time.perf_counter()
     view = LayoutView(layout, cfg)
     node_ids = dict(existing_node_ids or {})
-    nid = lambda p: node_ids.setdefault(p, new_node_id())
+
+    def nid(pointer: str) -> str:
+        return node_ids.setdefault(pointer, new_node_id())
+
     links: dict[str, Link] = {}
     ptype: dict[str, str] = {}  # pointer -> field type (for report)
     unmatched_items: list[str] = []
@@ -148,7 +126,7 @@ def align_document(
             )
             continue
         r = align_scalar(view, s, v, cfg, _evidence_for(evidence, s.pointer))
-        links[s.pointer] = _scalar_link(view, nid(s.pointer), r, evidence, s.pointer)
+        links[s.pointer] = scalar_link(view, nid(s.pointer), r, evidence, s.pointer)
     timings["scalars"] = (time.perf_counter() - t2) * 1000
 
     prov = ProvenanceMap(links=links).recompute_stats()
@@ -161,7 +139,7 @@ def align_document(
     return AlignmentOutput(prov, {p: node_ids[p] for p in links}, report)
 
 
-def _scalar_link(view, node_id, r, evidence, pointer) -> Link:
+def scalar_link(view, node_id, r, evidence, pointer) -> Link:
     kw = dict(
         node_id=node_id,
         confidence=r.confidence,
@@ -207,8 +185,6 @@ def _report(
 
 def build_field_meta(out: AlignmentOutput, existing: dict | None = None) -> dict:
     """FieldMeta for every linked pointer; alignment is one component of the composite confidence."""
-    from ..contracts.results import FieldMeta, FieldSource
-
     meta = {}
     for p, link in out.provenance.links.items():
         old = (existing or {}).get(p)

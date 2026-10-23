@@ -2,17 +2,17 @@
 name = "fidp-api"
 version = "0.1.0"
 description = "FIDP FastAPI Backend and Processing Pipeline"
-requires-python = ">=3.12"
+requires-python = ">=3.12,<3.14"
 dependencies = [
     "fidp-contracts",
+    "fidp-core",
     "fastapi>=0.111.0",
     "uvicorn[standard]>=0.30.0",
     "pydantic>=2.7.0",
+    "pydantic-settings>=2.3.0",
     "sqlalchemy>=2.0.30",
     "psycopg[binary]>=3.1.18",
     "cryptography>=42.0.0",
-    "rapidfuzz>=3.9.0",
-    "pdfplumber>=0.11.0",
     "langgraph>=0.1.0",
     "openai>=1.30.0",
     "anthropic>=0.28.0",
@@ -20,6 +20,7 @@ dependencies = [
 
 [tool.uv.sources]
 fidp-contracts = { workspace = true }
+fidp-core = { workspace = true }
 
 [build-system]
 requires = ["hatchling"]

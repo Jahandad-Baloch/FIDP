@@ -1,3 +1,4 @@
+# FILE: packages/contracts/src/fidp_contracts/doctypes/export.py
 """Export contracts: what a reviewer downloads (JSON / CSV / XLSX) and how columns are mapped."""
 
 from datetime import datetime
@@ -7,7 +8,6 @@ from typing import Literal
 from pydantic import model_validator
 
 from ..common import ApiError, Contract, JsonPointer
-from .base import DocumentType
 
 
 class ExportFormat(StrEnum):
@@ -78,39 +78,3 @@ class ExportRecord(Contract):
     finished_at: datetime | None = None
     row_count: int | None = None
     error: ApiError | None = None
-
-
-_c = ExportColumn
-
-DEFAULT_EXPORT_MAPPINGS: dict[DocumentType, ExportColumnMapping] = {
-    DocumentType.BANK_STATEMENT: ExportColumnMapping(
-        sheets=[
-            ExportSheet(
-                name="Summary",
-                columns=[
-                    _c(header="Institution", pointer="/institution"),
-                    _c(header="Account holder", pointer="/account_holder"),
-                    _c(header="Account", pointer="/account_number_masked"),
-                    _c(header="Currency", pointer="/currency"),
-                    _c(header="Period start", pointer="/period_start", format="date"),
-                    _c(header="Period end", pointer="/period_end", format="date"),
-                    _c(header="Opening balance", pointer="/opening_balance", format="amount"),
-                    _c(header="Closing balance", pointer="/closing_balance", format="amount"),
-                    _c(header="Total withdrawals", pointer="/total_withdrawals", format="amount"),
-                    _c(header="Total deposits", pointer="/total_deposits", format="amount"),
-                ],
-            ),
-            ExportSheet(
-                name="Transactions",
-                array_pointer="/transactions",
-                columns=[
-                    _c(header="Date", pointer="/date", format="date"),
-                    _c(header="Description", pointer="/description"),
-                    _c(header="Withdrawal", pointer="/withdrawal", format="amount"),
-                    _c(header="Deposit", pointer="/deposit", format="amount"),
-                    _c(header="Balance", pointer="/balance", format="amount"),
-                ],
-            ),
-        ]
-    ),
-}

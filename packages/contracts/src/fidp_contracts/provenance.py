@@ -1,3 +1,4 @@
+# FILE: packages/contracts/src/fidp_contracts/provenance.py
 """Provenance: JSON pointer -> PDF words/rects. Stored beside, never inside, the extraction."""
 
 from enum import StrEnum
@@ -23,14 +24,21 @@ class Span(Contract):
     rects: list[Rect]  # one per physical line (wraps)
 
 
+class Candidate(Contract):
+    spans: list[Span]
+    score: float | None = None
+
+
 class Link(Contract):
     node_id: NodeId
     status: LinkStatus
     confidence: Confidence | None = None
     method: Literal["aligner", "llm_evidence", "manual", "derived"] = "aligner"
     spans: list[Span] = []
-    candidates: list[Span] = []  # populated when status == ambiguous
+    candidates: list[Candidate] = []  # populated when status == ambiguous
     evidence_line_ids: list[str] = []
+    anchor_id: str | None = None  # layout row / key-value the link was resolved against
+    note: str | None = None  # why the link is fuzzy / ambiguous / paired by order
 
     @model_validator(mode="after")
     def _status_rules(self):

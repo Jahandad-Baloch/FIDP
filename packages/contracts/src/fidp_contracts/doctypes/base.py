@@ -4,7 +4,7 @@
 from enum import StrEnum
 from typing import Any, Literal
 
-from ..common import Contract
+from ..common import Contract, JsonPointer
 
 
 class DocumentType(StrEnum):
@@ -19,7 +19,7 @@ DocumentTypeChoice = DocumentType | Literal["auto"]
 class EntityArray(Contract):
     """A repeating entity (transactions, line items) the aligner maps to table rows."""
 
-    pointer: str  # "/transactions"
+    pointer: JsonPointer  # "/transactions"
     item_label: str  # "Transaction"
     layout_structure: Literal["table_rows", "key_value_block", "free_text"] = "table_rows"
     key_fields: list[str] = []  # fields used for sequence alignment

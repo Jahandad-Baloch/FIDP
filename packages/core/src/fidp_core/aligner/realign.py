@@ -1,3 +1,4 @@
+# FILE: packages/core/src/fidp_core/aligner/realign.py
 """Local re-alignment after an edit, and manual links. Search order: row -> page -> document."""
 
 import re
@@ -12,9 +13,9 @@ from fidp_contracts.alignment import (
     RealignResponse,
 )
 from fidp_contracts.layout import LayoutIndex
-from fidp_contracts.provenance import Link, LinkStatus
+from fidp_contracts.provenance import Candidate, Link, LinkStatus
 
-from .engine import _scalar_link
+from .engine import scalar_link
 from .rows import cell_score
 from .scalars import align_scalar
 from .view import LayoutView
@@ -99,9 +100,8 @@ def realign(
             scope = "page" if near and r.page == near[0] else "document"
             if len(hits) > 1 and hits[1][0] - d < 1e-6:
                 cands = [
-                    sp
+                    Candidate(spans=view.spans_for(cc.word_ids))
                     for _, _, cc in hits[: cfg.max_ambiguous_candidates]
-                    for sp in view.spans_for(cc.word_ids)
                 ]
                 return RealignResponse(
                     pointer=req.pointer,
@@ -164,7 +164,7 @@ def realign(
             ),
         )
     r = align_scalar(view, binding, req.value, cfg, prefer_near=near)
-    link = _scalar_link(view, node_id, r, {}, req.pointer)
+    link = scalar_link(view, node_id, r, {}, req.pointer)
     scope = (
         "none"
         if link.status == LinkStatus.UNLINKED

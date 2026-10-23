@@ -1,13 +1,16 @@
-# FILE: apps/api/app/db/__init__.py
-"""Database access layer, ORM models, and queue management."""
+# FILE: apps/api/src/fidp_api/db/__init__.py
+"""Database access layer: ORM tables, contract mappers, job queue, usage queries."""
 
 from . import queue
 from .base import Base
 from .models import (
+    ArtifactRow,
     AuditEventRow,
     CorrectionRow,
     CredentialRow,
     DocumentRow,
+    EvalRunRow,
+    ExportRow,
     JobRow,
     LlmCallRow,
     ResultRow,
@@ -15,20 +18,27 @@ from .models import (
     RunRow,
     UserRow,
     UserSettingsRow,
+    WebhookDeliveryRow,
+    WebhookEndpointRow,
 )
 
 __all__ = [
+    "ArtifactRow",
+    "AuditEventRow",
     "Base",
-    "queue",
-    "UserRow",
-    "UserSettingsRow",
+    "CorrectionRow",
     "CredentialRow",
     "DocumentRow",
-    "RunRow",
-    "RunNodeRow",
-    "ResultRow",
-    "CorrectionRow",
+    "EvalRunRow",
+    "ExportRow",
     "JobRow",
     "LlmCallRow",
-    "AuditEventRow",
+    "ResultRow",
+    "RunNodeRow",
+    "RunRow",
+    "UserRow",
+    "UserSettingsRow",
+    "WebhookDeliveryRow",
+    "WebhookEndpointRow",
+    "queue",
 ]

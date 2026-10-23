@@ -1,27 +1,10 @@
+# FILE: packages/core/src/fidp_core/review.py
 """Review-queue computation. Mirrored in the client (TS) so threshold changes apply instantly."""
 
-from enum import StrEnum
-
-from fidp_contracts.common import Contract, JsonPointer
-from fidp_contracts.documents import ReviewSummary
+from fidp_contracts.documents import ReviewItem, ReviewReason, ReviewSummary
 from fidp_contracts.provenance import LinkStatus
 from fidp_contracts.results import CheckStatus, ExtractionResult, ReviewState
 from fidp_contracts.settings import HitlPolicy
-
-
-class ReviewReason(StrEnum):
-    LOW_CONFIDENCE = "low_confidence"
-    UNLINKED = "unlinked"
-    AMBIGUOUS = "ambiguous"
-    FUZZY = "fuzzy"
-    FAILED_CHECK = "failed_check"
-    ALWAYS_REVIEW = "always_review"
-
-
-class ReviewItem(Contract):
-    pointer: JsonPointer
-    node_id: str | None = None
-    reasons: list[ReviewReason]
 
 
 def compute_review_items(result: ExtractionResult, policy: HitlPolicy) -> list[ReviewItem]:

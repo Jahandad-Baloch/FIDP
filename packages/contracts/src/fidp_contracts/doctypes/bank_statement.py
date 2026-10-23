@@ -4,6 +4,7 @@
 from datetime import date
 from decimal import Decimal
 from typing import Literal
+
 from ..common import Contract, CurrencyCode
 from ..results import ExtractionResult
 from .base import DocumentType
@@ -21,6 +22,7 @@ class BankStatementExtraction(Contract):
     institution: str | None = None
     account_holder: str | None = None
     account_number_masked: str | None = None
+    account_type: str | None = None
     currency: CurrencyCode | None = None
     period_start: date | None = None
     period_end: date | None = None
@@ -31,5 +33,7 @@ class BankStatementExtraction(Contract):
     transactions: list[Transaction] = []
 
 
-class BankStatementResult(ExtractionResult[BankStatementExtraction]):
+class BankStatementResult(
+    ExtractionResult[BankStatementExtraction, Literal[DocumentType.BANK_STATEMENT]]
+):
     document_type: Literal[DocumentType.BANK_STATEMENT] = DocumentType.BANK_STATEMENT

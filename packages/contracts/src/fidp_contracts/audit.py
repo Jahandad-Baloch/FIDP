@@ -1,3 +1,4 @@
+# FILE: packages/contracts/src/fidp_contracts/audit.py
 """Audit event contract for system, user and compliance tracking."""
 
 from datetime import datetime

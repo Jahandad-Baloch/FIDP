@@ -1,9 +1,10 @@
+# FILE: packages/contracts/src/fidp_contracts/documents.py
 """Queue-level contracts: one DocumentRecord per uploaded file."""
 
 from datetime import datetime
 from enum import StrEnum
 
-from .common import ApiError, Confidence, Contract
+from .common import ApiError, Confidence, Contract, JsonPointer
 from .doctypes import DocumentType, DocumentTypeChoice
 
 
@@ -24,8 +25,8 @@ ALLOWED_TRANSITIONS: dict[DocumentStatus, set[DocumentStatus]] = {
     S.UPLOADED: {S.QUEUED, S.CANCELLED},
     S.QUEUED: {S.PROCESSING, S.CANCELLED},
     S.PROCESSING: {S.NEEDS_REVIEW, S.APPROVED, S.FAILED, S.CANCELLED},
-    S.NEEDS_REVIEW: {S.IN_REVIEW, S.QUEUED, S.APPROVED},  # QUEUED = re-run
-    S.IN_REVIEW: {S.NEEDS_REVIEW, S.APPROVED, S.QUEUED},
+    S.NEEDS_REVIEW: {S.IN_REVIEW, S.QUEUED, S.APPROVED, S.CANCELLED},  # QUEUED = re-run
+    S.IN_REVIEW: {S.NEEDS_REVIEW, S.APPROVED, S.QUEUED, S.CANCELLED},
     S.APPROVED: {S.EXPORTED, S.IN_REVIEW, S.QUEUED},
     S.EXPORTED: {S.IN_REVIEW, S.QUEUED},
     S.FAILED: {S.QUEUED},
@@ -43,12 +44,29 @@ class DetectedType(Contract):
     method: str = "heuristic"  # heuristic | llm | manual
 
 
+class ReviewReason(StrEnum):
+    LOW_CONFIDENCE = "low_confidence"
+    UNLINKED = "unlinked"
+    AMBIGUOUS = "ambiguous"
+    FUZZY = "fuzzy"
+    FAILED_CHECK = "failed_check"
+    ALWAYS_REVIEW = "always_review"
+
+
+class ReviewItem(Contract):
+    pointer: JsonPointer
+    node_id: str | None = None
+    reasons: list[ReviewReason]
+
+
 class ReviewSummary(Contract):
     pending: int = 0  # distinct items needing review
     low_confidence: int = 0
     ambiguous: int = 0
+    fuzzy: int = 0
     unlinked: int = 0
     failed_checks: int = 0
+    always_review: int = 0
 
 
 class DocumentRecord(Contract):

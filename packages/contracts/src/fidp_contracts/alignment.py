@@ -1,3 +1,4 @@
+# FILE: packages/contracts/src/fidp_contracts/alignment.py
 """Alignment-side contracts: profile (what to align), config (how), candidates, report, requests."""
 
 from typing import Any, Literal
@@ -11,7 +12,7 @@ from .provenance import Link, Span
 FieldType = Literal["date", "amount", "text", "id"]
 
 
-# ---- how to align ---------------------------------------------------------------------------
+# ---- how to align
 class ScoreWeights(Contract):
     by_type: dict[str, float] = {"date": 0.8, "text": 0.8, "amount": 1.0, "id": 1.0}
     by_role: dict[str, float] = {"balance": 1.5}  # running balances are near-unique anchors
@@ -42,7 +43,7 @@ class AlignerConfig(Contract):
         default=0.55, ge=0, le=1
     )  # below this a JSON item and a row are not paired
     out_of_order_min: float = Field(
-        0.8, ge=0, le=1
+        default=0.8, ge=0, le=1
     )  # second pass for items the monotone DP skipped
     exact_text: float = Field(default=0.97, ge=0, le=1)
     scalar_min: float = Field(default=0.7, ge=0, le=1)
@@ -53,7 +54,7 @@ class AlignerConfig(Contract):
     max_ambiguous_candidates: int = 4
 
 
-# ---- what to align (per document type) -----------------------------------------------------
+# ---- what to align (per document type) ---
 class GeometryRules(Contract):
     """Declarative rules for the geometry node.
     (geometry_index.py still hard-codes the bank-statement values;
@@ -97,7 +98,7 @@ class LayoutProfile(Contract):
     scalars: list[ScalarBinding] = []
 
 
-# ---- candidates / report --------------------------------------------------------------------
+# ---- candidates / report ---
 class AlignmentCandidate(Contract):
     pointer: JsonPointer
     spans: list[Span]
@@ -129,7 +130,7 @@ class AlignmentReport(Contract):
     timings_ms: dict[str, float] = {}
 
 
-# ---- requests -------------------------------------------------------------------------------
+# ---- requests ----
 class RealignRequest(Contract):
     pointer: JsonPointer
     value: Any

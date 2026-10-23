@@ -5,10 +5,10 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Any
 
-from pydantic import model_validator
+from pydantic import Field, model_validator
 
 from ..alignment import AlignmentReport
-from ..common import ApiError, Confidence, Contract, JsonPointer
+from ..common import ApiError, Confidence, Contract, JsonPointer, NodeId
 from ..documents import DetectedType, ReviewSummary
 from ..llm import LlmCallRecord
 from ..provenance import ProvenanceMap
@@ -41,7 +41,7 @@ class ExtractOutput(Contract):
 
 class AlignOutput(Contract):
     provenance: ProvenanceMap
-    node_ids: dict[JsonPointer, str]
+    node_ids: dict[JsonPointer, NodeId]
     report: AlignmentReport
 
 
@@ -102,7 +102,7 @@ class PipelineState(Contract):
     geometry: GeometryOutput | None = None
     extract: ExtractOutput | None = None
     align: AlignOutput | None = None
-    validate_: ValidateOutput | None = None
+    validate_: ValidateOutput | None = Field(default=None, alias="validate")
     result_id: str | None = None
     hitl: HitlInterrupt | None = None
     decision: HitlDecision | None = None

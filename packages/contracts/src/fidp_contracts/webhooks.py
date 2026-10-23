@@ -1,3 +1,4 @@
+# FILE: packages/contracts/src/fidp_contracts/webhooks.py
 """Webhook contracts. The signing secret is shown exactly once, at creation."""
 
 from datetime import datetime
@@ -17,20 +18,23 @@ class WebhookEventType(StrEnum):
     EXPORT_READY = "export.ready"
 
 
-def _check_url(v: str) -> str:
-    u = urlparse(v)
-    local = u.hostname in ("localhost", "127.0.0.1")
-    if not u.hostname or u.scheme not in ("http", "https") or (u.scheme == "http" and not local):
-        raise ValueError("webhook url must be https (http is allowed only for localhost)")
-    return v
-
-
 class WebhookEndpointCreate(Contract):
     url: str = Field(max_length=2048)
     description: str = ""
     events: list[WebhookEventType] = Field(min_length=1)
 
-    _url = field_validator("url")(_check_url)
+    @field_validator("url")
+    @classmethod
+    def _check_url(cls, v: str) -> str:
+        u = urlparse(v)
+        local = u.hostname in ("localhost", "127.0.0.1")
+        if (
+            not u.hostname
+            or u.scheme not in ("http", "https")
+            or (u.scheme == "http" and not local)
+        ):
+            raise ValueError("webhook url must be https (http is allowed only for localhost)")
+        return v
 
     @field_validator("events")
     @classmethod

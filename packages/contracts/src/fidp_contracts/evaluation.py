@@ -1,3 +1,4 @@
+# FILE: packages/contracts/src/fidp_contracts/evaluation.py
 """Evaluation-harness contracts: synthetic documents, ground truth, metrics, runs."""
 
 from datetime import datetime
@@ -55,24 +56,26 @@ class FieldScore(Contract):
     total: int = 0  # ground-truth links of this field type
     linked: int = 0  # aligner produced a usable link
     correct: int = 0  # link overlaps ground truth (IoU >= threshold)
-    precision: float = 0.0  # correct / linked
-    recall: float = 0.0  # correct / total
+    precision: float = Field(0.0, ge=0.0, le=1.0)  # correct / linked
+    recall: float = Field(0.0, ge=0.0, le=1.0)  # correct / total
 
 
 class EvalFailure(Contract):
     pointer: JsonPointer
     kind: Literal["wrong_link", "missed_link", "wrong_value", "spurious_link"]
-    iou: float | None = None
+    iou: float | None = Field(None, ge=0.0, le=1.0)
     detail: str | None = None
 
 
 class EvalMetrics(Contract):
-    link_precision: float = 0.0
-    link_recall: float = 0.0
-    coverage: float = 0.0
-    extraction_accuracy: float | None = None  # None when the oracle extraction was used
-    mean_iou: float = 0.0
-    row_match_rate: float | None = None
+    link_precision: float = Field(0.0, ge=0.0, le=1.0)
+    link_recall: float = Field(0.0, ge=0.0, le=1.0)
+    coverage: float = Field(0.0, ge=0.0, le=1.0)
+    extraction_accuracy: float | None = Field(
+        None, ge=0.0, le=1.0
+    )  # None when the oracle extraction was used
+    mean_iou: float = Field(0.0, ge=0.0, le=1.0)
+    row_match_rate: float | None = Field(None, ge=0.0, le=1.0)
     by_field_type: dict[str, FieldScore] = {}
 
 

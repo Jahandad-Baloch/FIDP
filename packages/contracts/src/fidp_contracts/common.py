@@ -3,7 +3,7 @@
 
 import re
 import uuid
-from datetime import UTC, datetime  # UP017; use datetime.now(UTC) in utcnow()
+from datetime import UTC, datetime
 from typing import Annotated, Any
 
 from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints

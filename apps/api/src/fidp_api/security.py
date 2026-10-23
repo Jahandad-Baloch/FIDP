@@ -1,6 +1,8 @@
+# FILE: apps/api/src/fidp_api/security.py
 """Credential vault: provider keys are Fernet-encrypted at rest and never returned by the API."""
 
 import os
+import secrets
 from datetime import datetime
 
 from cryptography.fernet import Fernet, InvalidToken
@@ -12,10 +14,13 @@ from .db.models import CredentialRow
 
 
 def generate_master_key() -> str:
+    """A fresh Fernet key, for first-time setup of FIDP_MASTER_KEY."""
     return Fernet.generate_key().decode()
 
 
 class CredentialVault:
+    """Encrypts provider API keys and webhook secrets with a Fernet master key."""
+
     def __init__(self, master_key: str | None = None):
         key = master_key or os.environ.get("FIDP_MASTER_KEY")
         if not key:
@@ -62,6 +67,5 @@ def credential_view(row: CredentialRow) -> ProviderCredentialView:
 
 
 def generate_webhook_secret() -> str:
-    import secrets
-
+    """A new webhook signing secret (shown to the user exactly once)."""
     return "whsec_" + secrets.token_urlsafe(24)
