@@ -191,6 +191,11 @@ export type ProviderErrorKind =
   "rate_limit" | "auth" | "context_length" | "refusal" | "timeout" | "unavailable" | "bad_request";
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
+ * via the `definition` "ReviewReason".
+ */
+export type ReviewReason = "low_confidence" | "unlinked" | "ambiguous" | "fuzzy" | "failed_check" | "always_review";
+/**
+ * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "ReviewState".
  */
 export type ReviewState1 = "pending" | "confirmed" | "edited" | "rejected";
@@ -264,7 +269,7 @@ export interface Link {
   confidence?: number | null;
   method?: "aligner" | "llm_evidence" | "manual" | "derived";
   spans?: Span[];
-  candidates?: Span[];
+  candidates?: Candidate[];
   evidence_line_ids?: string[];
   anchor_id?: string | null;
   note?: string | null;
@@ -277,6 +282,14 @@ export interface Span {
   page: number;
   word_ids: string[];
   rects: [number, number, number, number][];
+}
+/**
+ * This interface was referenced by `FIDPContracts`'s JSON-Schema
+ * via the `definition` "Candidate".
+ */
+export interface Candidate {
+  spans: Span[];
+  score?: number | null;
 }
 export interface ProvenanceStats {
   total?: number;
@@ -430,6 +443,7 @@ export interface BankStatementExtraction {
   institution?: string | null;
   account_holder?: string | null;
   account_number_masked?: string | null;
+  account_type?: string | null;
   currency?: string | null;
   period_start?: string | null;
   period_end?: string | null;
@@ -820,6 +834,7 @@ export interface ModelCatalogEntry {
   max_context_tokens?: number | null;
   input_cost_per_mtok?: number | null;
   output_cost_per_mtok?: number | null;
+  cached_input_cost_per_mtok?: number | null;
 }
 /**
  * Static graph shape. Runtime status lives in PipelineRun.
@@ -968,8 +983,10 @@ export interface ReviewSummary {
   pending?: number;
   low_confidence?: number;
   ambiguous?: number;
+  fuzzy?: number;
   unlinked?: number;
   failed_checks?: number;
+  always_review?: number;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -1029,8 +1046,10 @@ export interface ReviewSummary1 {
   pending?: number;
   low_confidence?: number;
   ambiguous?: number;
+  fuzzy?: number;
   unlinked?: number;
   failed_checks?: number;
+  always_review?: number;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -1933,7 +1952,7 @@ export interface PipelineState {
   geometry?: GeometryOutput | null;
   extract?: ExtractOutput | null;
   align?: AlignOutput | null;
-  validate_?: ValidateOutput | null;
+  validate?: ValidateOutput | null;
   result_id?: string | null;
   hitl?: HitlInterrupt | null;
   decision?: HitlDecision | null;
@@ -2013,6 +2032,15 @@ export interface RetryPolicy {
   factor?: number;
   max_delay_s?: number;
   stale_after_s?: number;
+}
+/**
+ * This interface was referenced by `FIDPContracts`'s JSON-Schema
+ * via the `definition` "ReviewItem".
+ */
+export interface ReviewItem {
+  pointer: string;
+  node_id?: string | null;
+  reasons: ReviewReason[];
 }
 /**
  * Reviewer edits saved as a new result version (optimistic concurrency on base_version).

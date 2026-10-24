@@ -1,7 +1,13 @@
-// apps/web/types.ts
+// apps/web/src/lib/types.ts
 // Client-only models (Zustand slices, derived view models). Never sent to the server.
 import type {
-  Correction, DocumentListQuery, ExportColumnMapping, ExportFormat, LinkStatus, SseEnvelope,
+  Candidate,
+  Correction,
+  DocumentListQuery,
+  ExportColumnMapping,
+  ExportFormat,
+  LinkStatus,
+  SseEnvelope,
 } from './contracts'
 
 export type Pane = 'pdf' | 'json' | 'review'
@@ -35,11 +41,11 @@ export interface UndoEntry {
 export interface EditorDraft {
   baseVersion: number            // result version this draft started from (optimistic concurrency)
   workingJson: unknown
-  dirtyPointers: string[]
+  dirtyPointers: string[]        // synchronized via remapPointers on array mutations
   undo: UndoEntry[]
   redo: UndoEntry[]
   schemaErrors: { pointer: string; message: string }[]
-  alignmentPending: string[]     // pointers awaiting local re-alignment
+  alignmentPending: string[]     // pointers awaiting local re-alignment (also synchronized via remapPointers)
   corrections: Correction[]
 }
 
@@ -102,8 +108,9 @@ export interface ToastMessage {
   text: string
 }
 
-// ---- derived view models -
+// ---- derived view models ----
 export type HighlightKind = 'selected' | 'hover' | 'row' | 'context' | 'candidate'
+
 export interface HighlightRect {
   key: string
   page: number
@@ -112,6 +119,7 @@ export interface HighlightRect {
   status: LinkStatus
   pointer: string
   pulse: boolean                 // true when the highlight was revealed from another pane
+  candidateIndex?: number        // distinguishes which alternative candidate group this rect belongs to
 }
 
 export interface PointerRange { offset: number; length: number }
@@ -122,7 +130,7 @@ export interface PointerRangeIndex {
 
 export interface WordIndex { byWord: Map<string, string[]> } // word id -> pointers that cite it
 
-// ---- React Flow 
+// ---- React Flow ----
 export interface FlowNodeData {
   label: string
   kind: string
@@ -135,4 +143,4 @@ export interface FlowEdgeData { condition: string | null; backEdge: boolean; sta
 export interface FlowNode { id: string; type: 'pipelineNode'; position: { x: number; y: number }; data: FlowNodeData }
 export interface FlowEdge { id: string; source: string; target: string; label?: string; animated: boolean; data: FlowEdgeData }
 
-export type { SseEnvelope }
+export type { Candidate, SseEnvelope }

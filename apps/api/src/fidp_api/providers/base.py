@@ -18,8 +18,8 @@ class ProviderCallError(Exception):
         self.kind = kind
 
     def to_api_error(self, trace_id: str | None = None) -> ApiError:
-        """The wire error recorded on the node, the job and the LLM call."""
-        return make_error(PROVIDER_ERROR_CODE[self.kind], trace_id=trace_id)
+        msg = str(self) if str(self) != self.kind.value else None
+        return make_error(PROVIDER_ERROR_CODE[self.kind], message=msg, trace_id=trace_id)
 
 
 class LlmProviderAdapter(ABC):

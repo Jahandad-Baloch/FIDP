@@ -51,5 +51,5 @@ export function computeReviewItems(result: ReviewInput, policy: HitlPolicy): Rev
 export function summarize(items: ReviewItem[]) {
   const n = (r: ReviewReason) => items.filter(i => i.reasons.includes(r)).length
   return { pending: items.length, low_confidence: n('low_confidence'), ambiguous: n('ambiguous'),
-    unlinked: n('unlinked'), failed_checks: n('failed_check') }
+    fuzzy: n('fuzzy'), unlinked: n('unlinked'), failed_checks: n('failed_check'), always_review: n('always_review')}
 }

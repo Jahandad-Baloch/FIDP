@@ -35,3 +35,17 @@ export function remapRecord<T>(rec: Record<string, T>, op: ArrayOp): Record<stri
   }
   return out
 }
+
+// Append to apps/web/src/lib/rekey.ts
+
+/** Remaps an array of pointers (e.g., dirtyPointers, alignmentPending). Dropped nodes (null) are removed and duplicates deduped. */
+export function remapPointers(pointers: string[], op: ArrayOp): string[] {
+  const out: string[] = []
+  for (const p of pointers) {
+    const np = remapPointer(p, op)
+    if (np !== null && !out.includes(np)) {
+      out.push(np)
+    }
+  }
+  return out
+}

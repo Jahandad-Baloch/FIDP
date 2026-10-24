@@ -52,6 +52,8 @@ def summarize(items: list[ReviewItem]) -> ReviewSummary:
         pending=len(items),
         low_confidence=n(ReviewReason.LOW_CONFIDENCE),
         ambiguous=n(ReviewReason.AMBIGUOUS),
+        fuzzy=n(ReviewReason.FUZZY),
         unlinked=n(ReviewReason.UNLINKED),
         failed_checks=n(ReviewReason.FAILED_CHECK),
+        always_review=n(ReviewReason.ALWAYS_REVIEW),
     )

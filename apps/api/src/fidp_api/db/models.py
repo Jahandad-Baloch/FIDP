@@ -180,7 +180,7 @@ class JobRow(Base):
     last_error: Mapped[dict | None] = mapped_column(JSONType, nullable=True)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime)
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime)
-    __table_args__ = (Index("ix_jobs_claim", "status", "run_after", "priority"),)
+    __table_args__ = (Index("ix_jobs_claim", "status", "priority", "run_after", "created_at"),)
 
 
 class LlmCallRow(Base):
