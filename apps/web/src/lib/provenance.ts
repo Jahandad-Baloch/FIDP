@@ -8,15 +8,16 @@ export const depth = (pointer: string) => (pointer === '' ? 0 : pointer.split('/
 export const parentPointer = (pointer: string) => (pointer.lastIndexOf('/') > 0 ? pointer.slice(0, pointer.lastIndexOf('/')) : null)
 
 /** word id -> pointers whose spans (or ambiguity candidates) cite it. Built once per provenance map. */
-export function buildWordIndex(links: Links): WordIndex {
+export function buildWordIndex(links?: Links): WordIndex {
   const byWord = new Map<string, string[]>()
+  if (!links) return { byWord }
+
   for (const [pointer, link] of Object.entries(links)) {
-    // Collect primary spans and all spans from candidate groups
-    const candidateSpans: Span[] = (link.candidates ?? []).flatMap((c: Candidate) => c.spans)
-    const allSpans: Span[] = [...link.spans, ...candidateSpans]
+    const candidateSpans: Span[] = (link.candidates ?? []).flatMap((c: Candidate) => c.spans ?? [])
+    const allSpans: Span[] = [...(link.spans ?? []), ...candidateSpans]
 
     for (const span of allSpans) {
-      for (const w of span.word_ids) {
+      for (const w of span.word_ids ?? []) {
         const list = byWord.get(w)
         if (!list) byWord.set(w, [pointer])
         else if (!list.includes(pointer)) list.push(pointer)
@@ -33,8 +34,10 @@ export function candidatesAtWord(index: WordIndex, wordId: string): string[] {
 
 export interface HighlightOptions { visible?: (link: Link) => boolean }
 
-export function highlightsFor(sel: SelectionState, links: Links, opts: HighlightOptions = {}): HighlightRect[] {
+export function highlightsFor(sel: SelectionState, links?: Links, opts: HighlightOptions = {}): HighlightRect[] {
   const out: HighlightRect[] = []
+  if (!links) return out
+
   const show = (l: Link) => (opts.visible ? opts.visible(l) : true)
 
   const add = (
@@ -42,12 +45,12 @@ export function highlightsFor(sel: SelectionState, links: Links, opts: Highlight
     pointer: string,
     link: Link,
     pulse: boolean,
-    spans: Span[] = link.spans,
+    spans: Span[] = link.spans ?? [],
     candidateIndex?: number
   ) => {
     if (!show(link)) return
     spans.forEach((span, si) =>
-      span.rects.forEach((rect, ri) =>
+      (span.rects ?? []).forEach((rect, ri) =>
         out.push({
           key: candidateIndex !== undefined
             ? `${kind}:${pointer}:${candidateIndex}:${si}:${ri}`
@@ -69,10 +72,9 @@ export function highlightsFor(sel: SelectionState, links: Links, opts: Highlight
   if (p !== null && link) {
     add('selected', p, link, sel.origin !== 'pdf')
 
-    // Render each alternative candidate group with its respective candidateIndex
     if (link.status === 'ambiguous' && link.candidates) {
       link.candidates.forEach((cand: Candidate, ci: number) => {
-        add('candidate', p, link, false, cand.spans, ci)
+        add('candidate', p, link, false, cand.spans ?? [], ci)
       })
     }
 

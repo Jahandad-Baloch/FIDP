@@ -4,10 +4,16 @@
 import os
 import secrets
 from datetime import datetime
+from typing import cast
 
 from cryptography.fernet import Fernet, InvalidToken
 from fidp_contracts.common import new_id, utcnow
-from fidp_contracts.settings import ProviderCredentialCreate, ProviderCredentialView
+from fidp_contracts.settings import (
+    CredentialStatus,
+    LlmProvider,
+    ProviderCredentialCreate,
+    ProviderCredentialView,
+)
 from pydantic import SecretStr
 
 from .db.models import CredentialRow
@@ -58,10 +64,10 @@ class CredentialVault:
 def credential_view(row: CredentialRow) -> ProviderCredentialView:
     return ProviderCredentialView(
         credential_id=row.credential_id,
-        provider=row.provider,
+        provider=LlmProvider(row.provider),
         label=row.label,
         last4=row.last4,
-        status=row.status,
+        status=cast(CredentialStatus, row.status),
         created_at=row.created_at,
     )
 

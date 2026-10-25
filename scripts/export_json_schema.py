@@ -29,8 +29,8 @@ Usage (from the repo root)::
 Then generate the TypeScript (``--unreachableDefinitions`` is required: the root schema has no
 properties, so every ``$def`` is "unreachable" and would otherwise be dropped)::
 
-    npx json-schema-to-typescript -i build/contracts.schema.json \\
-        -o apps/web/src/lib/contracts.d.ts --unreachableDefinitions
+npx json-schema-to-typescript -i build/contracts.schema.json \
+-o apps/web/src/lib/contracts.d.ts --unreachableDefinitions
 """
 
 from __future__ import annotations
@@ -83,27 +83,29 @@ def generic_instances() -> list[tuple[str, Any]]:
     """
     from fidp_contracts.audit import AuditEvent
     from fidp_contracts.common import Paged
-    from fidp_contracts.doctypes.bank_statement import BankStatementExtraction
-    from fidp_contracts.doctypes.invoice import InvoiceExtraction
+    from fidp_contracts.doctypes.registry import EXTRACTION_MODELS
     from fidp_contracts.documents import DocumentRecord
     from fidp_contracts.llm import LlmExtractionEnvelope
     from fidp_contracts.views import ResultVersionSummary, RunSummary
 
-    return [
+    instances: list[tuple[str, Any]] = [
         ("Paged_DocumentRecord_", Paged[DocumentRecord]),
         ("Paged_ResultVersionSummary_", Paged[ResultVersionSummary]),
         ("Paged_RunSummary_", Paged[RunSummary]),
         ("Paged_AuditEvent_", Paged[AuditEvent]),
-        # What the LLM returns, one per document type (the sidecar is stripped before storing).
-        (
-            "LlmExtractionEnvelope_BankStatementExtraction_",
-            LlmExtractionEnvelope[BankStatementExtraction],
-        ),
-        (
-            "LlmExtractionEnvelope_InvoiceExtraction_",
-            LlmExtractionEnvelope[InvoiceExtraction],
-        ),
     ]
+
+    # Dynamically register LlmExtractionEnvelope for every registered document type plugin
+    # (adding a plugin requires zero script modifications)
+    for model_cls in EXTRACTION_MODELS.values():
+        instances.append(
+            (
+                f"LlmExtractionEnvelope_{model_cls.__name__}_",
+                LlmExtractionEnvelope[model_cls],
+            )
+        )
+
+    return instances
 
 
 # --------------------------------------------------------------------------------------------------

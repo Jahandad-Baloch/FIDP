@@ -1,0 +1,97 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: fidp_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fidp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fidp_secure_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-fidp}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fidp} -d ${POSTGRES_DB:-fidp}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - fidp_internal
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: runtime
+    container_name: fidp_api
+    restart: unless-stopped
+    command: ["uvicorn", "fidp_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    env_file:
+      - .env
+    environment:
+      - FIDP_DATABASE_URL=postgresql+psycopg://${POSTGRES_USER:-fidp}:${POSTGRES_PASSWORD:-fidp_secure_dev_password}@postgres:5432/${POSTGRES_DB:-fidp}
+      - FIDP_STORAGE_DIR=/data/artifacts
+    ports:
+      - "8000:8000"
+    volumes:
+      - artifacts_data:/data/artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/api/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    networks:
+      - fidp_internal
+  worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: runtime
+    container_name: fidp_worker
+    restart: unless-stopped
+    command: ["python", "-m", "fidp_api.worker"]
+    env_file:
+      - .env
+    environment:
+      - FIDP_DATABASE_URL=postgresql+psycopg://${POSTGRES_USER:-fidp}:${POSTGRES_PASSWORD:-fidp_secure_dev_password}@postgres:5432/${POSTGRES_DB:-fidp}
+      - FIDP_STORAGE_DIR=/data/artifacts
+    volumes:
+      - artifacts_data:/data/artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_started
+    networks:
+      - fidp_internal
+
+  web:
+    build:
+      context: apps/web
+      dockerfile: Dockerfile
+    container_name: fidp_web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - fidp_internal
+
+volumes:
+  postgres_data:
+    name: fidp_postgres_data
+  artifacts_data:
+    name: fidp_artifacts_data
+
+networks:
+  fidp_internal:
+    name: fidp_internal_network
+    driver: bridge

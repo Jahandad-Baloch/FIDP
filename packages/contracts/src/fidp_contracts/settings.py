@@ -10,6 +10,8 @@ from pydantic import Field, SecretStr
 from .common import Confidence, Contract, pointer_matches
 from .doctypes.base import DocumentTypeChoice
 
+CredentialStatus = Literal["active", "invalid", "revoked"]
+
 
 class Role(StrEnum):
     ADMIN = "admin"
@@ -93,7 +95,7 @@ class ProviderCredentialView(Contract):
     provider: LlmProvider
     label: str
     last4: str = Field(min_length=0, max_length=4)
-    status: Literal["active", "invalid", "revoked"] = "active"
+    status: CredentialStatus = "active"
     created_at: datetime
 
 

@@ -10,3 +10,4 @@ new_files/
 fidp_fixes/
 # Virtual environments
 .venv
+.env

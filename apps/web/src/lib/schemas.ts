@@ -80,13 +80,25 @@ export const exportFormSchema = z.object({
     ctx.addIssue({ code: 'custom', path: ['include_provenance'], message: 'Provenance can only be embedded in JSON exports' })
 })
 
-/** Upload form. Limits come from BootstrapResponse.upload_limits so the client never hard-codes them. */
-export const makeUploadFormSchema = (limits: UploadLimits) => z.object({
-  files: z.array(z.object({
-    name: z.string().min(1).max(500),
-    size: z.number().int().positive().max(limits.max_size_bytes, 'File is too large'),
-    type: z.string().refine(t => limits.allowed_mime_types.includes(t), { message: 'Only PDF files are accepted' }),
-  })).min(1, 'Choose at least one file').max(limits.max_batch, `At most ${limits.max_batch} files per upload`),
-  requested_type: z.enum(DOC_TYPE_CHOICES),
-  priority: z.number().int().min(0),
-})
+/** Upload form. Limits come from BootstrapResponse.upload_limits
+ * the client never hard-codes them. */
+export const makeUploadFormSchema = (limits: UploadLimits) => {
+  const maxSize = limits.max_size_bytes ?? 25 * 1024 * 1024
+  const maxBatch = limits.max_batch ?? 20
+  const allowedMime = limits.allowed_mime_types ?? ['application/pdf']
+
+  return z.object({
+    files: z
+      .array(
+        z.object({
+          name: z.string().min(1).max(500),
+          size: z.number().int().positive().max(maxSize, 'File is too large'),
+          type: z.string().refine(t => allowedMime.includes(t), { message: 'Only PDF files are accepted' }),
+        })
+      )
+      .min(1, 'Choose at least one file')
+      .max(maxBatch, `At most ${maxBatch} files per upload`),
+    requested_type: z.enum(DOC_TYPE_CHOICES),
+    priority: z.number().int().min(0),
+  })
+}
