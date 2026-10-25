@@ -111,6 +111,7 @@ def test_scalars(layout, base):
     # closing balance resolves to the summary block, not the table's running balance or closing row
     w = layout.words[[x.id for x in layout.words].index(L["/closing_balance"].spans[0].word_ids[0])]
     assert w.region == "value" and w.page == 1
+    assert w.ref is not None and w.ref.startswith("p1kv")  # Verifies key-value word association
     assert (
         st(base, "/total_withdrawals") == LinkStatus.EXACT
         and st(base, "/total_deposits") == LinkStatus.EXACT

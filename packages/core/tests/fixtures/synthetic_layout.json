@@ -1,0 +1,12403 @@
+{
+ "version": 1,
+ "pages": [
+  {
+   "page": 1,
+   "width": 612.0,
+   "height": 792.0,
+   "rotation": 0,
+   "mediabox": [
+    0.0,
+    0.0,
+    612.0,
+    792.0
+   ],
+   "cropbox": [
+    0.0,
+    0.0,
+    612.0,
+    792.0
+   ]
+  },
+  {
+   "page": 2,
+   "width": 612.0,
+   "height": 792.0,
+   "rotation": 0,
+   "mediabox": [
+    0.0,
+    0.0,
+    612.0,
+    792.0
+   ],
+   "cropbox": [
+    0.0,
+    0.0,
+    612.0,
+    792.0
+   ]
+  }
+ ],
+ "words": [
+  {
+   "id": "p1w0",
+   "page": 1,
+   "text": "*000000V11*",
+   "norm": "*000000v11*",
+   "bbox": [
+    20.0,
+    33.66,
+    67.14,
+    41.66
+   ],
+   "size": 8.0,
+   "line": "p1L0",
+   "seg": "p1L0s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w1",
+   "page": 1,
+   "text": "758501",
+   "norm": "758501",
+   "bbox": [
+    20.0,
+    43.66,
+    46.69,
+    51.66
+   ],
+   "size": 8.0,
+   "line": "p1L1",
+   "seg": "p1L1s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w2",
+   "page": 1,
+   "text": "MR",
+   "norm": "mr",
+   "bbox": [
+    60.0,
+    113.66,
+    72.44,
+    121.66
+   ],
+   "size": 8.0,
+   "line": "p1L2",
+   "seg": "p1L2s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w3",
+   "page": 1,
+   "text": "JAHANDAD",
+   "norm": "jahandad",
+   "bbox": [
+    74.66,
+    113.66,
+    117.78,
+    121.66
+   ],
+   "size": 8.0,
+   "line": "p1L2",
+   "seg": "p1L2s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w4",
+   "page": 1,
+   "text": "JAHANDAD",
+   "norm": "jahandad",
+   "bbox": [
+    120.0,
+    113.66,
+    163.11,
+    121.66
+   ],
+   "size": 8.0,
+   "line": "p1L2",
+   "seg": "p1L2s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w5",
+   "page": 1,
+   "text": "170",
+   "norm": "170",
+   "bbox": [
+    60.0,
+    125.66,
+    73.34,
+    133.66
+   ],
+   "size": 8.0,
+   "line": "p1L3",
+   "seg": "p1L3s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w6",
+   "page": 1,
+   "text": "LEES",
+   "norm": "lees",
+   "bbox": [
+    75.57,
+    125.66,
+    96.02,
+    133.66
+   ],
+   "size": 8.0,
+   "line": "p1L3",
+   "seg": "p1L3s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w7",
+   "page": 1,
+   "text": "AVENUE",
+   "norm": "avenue",
+   "bbox": [
+    98.25,
+    125.66,
+    131.14,
+    133.66
+   ],
+   "size": 8.0,
+   "line": "p1L3",
+   "seg": "p1L3s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w8",
+   "page": 1,
+   "text": "UNIT",
+   "norm": "unit",
+   "bbox": [
+    133.37,
+    125.66,
+    152.03,
+    133.66
+   ],
+   "size": 8.0,
+   "line": "p1L3",
+   "seg": "p1L3s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w9",
+   "page": 1,
+   "text": "2016",
+   "norm": "2016",
+   "bbox": [
+    154.26,
+    125.66,
+    172.05,
+    133.66
+   ],
+   "size": 8.0,
+   "line": "p1L3",
+   "seg": "p1L3s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w10",
+   "page": 1,
+   "text": "Your",
+   "norm": "your",
+   "bbox": [
+    380.0,
+    125.66,
+    396.9,
+    133.66
+   ],
+   "size": 8.0,
+   "line": "p1L3",
+   "seg": "p1L3s1",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w11",
+   "page": 1,
+   "text": "account",
+   "norm": "account",
+   "bbox": [
+    399.12,
+    125.66,
+    427.14,
+    133.66
+   ],
+   "size": 8.0,
+   "line": "p1L3",
+   "seg": "p1L3s1",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w12",
+   "page": 1,
+   "text": "number:",
+   "norm": "number:",
+   "bbox": [
+    429.36,
+    125.66,
+    458.7,
+    133.66
+   ],
+   "size": 8.0,
+   "line": "p1L3",
+   "seg": "p1L3s1",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w13",
+   "page": 1,
+   "text": "OTTAWA",
+   "norm": "ottawa",
+   "bbox": [
+    60.0,
+    137.66,
+    94.22,
+    145.66
+   ],
+   "size": 8.0,
+   "line": "p1L4",
+   "seg": "p1L4s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w14",
+   "page": 1,
+   "text": "ON",
+   "norm": "on",
+   "bbox": [
+    96.45,
+    137.66,
+    108.45,
+    145.66
+   ],
+   "size": 8.0,
+   "line": "p1L4",
+   "seg": "p1L4s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w15",
+   "page": 1,
+   "text": "90266",
+   "norm": "90266",
+   "bbox": [
+    380.0,
+    137.66,
+    402.24,
+    145.66
+   ],
+   "size": 8.0,
+   "line": "p1L4",
+   "seg": "p1L4s1",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w16",
+   "page": 1,
+   "text": "03346",
+   "norm": "03346",
+   "bbox": [
+    404.46,
+    137.66,
+    426.7,
+    145.66
+   ],
+   "size": 8.0,
+   "line": "p1L4",
+   "seg": "p1L4s1",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w17",
+   "page": 1,
+   "text": "85",
+   "norm": "85",
+   "bbox": [
+    428.93,
+    137.66,
+    437.82,
+    145.66
+   ],
+   "size": 8.0,
+   "line": "p1L4",
+   "seg": "p1L4s1",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w18",
+   "page": 1,
+   "text": "Your",
+   "norm": "your",
+   "bbox": [
+    60.0,
+    183.66,
+    76.9,
+    191.66
+   ],
+   "size": 8.0,
+   "line": "p1L5",
+   "seg": "p1L5s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w19",
+   "page": 1,
+   "text": "Student",
+   "norm": "student",
+   "bbox": [
+    79.12,
+    183.66,
+    106.7,
+    191.66
+   ],
+   "size": 8.0,
+   "line": "p1L5",
+   "seg": "p1L5s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w20",
+   "page": 1,
+   "text": "Banking",
+   "norm": "banking",
+   "bbox": [
+    108.92,
+    183.66,
+    137.82,
+    191.66
+   ],
+   "size": 8.0,
+   "line": "p1L5",
+   "seg": "p1L5s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w21",
+   "page": 1,
+   "text": "Advantage",
+   "norm": "advantage",
+   "bbox": [
+    140.05,
+    183.66,
+    178.3,
+    191.66
+   ],
+   "size": 8.0,
+   "line": "p1L5",
+   "seg": "p1L5s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w22",
+   "page": 1,
+   "text": "Plan",
+   "norm": "plan",
+   "bbox": [
+    180.52,
+    183.66,
+    196.53,
+    191.66
+   ],
+   "size": 8.0,
+   "line": "p1L5",
+   "seg": "p1L5s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w23",
+   "page": 1,
+   "text": "account",
+   "norm": "account",
+   "bbox": [
+    198.75,
+    183.66,
+    226.77,
+    191.66
+   ],
+   "size": 8.0,
+   "line": "p1L5",
+   "seg": "p1L5s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w24",
+   "page": 1,
+   "text": "www.scotiabank.com",
+   "norm": "www.scotiabank.com",
+   "bbox": [
+    400.0,
+    183.66,
+    475.13,
+    191.66
+   ],
+   "size": 8.0,
+   "line": "p1L5",
+   "seg": "p1L5s1",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w25",
+   "page": 1,
+   "text": "summary",
+   "norm": "summary",
+   "bbox": [
+    60.0,
+    193.66,
+    92.89,
+    201.66
+   ],
+   "size": 8.0,
+   "line": "p1L6",
+   "seg": "p1L6s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w26",
+   "page": 1,
+   "text": "Opening",
+   "norm": "opening",
+   "bbox": [
+    72.0,
+    209.66,
+    102.24,
+    217.66
+   ],
+   "size": 8.0,
+   "line": "p1L7",
+   "seg": "p1L7s0",
+   "region": "label",
+   "role": "label",
+   "ref": "p1kv0"
+  },
+  {
+   "id": "p1w27",
+   "page": 1,
+   "text": "Balance",
+   "norm": "balance",
+   "bbox": [
+    104.46,
+    209.66,
+    133.37,
+    217.66
+   ],
+   "size": 8.0,
+   "line": "p1L7",
+   "seg": "p1L7s0",
+   "region": "label",
+   "role": "label",
+   "ref": "p1kv0"
+  },
+  {
+   "id": "p1w28",
+   "page": 1,
+   "text": "on",
+   "norm": "on",
+   "bbox": [
+    135.59,
+    209.66,
+    144.49,
+    217.66
+   ],
+   "size": 8.0,
+   "line": "p1L7",
+   "seg": "p1L7s0",
+   "region": "label",
+   "role": "label",
+   "ref": "p1kv0"
+  },
+  {
+   "id": "p1w29",
+   "page": 1,
+   "text": "April",
+   "norm": "april",
+   "bbox": [
+    146.71,
+    209.66,
+    162.71,
+    217.66
+   ],
+   "size": 8.0,
+   "line": "p1L7",
+   "seg": "p1L7s0",
+   "region": "label",
+   "role": "label",
+   "ref": "p1kv0"
+  },
+  {
+   "id": "p1w30",
+   "page": 1,
+   "text": "18,",
+   "norm": "18,",
+   "bbox": [
+    164.94,
+    209.66,
+    176.06,
+    217.66
+   ],
+   "size": 8.0,
+   "line": "p1L7",
+   "seg": "p1L7s0",
+   "region": "label",
+   "role": "label",
+   "ref": "p1kv0"
+  },
+  {
+   "id": "p1w31",
+   "page": 1,
+   "text": "2023",
+   "norm": "2023",
+   "bbox": [
+    178.28,
+    209.66,
+    196.07,
+    217.66
+   ],
+   "size": 8.0,
+   "line": "p1L7",
+   "seg": "p1L7s0",
+   "region": "label",
+   "role": "label",
+   "ref": "p1kv0"
+  },
+  {
+   "id": "p1w32",
+   "page": 1,
+   "text": "$2,620.34",
+   "norm": "$2,620.34",
+   "bbox": [
+    264.42,
+    209.66,
+    300.0,
+    217.66
+   ],
+   "size": 8.0,
+   "line": "p1L7",
+   "seg": "p1L7s1",
+   "region": "value",
+   "role": "value",
+   "ref": "p1kv0"
+  },
+  {
+   "id": "p1w33",
+   "page": 1,
+   "text": "Minus",
+   "norm": "minus",
+   "bbox": [
+    76.45,
+    220.66,
+    97.78,
+    228.66
+   ],
+   "size": 8.0,
+   "line": "p1L8",
+   "seg": "p1L8s0",
+   "region": "label",
+   "role": "label",
+   "ref": "p1kv1"
+  },
+  {
+   "id": "p1w34",
+   "page": 1,
+   "text": "total",
+   "norm": "total",
+   "bbox": [
+    100.01,
+    220.66,
+    115.13,
+    228.66
+   ],
+   "size": 8.0,
+   "line": "p1L8",
+   "seg": "p1L8s0",
+   "region": "label",
+   "role": "label",
+   "ref": "p1kv1"
+  },
+  {
+   "id": "p1w35",
+   "page": 1,
+   "text": "withdrawals",
+   "norm": "withdrawals",
+   "bbox": [
+    117.35,
+    220.66,
+    159.14,
+    228.66
+   ],
+   "size": 8.0,
+   "line": "p1L8",
+   "seg": "p1L8s0",
+   "region": "label",
+   "role": "label",
+   "ref": "p1kv1"
+  },
+  {
+   "id": "p1w36",
+   "page": 1,
+   "text": "$3,028.27",
+   "norm": "$3,028.27",
+   "bbox": [
+    264.42,
+    220.66,
+    300.0,
+    228.66
+   ],
+   "size": 8.0,
+   "line": "p1L8",
+   "seg": "p1L8s1",
+   "region": "value",
+   "role": "value",
+   "ref": "p1kv1"
+  },
+  {
+   "id": "p1w37",
+   "page": 1,
+   "text": "Plus",
+   "norm": "plus",
+   "bbox": [
+    76.45,
+    231.66,
+    92.01,
+    239.66
+   ],
+   "size": 8.0,
+   "line": "p1L9",
+   "seg": "p1L9s0",
+   "region": "label",
+   "role": "label",
+   "ref": "p1kv2"
+  },
+  {
+   "id": "p1w38",
+   "page": 1,
+   "text": "total",
+   "norm": "total",
+   "bbox": [
+    94.23,
+    231.66,
+    109.35,
+    239.66
+   ],
+   "size": 8.0,
+   "line": "p1L9",
+   "seg": "p1L9s0",
+   "region": "label",
+   "role": "label",
+   "ref": "p1kv2"
+  },
+  {
+   "id": "p1w39",
+   "page": 1,
+   "text": "deposits",
+   "norm": "deposits",
+   "bbox": [
+    111.58,
+    231.66,
+    141.37,
+    239.66
+   ],
+   "size": 8.0,
+   "line": "p1L9",
+   "seg": "p1L9s0",
+   "region": "label",
+   "role": "label",
+   "ref": "p1kv2"
+  },
+  {
+   "id": "p1w40",
+   "page": 1,
+   "text": "$1,373.10",
+   "norm": "$1,373.10",
+   "bbox": [
+    264.42,
+    231.66,
+    300.0,
+    239.66
+   ],
+   "size": 8.0,
+   "line": "p1L9",
+   "seg": "p1L9s1",
+   "region": "value",
+   "role": "value",
+   "ref": "p1kv2"
+  },
+  {
+   "id": "p1w41",
+   "page": 1,
+   "text": "Closing",
+   "norm": "closing",
+   "bbox": [
+    72.0,
+    242.66,
+    98.67,
+    250.66
+   ],
+   "size": 8.0,
+   "line": "p1L10",
+   "seg": "p1L10s0",
+   "region": "label",
+   "role": "label",
+   "ref": "p1kv3"
+  },
+  {
+   "id": "p1w42",
+   "page": 1,
+   "text": "Balance",
+   "norm": "balance",
+   "bbox": [
+    100.9,
+    242.66,
+    129.8,
+    250.66
+   ],
+   "size": 8.0,
+   "line": "p1L10",
+   "seg": "p1L10s0",
+   "region": "label",
+   "role": "label",
+   "ref": "p1kv3"
+  },
+  {
+   "id": "p1w43",
+   "page": 1,
+   "text": "on",
+   "norm": "on",
+   "bbox": [
+    132.02,
+    242.66,
+    140.92,
+    250.66
+   ],
+   "size": 8.0,
+   "line": "p1L10",
+   "seg": "p1L10s0",
+   "region": "label",
+   "role": "label",
+   "ref": "p1kv3"
+  },
+  {
+   "id": "p1w44",
+   "page": 1,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    143.14,
+    242.66,
+    158.26,
+    250.66
+   ],
+   "size": 8.0,
+   "line": "p1L10",
+   "seg": "p1L10s0",
+   "region": "label",
+   "role": "label",
+   "ref": "p1kv3"
+  },
+  {
+   "id": "p1w45",
+   "page": 1,
+   "text": "17,",
+   "norm": "17,",
+   "bbox": [
+    160.48,
+    242.66,
+    171.6,
+    250.66
+   ],
+   "size": 8.0,
+   "line": "p1L10",
+   "seg": "p1L10s0",
+   "region": "label",
+   "role": "label",
+   "ref": "p1kv3"
+  },
+  {
+   "id": "p1w46",
+   "page": 1,
+   "text": "2023",
+   "norm": "2023",
+   "bbox": [
+    173.82,
+    242.66,
+    191.62,
+    250.66
+   ],
+   "size": 8.0,
+   "line": "p1L10",
+   "seg": "p1L10s0",
+   "region": "label",
+   "role": "label",
+   "ref": "p1kv3"
+  },
+  {
+   "id": "p1w47",
+   "page": 1,
+   "text": "$965.17",
+   "norm": "$965.17",
+   "bbox": [
+    271.09,
+    242.66,
+    300.0,
+    250.66
+   ],
+   "size": 8.0,
+   "line": "p1L10",
+   "seg": "p1L10s1",
+   "region": "value",
+   "role": "value",
+   "ref": "p1kv3"
+  },
+  {
+   "id": "p1w48",
+   "page": 1,
+   "text": "Here's",
+   "norm": "here's",
+   "bbox": [
+    72.0,
+    263.66,
+    94.86,
+    271.66
+   ],
+   "size": 8.0,
+   "line": "p1L11",
+   "seg": "p1L11s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w49",
+   "page": 1,
+   "text": "what",
+   "norm": "what",
+   "bbox": [
+    97.09,
+    263.66,
+    113.98,
+    271.66
+   ],
+   "size": 8.0,
+   "line": "p1L11",
+   "seg": "p1L11s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w50",
+   "page": 1,
+   "text": "happened",
+   "norm": "happened",
+   "bbox": [
+    116.21,
+    263.66,
+    151.79,
+    271.66
+   ],
+   "size": 8.0,
+   "line": "p1L11",
+   "seg": "p1L11s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w51",
+   "page": 1,
+   "text": "in",
+   "norm": "in",
+   "bbox": [
+    154.02,
+    263.66,
+    160.24,
+    271.66
+   ],
+   "size": 8.0,
+   "line": "p1L11",
+   "seg": "p1L11s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w52",
+   "page": 1,
+   "text": "your",
+   "norm": "your",
+   "bbox": [
+    162.46,
+    263.66,
+    178.02,
+    271.66
+   ],
+   "size": 8.0,
+   "line": "p1L11",
+   "seg": "p1L11s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w53",
+   "page": 1,
+   "text": "account",
+   "norm": "account",
+   "bbox": [
+    180.25,
+    263.66,
+    208.26,
+    271.66
+   ],
+   "size": 8.0,
+   "line": "p1L11",
+   "seg": "p1L11s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w54",
+   "page": 1,
+   "text": "this",
+   "norm": "this",
+   "bbox": [
+    210.49,
+    263.66,
+    222.94,
+    271.66
+   ],
+   "size": 8.0,
+   "line": "p1L11",
+   "seg": "p1L11s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w55",
+   "page": 1,
+   "text": "statement",
+   "norm": "statement",
+   "bbox": [
+    225.16,
+    263.66,
+    260.29,
+    271.66
+   ],
+   "size": 8.0,
+   "line": "p1L11",
+   "seg": "p1L11s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w56",
+   "page": 1,
+   "text": "period",
+   "norm": "period",
+   "bbox": [
+    262.51,
+    263.66,
+    284.74,
+    271.66
+   ],
+   "size": 8.0,
+   "line": "p1L11",
+   "seg": "p1L11s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w57",
+   "page": 1,
+   "text": "Amounts",
+   "norm": "amounts",
+   "bbox": [
+    260.0,
+    274.66,
+    291.57,
+    282.66
+   ],
+   "size": 8.0,
+   "line": "p1L12",
+   "seg": "p1L12s0",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w58",
+   "page": 1,
+   "text": "Amounts",
+   "norm": "amounts",
+   "bbox": [
+    320.0,
+    274.66,
+    351.57,
+    282.66
+   ],
+   "size": 8.0,
+   "line": "p1L12",
+   "seg": "p1L12s1",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w59",
+   "page": 1,
+   "text": "Date",
+   "norm": "date",
+   "bbox": [
+    72.0,
+    285.66,
+    88.9,
+    293.66
+   ],
+   "size": 8.0,
+   "line": "p1L13",
+   "seg": "p1L13s0",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w60",
+   "page": 1,
+   "text": "Transactions",
+   "norm": "transactions",
+   "bbox": [
+    104.0,
+    285.66,
+    149.79,
+    293.66
+   ],
+   "size": 8.0,
+   "line": "p1L13",
+   "seg": "p1L13s1",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w61",
+   "page": 1,
+   "text": "withdrawn",
+   "norm": "withdrawn",
+   "bbox": [
+    262.0,
+    285.66,
+    298.01,
+    293.66
+   ],
+   "size": 8.0,
+   "line": "p1L13",
+   "seg": "p1L13s2",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w62",
+   "page": 1,
+   "text": "($)",
+   "norm": "($)",
+   "bbox": [
+    300.23,
+    285.66,
+    310.01,
+    293.66
+   ],
+   "size": 8.0,
+   "line": "p1L13",
+   "seg": "p1L13s2",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w63",
+   "page": 1,
+   "text": "deposited",
+   "norm": "deposited",
+   "bbox": [
+    324.0,
+    285.66,
+    358.69,
+    293.66
+   ],
+   "size": 8.0,
+   "line": "p1L13",
+   "seg": "p1L13s3",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w64",
+   "page": 1,
+   "text": "($)",
+   "norm": "($)",
+   "bbox": [
+    360.91,
+    285.66,
+    370.69,
+    293.66
+   ],
+   "size": 8.0,
+   "line": "p1L13",
+   "seg": "p1L13s3",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w65",
+   "page": 1,
+   "text": "Balance",
+   "norm": "balance",
+   "bbox": [
+    406.0,
+    285.66,
+    434.9,
+    293.66
+   ],
+   "size": 8.0,
+   "line": "p1L13",
+   "seg": "p1L13s4",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w66",
+   "page": 1,
+   "text": "($)",
+   "norm": "($)",
+   "bbox": [
+    437.13,
+    285.66,
+    446.9,
+    293.66
+   ],
+   "size": 8.0,
+   "line": "p1L13",
+   "seg": "p1L13s4",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w67",
+   "page": 1,
+   "text": "Apr",
+   "norm": "apr",
+   "bbox": [
+    72.0,
+    299.66,
+    84.45,
+    307.66
+   ],
+   "size": 8.0,
+   "line": "p1L14",
+   "seg": "p1L14s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r0"
+  },
+  {
+   "id": "p1w68",
+   "page": 1,
+   "text": "18",
+   "norm": "18",
+   "bbox": [
+    86.67,
+    299.66,
+    95.57,
+    307.66
+   ],
+   "size": 8.0,
+   "line": "p1L14",
+   "seg": "p1L14s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r0"
+  },
+  {
+   "id": "p1w69",
+   "page": 1,
+   "text": "Opening",
+   "norm": "opening",
+   "bbox": [
+    104.0,
+    299.66,
+    134.24,
+    307.66
+   ],
+   "size": 8.0,
+   "line": "p1L14",
+   "seg": "p1L14s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r0"
+  },
+  {
+   "id": "p1w70",
+   "page": 1,
+   "text": "Balance",
+   "norm": "balance",
+   "bbox": [
+    136.46,
+    299.66,
+    165.37,
+    307.66
+   ],
+   "size": 8.0,
+   "line": "p1L14",
+   "seg": "p1L14s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r0"
+  },
+  {
+   "id": "p1w71",
+   "page": 1,
+   "text": "2,620.34",
+   "norm": "2,620.34",
+   "bbox": [
+    398.86,
+    299.66,
+    430.0,
+    307.66
+   ],
+   "size": 8.0,
+   "line": "p1L14",
+   "seg": "p1L14s1",
+   "region": "table",
+   "role": "balance",
+   "ref": "p1r0"
+  },
+  {
+   "id": "p1w72",
+   "page": 1,
+   "text": "Apr",
+   "norm": "apr",
+   "bbox": [
+    72.0,
+    313.66,
+    84.45,
+    321.66
+   ],
+   "size": 8.0,
+   "line": "p1L15",
+   "seg": "p1L15s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r1"
+  },
+  {
+   "id": "p1w73",
+   "page": 1,
+   "text": "24",
+   "norm": "24",
+   "bbox": [
+    86.67,
+    313.66,
+    95.57,
+    321.66
+   ],
+   "size": 8.0,
+   "line": "p1L15",
+   "seg": "p1L15s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r1"
+  },
+  {
+   "id": "p1w74",
+   "page": 1,
+   "text": "MB-Transfer",
+   "norm": "mb-transfer",
+   "bbox": [
+    104.0,
+    313.66,
+    148.45,
+    321.66
+   ],
+   "size": 8.0,
+   "line": "p1L15",
+   "seg": "p1L15s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r1"
+  },
+  {
+   "id": "p1w75",
+   "page": 1,
+   "text": "to",
+   "norm": "to",
+   "bbox": [
+    150.67,
+    313.66,
+    157.34,
+    321.66
+   ],
+   "size": 8.0,
+   "line": "p1L15",
+   "seg": "p1L15s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r1"
+  },
+  {
+   "id": "p1w76",
+   "page": 1,
+   "text": "344.22",
+   "norm": "344.22",
+   "bbox": [
+    275.54,
+    313.66,
+    300.0,
+    321.66
+   ],
+   "size": 8.0,
+   "line": "p1L15",
+   "seg": "p1L15s1",
+   "region": "table",
+   "role": "withdrawn",
+   "ref": "p1r1"
+  },
+  {
+   "id": "p1w77",
+   "page": 1,
+   "text": "2,276.12",
+   "norm": "2,276.12",
+   "bbox": [
+    398.86,
+    313.66,
+    430.0,
+    321.66
+   ],
+   "size": 8.0,
+   "line": "p1L15",
+   "seg": "p1L15s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p1r1"
+  },
+  {
+   "id": "p1w78",
+   "page": 1,
+   "text": "Credit",
+   "norm": "credit",
+   "bbox": [
+    104.0,
+    323.66,
+    125.34,
+    331.66
+   ],
+   "size": 8.0,
+   "line": "p1L16",
+   "seg": "p1L16s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r1"
+  },
+  {
+   "id": "p1w79",
+   "page": 1,
+   "text": "Card",
+   "norm": "card",
+   "bbox": [
+    127.56,
+    323.66,
+    144.9,
+    331.66
+   ],
+   "size": 8.0,
+   "line": "p1L16",
+   "seg": "p1L16s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r1"
+  },
+  {
+   "id": "p1w80",
+   "page": 1,
+   "text": "Apr",
+   "norm": "apr",
+   "bbox": [
+    72.0,
+    337.66,
+    84.45,
+    345.66
+   ],
+   "size": 8.0,
+   "line": "p1L17",
+   "seg": "p1L17s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r2"
+  },
+  {
+   "id": "p1w81",
+   "page": 1,
+   "text": "28",
+   "norm": "28",
+   "bbox": [
+    86.67,
+    337.66,
+    95.57,
+    345.66
+   ],
+   "size": 8.0,
+   "line": "p1L17",
+   "seg": "p1L17s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r2"
+  },
+  {
+   "id": "p1w82",
+   "page": 1,
+   "text": "Payroll",
+   "norm": "payroll",
+   "bbox": [
+    104.0,
+    337.66,
+    128.45,
+    345.66
+   ],
+   "size": 8.0,
+   "line": "p1L17",
+   "seg": "p1L17s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r2"
+  },
+  {
+   "id": "p1w83",
+   "page": 1,
+   "text": "dep.",
+   "norm": "dep.",
+   "bbox": [
+    130.67,
+    337.66,
+    146.24,
+    345.66
+   ],
+   "size": 8.0,
+   "line": "p1L17",
+   "seg": "p1L17s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r2"
+  },
+  {
+   "id": "p1w84",
+   "page": 1,
+   "text": "680.92",
+   "norm": "680.92",
+   "bbox": [
+    335.54,
+    337.66,
+    360.0,
+    345.66
+   ],
+   "size": 8.0,
+   "line": "p1L17",
+   "seg": "p1L17s1",
+   "region": "table",
+   "role": "deposited",
+   "ref": "p1r2"
+  },
+  {
+   "id": "p1w85",
+   "page": 1,
+   "text": "2,957.04",
+   "norm": "2,957.04",
+   "bbox": [
+    398.86,
+    337.66,
+    430.0,
+    345.66
+   ],
+   "size": 8.0,
+   "line": "p1L17",
+   "seg": "p1L17s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p1r2"
+  },
+  {
+   "id": "p1w86",
+   "page": 1,
+   "text": "University",
+   "norm": "university",
+   "bbox": [
+    104.0,
+    347.66,
+    139.11,
+    355.66
+   ],
+   "size": 8.0,
+   "line": "p1L18",
+   "seg": "p1L18s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r2"
+  },
+  {
+   "id": "p1w87",
+   "page": 1,
+   "text": "of",
+   "norm": "of",
+   "bbox": [
+    141.34,
+    347.66,
+    148.01,
+    355.66
+   ],
+   "size": 8.0,
+   "line": "p1L18",
+   "seg": "p1L18s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r2"
+  },
+  {
+   "id": "p1w88",
+   "page": 1,
+   "text": "Ottawa",
+   "norm": "ottawa",
+   "bbox": [
+    150.23,
+    347.66,
+    175.58,
+    355.66
+   ],
+   "size": 8.0,
+   "line": "p1L18",
+   "seg": "p1L18s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r2"
+  },
+  {
+   "id": "p1w89",
+   "page": 1,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    361.66,
+    87.11,
+    369.66
+   ],
+   "size": 8.0,
+   "line": "p1L19",
+   "seg": "p1L19s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r3"
+  },
+  {
+   "id": "p1w90",
+   "page": 1,
+   "text": "1",
+   "norm": "1",
+   "bbox": [
+    89.34,
+    361.66,
+    93.78,
+    369.66
+   ],
+   "size": 8.0,
+   "line": "p1L19",
+   "seg": "p1L19s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r3"
+  },
+  {
+   "id": "p1w91",
+   "page": 1,
+   "text": "Withdrawal",
+   "norm": "withdrawal",
+   "bbox": [
+    104.0,
+    361.66,
+    143.56,
+    369.66
+   ],
+   "size": 8.0,
+   "line": "p1L19",
+   "seg": "p1L19s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r3"
+  },
+  {
+   "id": "p1w92",
+   "page": 1,
+   "text": "1,300.00",
+   "norm": "1,300.00",
+   "bbox": [
+    268.86,
+    361.66,
+    300.0,
+    369.66
+   ],
+   "size": 8.0,
+   "line": "p1L19",
+   "seg": "p1L19s1",
+   "region": "table",
+   "role": "withdrawn",
+   "ref": "p1r3"
+  },
+  {
+   "id": "p1w93",
+   "page": 1,
+   "text": "1,657.04",
+   "norm": "1,657.04",
+   "bbox": [
+    398.86,
+    361.66,
+    430.0,
+    369.66
+   ],
+   "size": 8.0,
+   "line": "p1L19",
+   "seg": "p1L19s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p1r3"
+  },
+  {
+   "id": "p1w94",
+   "page": 1,
+   "text": "27972792",
+   "norm": "27972792",
+   "bbox": [
+    104.0,
+    371.66,
+    139.58,
+    379.66
+   ],
+   "size": 8.0,
+   "line": "p1L20",
+   "seg": "p1L20s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r3"
+  },
+  {
+   "id": "p1w95",
+   "page": 1,
+   "text": "Free",
+   "norm": "free",
+   "bbox": [
+    141.81,
+    371.66,
+    158.26,
+    379.66
+   ],
+   "size": 8.0,
+   "line": "p1L20",
+   "seg": "p1L20s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r3"
+  },
+  {
+   "id": "p1w96",
+   "page": 1,
+   "text": "Interac",
+   "norm": "interac",
+   "bbox": [
+    160.48,
+    371.66,
+    184.94,
+    379.66
+   ],
+   "size": 8.0,
+   "line": "p1L20",
+   "seg": "p1L20s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r3"
+  },
+  {
+   "id": "p1w97",
+   "page": 1,
+   "text": "E-Transfer",
+   "norm": "e-transfer",
+   "bbox": [
+    187.16,
+    371.66,
+    224.94,
+    379.66
+   ],
+   "size": 8.0,
+   "line": "p1L20",
+   "seg": "p1L20s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r3"
+  },
+  {
+   "id": "p1w98",
+   "page": 1,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    385.66,
+    87.11,
+    393.66
+   ],
+   "size": 8.0,
+   "line": "p1L21",
+   "seg": "p1L21s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r4"
+  },
+  {
+   "id": "p1w99",
+   "page": 1,
+   "text": "1",
+   "norm": "1",
+   "bbox": [
+    89.34,
+    385.66,
+    93.78,
+    393.66
+   ],
+   "size": 8.0,
+   "line": "p1L21",
+   "seg": "p1L21s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r4"
+  },
+  {
+   "id": "p1w100",
+   "page": 1,
+   "text": "MB-Transfer",
+   "norm": "mb-transfer",
+   "bbox": [
+    104.0,
+    385.66,
+    148.45,
+    393.66
+   ],
+   "size": 8.0,
+   "line": "p1L21",
+   "seg": "p1L21s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r4"
+  },
+  {
+   "id": "p1w101",
+   "page": 1,
+   "text": "to",
+   "norm": "to",
+   "bbox": [
+    150.67,
+    385.66,
+    157.34,
+    393.66
+   ],
+   "size": 8.0,
+   "line": "p1L21",
+   "seg": "p1L21s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r4"
+  },
+  {
+   "id": "p1w102",
+   "page": 1,
+   "text": "500.00",
+   "norm": "500.00",
+   "bbox": [
+    275.54,
+    385.66,
+    300.0,
+    393.66
+   ],
+   "size": 8.0,
+   "line": "p1L21",
+   "seg": "p1L21s1",
+   "region": "table",
+   "role": "withdrawn",
+   "ref": "p1r4"
+  },
+  {
+   "id": "p1w103",
+   "page": 1,
+   "text": "1,157.04",
+   "norm": "1,157.04",
+   "bbox": [
+    398.86,
+    385.66,
+    430.0,
+    393.66
+   ],
+   "size": 8.0,
+   "line": "p1L21",
+   "seg": "p1L21s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p1r4"
+  },
+  {
+   "id": "p1w104",
+   "page": 1,
+   "text": "Credit",
+   "norm": "credit",
+   "bbox": [
+    104.0,
+    395.66,
+    125.34,
+    403.66
+   ],
+   "size": 8.0,
+   "line": "p1L22",
+   "seg": "p1L22s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r4"
+  },
+  {
+   "id": "p1w105",
+   "page": 1,
+   "text": "Card",
+   "norm": "card",
+   "bbox": [
+    127.56,
+    395.66,
+    144.9,
+    403.66
+   ],
+   "size": 8.0,
+   "line": "p1L22",
+   "seg": "p1L22s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r4"
+  },
+  {
+   "id": "p1w106",
+   "page": 1,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    409.66,
+    87.11,
+    417.66
+   ],
+   "size": 8.0,
+   "line": "p1L23",
+   "seg": "p1L23s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r5"
+  },
+  {
+   "id": "p1w107",
+   "page": 1,
+   "text": "1",
+   "norm": "1",
+   "bbox": [
+    89.34,
+    409.66,
+    93.78,
+    417.66
+   ],
+   "size": 8.0,
+   "line": "p1L23",
+   "seg": "p1L23s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r5"
+  },
+  {
+   "id": "p1w108",
+   "page": 1,
+   "text": "Point",
+   "norm": "point",
+   "bbox": [
+    104.0,
+    409.66,
+    122.23,
+    417.66
+   ],
+   "size": 8.0,
+   "line": "p1L23",
+   "seg": "p1L23s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r5"
+  },
+  {
+   "id": "p1w109",
+   "page": 1,
+   "text": "of",
+   "norm": "of",
+   "bbox": [
+    124.46,
+    409.66,
+    131.13,
+    417.66
+   ],
+   "size": 8.0,
+   "line": "p1L23",
+   "seg": "p1L23s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r5"
+  },
+  {
+   "id": "p1w110",
+   "page": 1,
+   "text": "sale",
+   "norm": "sale",
+   "bbox": [
+    133.35,
+    409.66,
+    148.02,
+    417.66
+   ],
+   "size": 8.0,
+   "line": "p1L23",
+   "seg": "p1L23s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r5"
+  },
+  {
+   "id": "p1w111",
+   "page": 1,
+   "text": "purchase",
+   "norm": "purchase",
+   "bbox": [
+    150.25,
+    409.66,
+    183.15,
+    417.66
+   ],
+   "size": 8.0,
+   "line": "p1L23",
+   "seg": "p1L23s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r5"
+  },
+  {
+   "id": "p1w112",
+   "page": 1,
+   "text": "2.00",
+   "norm": "2.00",
+   "bbox": [
+    284.43,
+    409.66,
+    300.0,
+    417.66
+   ],
+   "size": 8.0,
+   "line": "p1L23",
+   "seg": "p1L23s1",
+   "region": "table",
+   "role": "withdrawn",
+   "ref": "p1r5"
+  },
+  {
+   "id": "p1w113",
+   "page": 1,
+   "text": "1,155.04",
+   "norm": "1,155.04",
+   "bbox": [
+    398.86,
+    409.66,
+    430.0,
+    417.66
+   ],
+   "size": 8.0,
+   "line": "p1L23",
+   "seg": "p1L23s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p1r5"
+  },
+  {
+   "id": "p1w114",
+   "page": 1,
+   "text": "Opos",
+   "norm": "opos",
+   "bbox": [
+    104.0,
+    419.66,
+    123.12,
+    427.66
+   ],
+   "size": 8.0,
+   "line": "p1L24",
+   "seg": "p1L24s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r5"
+  },
+  {
+   "id": "p1w115",
+   "page": 1,
+   "text": "Microsoft*Store",
+   "norm": "microsoft*store",
+   "bbox": [
+    125.34,
+    419.66,
+    180.02,
+    427.66
+   ],
+   "size": 8.0,
+   "line": "p1L24",
+   "seg": "p1L24s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r5"
+  },
+  {
+   "id": "p1w116",
+   "page": 1,
+   "text": "425-7038358ONCA",
+   "norm": "425-7038358onca",
+   "bbox": [
+    182.25,
+    419.66,
+    252.5,
+    427.66
+   ],
+   "size": 8.0,
+   "line": "p1L24",
+   "seg": "p1L24s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r5"
+  },
+  {
+   "id": "p1w117",
+   "page": 1,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    433.66,
+    87.11,
+    441.66
+   ],
+   "size": 8.0,
+   "line": "p1L25",
+   "seg": "p1L25s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r6"
+  },
+  {
+   "id": "p1w118",
+   "page": 1,
+   "text": "1",
+   "norm": "1",
+   "bbox": [
+    89.34,
+    433.66,
+    93.78,
+    441.66
+   ],
+   "size": 8.0,
+   "line": "p1L25",
+   "seg": "p1L25s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r6"
+  },
+  {
+   "id": "p1w119",
+   "page": 1,
+   "text": "Point",
+   "norm": "point",
+   "bbox": [
+    104.0,
+    433.66,
+    122.23,
+    441.66
+   ],
+   "size": 8.0,
+   "line": "p1L25",
+   "seg": "p1L25s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r6"
+  },
+  {
+   "id": "p1w120",
+   "page": 1,
+   "text": "of",
+   "norm": "of",
+   "bbox": [
+    124.46,
+    433.66,
+    131.13,
+    441.66
+   ],
+   "size": 8.0,
+   "line": "p1L25",
+   "seg": "p1L25s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r6"
+  },
+  {
+   "id": "p1w121",
+   "page": 1,
+   "text": "sale",
+   "norm": "sale",
+   "bbox": [
+    133.35,
+    433.66,
+    148.02,
+    441.66
+   ],
+   "size": 8.0,
+   "line": "p1L25",
+   "seg": "p1L25s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r6"
+  },
+  {
+   "id": "p1w122",
+   "page": 1,
+   "text": "purchase",
+   "norm": "purchase",
+   "bbox": [
+    150.25,
+    433.66,
+    183.15,
+    441.66
+   ],
+   "size": 8.0,
+   "line": "p1L25",
+   "seg": "p1L25s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r6"
+  },
+  {
+   "id": "p1w123",
+   "page": 1,
+   "text": "1.00",
+   "norm": "1.00",
+   "bbox": [
+    284.43,
+    433.66,
+    300.0,
+    441.66
+   ],
+   "size": 8.0,
+   "line": "p1L25",
+   "seg": "p1L25s1",
+   "region": "table",
+   "role": "withdrawn",
+   "ref": "p1r6"
+  },
+  {
+   "id": "p1w124",
+   "page": 1,
+   "text": "1,154.04",
+   "norm": "1,154.04",
+   "bbox": [
+    398.86,
+    433.66,
+    430.0,
+    441.66
+   ],
+   "size": 8.0,
+   "line": "p1L25",
+   "seg": "p1L25s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p1r6"
+  },
+  {
+   "id": "p1w125",
+   "page": 1,
+   "text": "Opos",
+   "norm": "opos",
+   "bbox": [
+    104.0,
+    443.66,
+    123.12,
+    451.66
+   ],
+   "size": 8.0,
+   "line": "p1L26",
+   "seg": "p1L26s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r6"
+  },
+  {
+   "id": "p1w126",
+   "page": 1,
+   "text": "Microsoft*Store",
+   "norm": "microsoft*store",
+   "bbox": [
+    125.34,
+    443.66,
+    180.02,
+    451.66
+   ],
+   "size": 8.0,
+   "line": "p1L26",
+   "seg": "p1L26s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r6"
+  },
+  {
+   "id": "p1w127",
+   "page": 1,
+   "text": "Mississaugaonca",
+   "norm": "mississaugaonca",
+   "bbox": [
+    182.25,
+    443.66,
+    243.6,
+    451.66
+   ],
+   "size": 8.0,
+   "line": "p1L26",
+   "seg": "p1L26s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r6"
+  },
+  {
+   "id": "p1w128",
+   "page": 1,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    457.66,
+    87.11,
+    465.66
+   ],
+   "size": 8.0,
+   "line": "p1L27",
+   "seg": "p1L27s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r7"
+  },
+  {
+   "id": "p1w129",
+   "page": 1,
+   "text": "1",
+   "norm": "1",
+   "bbox": [
+    89.34,
+    457.66,
+    93.78,
+    465.66
+   ],
+   "size": 8.0,
+   "line": "p1L27",
+   "seg": "p1L27s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r7"
+  },
+  {
+   "id": "p1w130",
+   "page": 1,
+   "text": "Error",
+   "norm": "error",
+   "bbox": [
+    104.0,
+    457.66,
+    121.78,
+    465.66
+   ],
+   "size": 8.0,
+   "line": "p1L27",
+   "seg": "p1L27s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r7"
+  },
+  {
+   "id": "p1w131",
+   "page": 1,
+   "text": "correction",
+   "norm": "correction",
+   "bbox": [
+    124.0,
+    457.66,
+    159.12,
+    465.66
+   ],
+   "size": 8.0,
+   "line": "p1L27",
+   "seg": "p1L27s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r7"
+  },
+  {
+   "id": "p1w132",
+   "page": 1,
+   "text": "1.00",
+   "norm": "1.00",
+   "bbox": [
+    344.43,
+    457.66,
+    360.0,
+    465.66
+   ],
+   "size": 8.0,
+   "line": "p1L27",
+   "seg": "p1L27s1",
+   "region": "table",
+   "role": "deposited",
+   "ref": "p1r7"
+  },
+  {
+   "id": "p1w133",
+   "page": 1,
+   "text": "1,155.04",
+   "norm": "1,155.04",
+   "bbox": [
+    398.86,
+    457.66,
+    430.0,
+    465.66
+   ],
+   "size": 8.0,
+   "line": "p1L27",
+   "seg": "p1L27s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p1r7"
+  },
+  {
+   "id": "p1w134",
+   "page": 1,
+   "text": "Opos",
+   "norm": "opos",
+   "bbox": [
+    104.0,
+    467.66,
+    123.12,
+    475.66
+   ],
+   "size": 8.0,
+   "line": "p1L28",
+   "seg": "p1L28s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r7"
+  },
+  {
+   "id": "p1w135",
+   "page": 1,
+   "text": "Microsoft*Store",
+   "norm": "microsoft*store",
+   "bbox": [
+    125.34,
+    467.66,
+    180.02,
+    475.66
+   ],
+   "size": 8.0,
+   "line": "p1L28",
+   "seg": "p1L28s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r7"
+  },
+  {
+   "id": "p1w136",
+   "page": 1,
+   "text": "Mississaugaonca",
+   "norm": "mississaugaonca",
+   "bbox": [
+    182.25,
+    467.66,
+    243.6,
+    475.66
+   ],
+   "size": 8.0,
+   "line": "p1L28",
+   "seg": "p1L28s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r7"
+  },
+  {
+   "id": "p1w137",
+   "page": 1,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    481.66,
+    87.11,
+    489.66
+   ],
+   "size": 8.0,
+   "line": "p1L29",
+   "seg": "p1L29s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r8"
+  },
+  {
+   "id": "p1w138",
+   "page": 1,
+   "text": "1",
+   "norm": "1",
+   "bbox": [
+    89.34,
+    481.66,
+    93.78,
+    489.66
+   ],
+   "size": 8.0,
+   "line": "p1L29",
+   "seg": "p1L29s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r8"
+  },
+  {
+   "id": "p1w139",
+   "page": 1,
+   "text": "Error",
+   "norm": "error",
+   "bbox": [
+    104.0,
+    481.66,
+    121.78,
+    489.66
+   ],
+   "size": 8.0,
+   "line": "p1L29",
+   "seg": "p1L29s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r8"
+  },
+  {
+   "id": "p1w140",
+   "page": 1,
+   "text": "correction",
+   "norm": "correction",
+   "bbox": [
+    124.0,
+    481.66,
+    159.12,
+    489.66
+   ],
+   "size": 8.0,
+   "line": "p1L29",
+   "seg": "p1L29s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r8"
+  },
+  {
+   "id": "p1w141",
+   "page": 1,
+   "text": "2.00",
+   "norm": "2.00",
+   "bbox": [
+    344.43,
+    481.66,
+    360.0,
+    489.66
+   ],
+   "size": 8.0,
+   "line": "p1L29",
+   "seg": "p1L29s1",
+   "region": "table",
+   "role": "deposited",
+   "ref": "p1r8"
+  },
+  {
+   "id": "p1w142",
+   "page": 1,
+   "text": "1,157.04",
+   "norm": "1,157.04",
+   "bbox": [
+    398.86,
+    481.66,
+    430.0,
+    489.66
+   ],
+   "size": 8.0,
+   "line": "p1L29",
+   "seg": "p1L29s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p1r8"
+  },
+  {
+   "id": "p1w143",
+   "page": 1,
+   "text": "Opos",
+   "norm": "opos",
+   "bbox": [
+    104.0,
+    491.66,
+    123.12,
+    499.66
+   ],
+   "size": 8.0,
+   "line": "p1L30",
+   "seg": "p1L30s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r8"
+  },
+  {
+   "id": "p1w144",
+   "page": 1,
+   "text": "Microsoft",
+   "norm": "microsoft",
+   "bbox": [
+    125.34,
+    491.66,
+    157.79,
+    499.66
+   ],
+   "size": 8.0,
+   "line": "p1L30",
+   "seg": "p1L30s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r8"
+  },
+  {
+   "id": "p1w145",
+   "page": 1,
+   "text": "msbill.inf425-7038358",
+   "norm": "msbill.inf425-7038358",
+   "bbox": [
+    160.02,
+    491.66,
+    238.27,
+    499.66
+   ],
+   "size": 8.0,
+   "line": "p1L30",
+   "seg": "p1L30s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r8"
+  },
+  {
+   "id": "p1w146",
+   "page": 1,
+   "text": "CA",
+   "norm": "ca",
+   "bbox": [
+    240.5,
+    491.66,
+    251.61,
+    499.66
+   ],
+   "size": 8.0,
+   "line": "p1L30",
+   "seg": "p1L30s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r8"
+  },
+  {
+   "id": "p1w147",
+   "page": 1,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    505.66,
+    87.11,
+    513.66
+   ],
+   "size": 8.0,
+   "line": "p1L31",
+   "seg": "p1L31s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r9"
+  },
+  {
+   "id": "p1w148",
+   "page": 1,
+   "text": "1",
+   "norm": "1",
+   "bbox": [
+    89.34,
+    505.66,
+    93.78,
+    513.66
+   ],
+   "size": 8.0,
+   "line": "p1L31",
+   "seg": "p1L31s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r9"
+  },
+  {
+   "id": "p1w149",
+   "page": 1,
+   "text": "Insurance",
+   "norm": "insurance",
+   "bbox": [
+    104.0,
+    505.66,
+    139.13,
+    513.66
+   ],
+   "size": 8.0,
+   "line": "p1L31",
+   "seg": "p1L31s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r9"
+  },
+  {
+   "id": "p1w150",
+   "page": 1,
+   "text": "20.12",
+   "norm": "20.12",
+   "bbox": [
+    279.98,
+    505.66,
+    300.0,
+    513.66
+   ],
+   "size": 8.0,
+   "line": "p1L31",
+   "seg": "p1L31s1",
+   "region": "table",
+   "role": "withdrawn",
+   "ref": "p1r9"
+  },
+  {
+   "id": "p1w151",
+   "page": 1,
+   "text": "1,136.92",
+   "norm": "1,136.92",
+   "bbox": [
+    398.86,
+    505.66,
+    430.0,
+    513.66
+   ],
+   "size": 8.0,
+   "line": "p1L31",
+   "seg": "p1L31s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p1r9"
+  },
+  {
+   "id": "p1w152",
+   "page": 1,
+   "text": "Westland",
+   "norm": "westland",
+   "bbox": [
+    104.0,
+    515.66,
+    137.34,
+    523.66
+   ],
+   "size": 8.0,
+   "line": "p1L32",
+   "seg": "p1L32s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r9"
+  },
+  {
+   "id": "p1w153",
+   "page": 1,
+   "text": "Express",
+   "norm": "express",
+   "bbox": [
+    139.57,
+    515.66,
+    168.46,
+    523.66
+   ],
+   "size": 8.0,
+   "line": "p1L32",
+   "seg": "p1L32s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r9"
+  },
+  {
+   "id": "p1w154",
+   "page": 1,
+   "text": "Insurance",
+   "norm": "insurance",
+   "bbox": [
+    170.69,
+    515.66,
+    205.82,
+    523.66
+   ],
+   "size": 8.0,
+   "line": "p1L32",
+   "seg": "p1L32s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r9"
+  },
+  {
+   "id": "p1w155",
+   "page": 1,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    529.66,
+    87.11,
+    537.66
+   ],
+   "size": 8.0,
+   "line": "p1L33",
+   "seg": "p1L33s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r10"
+  },
+  {
+   "id": "p1w156",
+   "page": 1,
+   "text": "4",
+   "norm": "4",
+   "bbox": [
+    89.34,
+    529.66,
+    93.78,
+    537.66
+   ],
+   "size": 8.0,
+   "line": "p1L33",
+   "seg": "p1L33s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r10"
+  },
+  {
+   "id": "p1w157",
+   "page": 1,
+   "text": "Point",
+   "norm": "point",
+   "bbox": [
+    104.0,
+    529.66,
+    122.23,
+    537.66
+   ],
+   "size": 8.0,
+   "line": "p1L33",
+   "seg": "p1L33s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r10"
+  },
+  {
+   "id": "p1w158",
+   "page": 1,
+   "text": "of",
+   "norm": "of",
+   "bbox": [
+    124.46,
+    529.66,
+    131.13,
+    537.66
+   ],
+   "size": 8.0,
+   "line": "p1L33",
+   "seg": "p1L33s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r10"
+  },
+  {
+   "id": "p1w159",
+   "page": 1,
+   "text": "sale",
+   "norm": "sale",
+   "bbox": [
+    133.35,
+    529.66,
+    148.02,
+    537.66
+   ],
+   "size": 8.0,
+   "line": "p1L33",
+   "seg": "p1L33s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r10"
+  },
+  {
+   "id": "p1w160",
+   "page": 1,
+   "text": "purchase",
+   "norm": "purchase",
+   "bbox": [
+    150.25,
+    529.66,
+    183.15,
+    537.66
+   ],
+   "size": 8.0,
+   "line": "p1L33",
+   "seg": "p1L33s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r10"
+  },
+  {
+   "id": "p1w161",
+   "page": 1,
+   "text": "20.00",
+   "norm": "20.00",
+   "bbox": [
+    279.98,
+    529.66,
+    300.0,
+    537.66
+   ],
+   "size": 8.0,
+   "line": "p1L33",
+   "seg": "p1L33s1",
+   "region": "table",
+   "role": "withdrawn",
+   "ref": "p1r10"
+  },
+  {
+   "id": "p1w162",
+   "page": 1,
+   "text": "1,116.92",
+   "norm": "1,116.92",
+   "bbox": [
+    398.86,
+    529.66,
+    430.0,
+    537.66
+   ],
+   "size": 8.0,
+   "line": "p1L33",
+   "seg": "p1L33s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p1r10"
+  },
+  {
+   "id": "p1w163",
+   "page": 1,
+   "text": "Fpos",
+   "norm": "fpos",
+   "bbox": [
+    104.0,
+    539.66,
+    121.78,
+    547.66
+   ],
+   "size": 8.0,
+   "line": "p1L34",
+   "seg": "p1L34s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r10"
+  },
+  {
+   "id": "p1w164",
+   "page": 1,
+   "text": "Oct-Confederation-",
+   "norm": "oct-confederation-",
+   "bbox": [
+    124.01,
+    539.66,
+    192.03,
+    547.66
+   ],
+   "size": 8.0,
+   "line": "p1L34",
+   "seg": "p1L34s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r10"
+  },
+  {
+   "id": "p1w165",
+   "page": 1,
+   "text": "Lyottawa",
+   "norm": "lyottawa",
+   "bbox": [
+    194.26,
+    539.66,
+    226.27,
+    547.66
+   ],
+   "size": 8.0,
+   "line": "p1L34",
+   "seg": "p1L34s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r10"
+  },
+  {
+   "id": "p1w166",
+   "page": 1,
+   "text": "ONCA",
+   "norm": "onca",
+   "bbox": [
+    228.5,
+    539.66,
+    251.61,
+    547.66
+   ],
+   "size": 8.0,
+   "line": "p1L34",
+   "seg": "p1L34s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r10"
+  },
+  {
+   "id": "p1w167",
+   "page": 1,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    553.66,
+    87.11,
+    561.66
+   ],
+   "size": 8.0,
+   "line": "p1L35",
+   "seg": "p1L35s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r11"
+  },
+  {
+   "id": "p1w168",
+   "page": 1,
+   "text": "8",
+   "norm": "8",
+   "bbox": [
+    89.34,
+    553.66,
+    93.78,
+    561.66
+   ],
+   "size": 8.0,
+   "line": "p1L35",
+   "seg": "p1L35s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p1r11"
+  },
+  {
+   "id": "p1w169",
+   "page": 1,
+   "text": "Point",
+   "norm": "point",
+   "bbox": [
+    104.0,
+    553.66,
+    122.23,
+    561.66
+   ],
+   "size": 8.0,
+   "line": "p1L35",
+   "seg": "p1L35s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r11"
+  },
+  {
+   "id": "p1w170",
+   "page": 1,
+   "text": "of",
+   "norm": "of",
+   "bbox": [
+    124.46,
+    553.66,
+    131.13,
+    561.66
+   ],
+   "size": 8.0,
+   "line": "p1L35",
+   "seg": "p1L35s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r11"
+  },
+  {
+   "id": "p1w171",
+   "page": 1,
+   "text": "sale",
+   "norm": "sale",
+   "bbox": [
+    133.35,
+    553.66,
+    148.02,
+    561.66
+   ],
+   "size": 8.0,
+   "line": "p1L35",
+   "seg": "p1L35s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r11"
+  },
+  {
+   "id": "p1w172",
+   "page": 1,
+   "text": "purchase",
+   "norm": "purchase",
+   "bbox": [
+    150.25,
+    553.66,
+    183.15,
+    561.66
+   ],
+   "size": 8.0,
+   "line": "p1L35",
+   "seg": "p1L35s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r11"
+  },
+  {
+   "id": "p1w173",
+   "page": 1,
+   "text": "32.45",
+   "norm": "32.45",
+   "bbox": [
+    279.98,
+    553.66,
+    300.0,
+    561.66
+   ],
+   "size": 8.0,
+   "line": "p1L35",
+   "seg": "p1L35s1",
+   "region": "table",
+   "role": "withdrawn",
+   "ref": "p1r11"
+  },
+  {
+   "id": "p1w174",
+   "page": 1,
+   "text": "1,084.47",
+   "norm": "1,084.47",
+   "bbox": [
+    398.86,
+    553.66,
+    430.0,
+    561.66
+   ],
+   "size": 8.0,
+   "line": "p1L35",
+   "seg": "p1L35s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p1r11"
+  },
+  {
+   "id": "p1w175",
+   "page": 1,
+   "text": "Fpos",
+   "norm": "fpos",
+   "bbox": [
+    104.0,
+    563.66,
+    121.78,
+    571.66
+   ],
+   "size": 8.0,
+   "line": "p1L36",
+   "seg": "p1L36s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r11"
+  },
+  {
+   "id": "p1w176",
+   "page": 1,
+   "text": "Thana",
+   "norm": "thana",
+   "bbox": [
+    124.01,
+    563.66,
+    146.69,
+    571.66
+   ],
+   "size": 8.0,
+   "line": "p1L36",
+   "seg": "p1L36s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r11"
+  },
+  {
+   "id": "p1w177",
+   "page": 1,
+   "text": "Markets",
+   "norm": "markets",
+   "bbox": [
+    148.91,
+    563.66,
+    177.36,
+    571.66
+   ],
+   "size": 8.0,
+   "line": "p1L36",
+   "seg": "p1L36s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r11"
+  },
+  {
+   "id": "p1w178",
+   "page": 1,
+   "text": "Ottawa",
+   "norm": "ottawa",
+   "bbox": [
+    179.58,
+    563.66,
+    204.93,
+    571.66
+   ],
+   "size": 8.0,
+   "line": "p1L36",
+   "seg": "p1L36s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r11"
+  },
+  {
+   "id": "p1w179",
+   "page": 1,
+   "text": "ONCA",
+   "norm": "onca",
+   "bbox": [
+    207.15,
+    563.66,
+    230.26,
+    571.66
+   ],
+   "size": 8.0,
+   "line": "p1L36",
+   "seg": "p1L36s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p1r11"
+  },
+  {
+   "id": "p1w180",
+   "page": 1,
+   "text": "continued",
+   "norm": "continued",
+   "bbox": [
+    250.0,
+    725.66,
+    284.69,
+    733.66
+   ],
+   "size": 8.0,
+   "line": "p1L37",
+   "seg": "p1L37s0",
+   "region": "furniture",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w181",
+   "page": 1,
+   "text": "on",
+   "norm": "on",
+   "bbox": [
+    286.91,
+    725.66,
+    295.81,
+    733.66
+   ],
+   "size": 8.0,
+   "line": "p1L37",
+   "seg": "p1L37s0",
+   "region": "furniture",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w182",
+   "page": 1,
+   "text": "next",
+   "norm": "next",
+   "bbox": [
+    298.03,
+    725.66,
+    313.15,
+    733.66
+   ],
+   "size": 8.0,
+   "line": "p1L37",
+   "seg": "p1L37s0",
+   "region": "furniture",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w183",
+   "page": 1,
+   "text": "page",
+   "norm": "page",
+   "bbox": [
+    315.38,
+    725.66,
+    333.17,
+    733.66
+   ],
+   "size": 8.0,
+   "line": "p1L37",
+   "seg": "p1L37s0",
+   "region": "furniture",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w184",
+   "page": 1,
+   "text": "Page",
+   "norm": "page",
+   "bbox": [
+    519.08,
+    745.66,
+    537.76,
+    753.66
+   ],
+   "size": 8.0,
+   "line": "p1L38",
+   "seg": "p1L38s0",
+   "region": "furniture",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w185",
+   "page": 1,
+   "text": "1",
+   "norm": "1",
+   "bbox": [
+    539.98,
+    745.66,
+    544.43,
+    753.66
+   ],
+   "size": 8.0,
+   "line": "p1L38",
+   "seg": "p1L38s0",
+   "region": "furniture",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w186",
+   "page": 1,
+   "text": "of",
+   "norm": "of",
+   "bbox": [
+    546.66,
+    745.66,
+    553.33,
+    753.66
+   ],
+   "size": 8.0,
+   "line": "p1L38",
+   "seg": "p1L38s0",
+   "region": "furniture",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p1w187",
+   "page": 1,
+   "text": "2",
+   "norm": "2",
+   "bbox": [
+    555.55,
+    745.66,
+    560.0,
+    753.66
+   ],
+   "size": 8.0,
+   "line": "p1L38",
+   "seg": "p1L38s0",
+   "region": "furniture",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w0",
+   "page": 2,
+   "text": "MR",
+   "norm": "mr",
+   "bbox": [
+    92.0,
+    73.66,
+    104.44,
+    81.66
+   ],
+   "size": 8.0,
+   "line": "p2L0",
+   "seg": "p2L0s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w1",
+   "page": 2,
+   "text": "JAHANDAD",
+   "norm": "jahandad",
+   "bbox": [
+    106.66,
+    73.66,
+    149.78,
+    81.66
+   ],
+   "size": 8.0,
+   "line": "p2L0",
+   "seg": "p2L0s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w2",
+   "page": 2,
+   "text": "JAHANDAD",
+   "norm": "jahandad",
+   "bbox": [
+    152.0,
+    73.66,
+    195.11,
+    81.66
+   ],
+   "size": 8.0,
+   "line": "p2L0",
+   "seg": "p2L0s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w3",
+   "page": 2,
+   "text": "April",
+   "norm": "april",
+   "bbox": [
+    92.0,
+    85.66,
+    108.0,
+    93.66
+   ],
+   "size": 8.0,
+   "line": "p2L1",
+   "seg": "p2L1s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w4",
+   "page": 2,
+   "text": "18",
+   "norm": "18",
+   "bbox": [
+    110.22,
+    85.66,
+    119.12,
+    93.66
+   ],
+   "size": 8.0,
+   "line": "p2L1",
+   "seg": "p2L1s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w5",
+   "page": 2,
+   "text": "to",
+   "norm": "to",
+   "bbox": [
+    121.34,
+    85.66,
+    128.02,
+    93.66
+   ],
+   "size": 8.0,
+   "line": "p2L1",
+   "seg": "p2L1s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w6",
+   "page": 2,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    130.24,
+    85.66,
+    145.35,
+    93.66
+   ],
+   "size": 8.0,
+   "line": "p2L1",
+   "seg": "p2L1s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w7",
+   "page": 2,
+   "text": "17,",
+   "norm": "17,",
+   "bbox": [
+    147.58,
+    85.66,
+    158.7,
+    93.66
+   ],
+   "size": 8.0,
+   "line": "p2L1",
+   "seg": "p2L1s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w8",
+   "page": 2,
+   "text": "2023",
+   "norm": "2023",
+   "bbox": [
+    160.92,
+    85.66,
+    178.71,
+    93.66
+   ],
+   "size": 8.0,
+   "line": "p2L1",
+   "seg": "p2L1s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w9",
+   "page": 2,
+   "text": "90266",
+   "norm": "90266",
+   "bbox": [
+    272.0,
+    85.66,
+    294.24,
+    93.66
+   ],
+   "size": 8.0,
+   "line": "p2L1",
+   "seg": "p2L1s1",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w10",
+   "page": 2,
+   "text": "03346",
+   "norm": "03346",
+   "bbox": [
+    296.46,
+    85.66,
+    318.7,
+    93.66
+   ],
+   "size": 8.0,
+   "line": "p2L1",
+   "seg": "p2L1s1",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w11",
+   "page": 2,
+   "text": "85",
+   "norm": "85",
+   "bbox": [
+    320.93,
+    85.66,
+    329.82,
+    93.66
+   ],
+   "size": 8.0,
+   "line": "p2L1",
+   "seg": "p2L1s1",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w12",
+   "page": 2,
+   "text": "Here's",
+   "norm": "here's",
+   "bbox": [
+    72.0,
+    123.66,
+    94.86,
+    131.66
+   ],
+   "size": 8.0,
+   "line": "p2L2",
+   "seg": "p2L2s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w13",
+   "page": 2,
+   "text": "what",
+   "norm": "what",
+   "bbox": [
+    97.09,
+    123.66,
+    113.98,
+    131.66
+   ],
+   "size": 8.0,
+   "line": "p2L2",
+   "seg": "p2L2s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w14",
+   "page": 2,
+   "text": "happened",
+   "norm": "happened",
+   "bbox": [
+    116.21,
+    123.66,
+    151.79,
+    131.66
+   ],
+   "size": 8.0,
+   "line": "p2L2",
+   "seg": "p2L2s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w15",
+   "page": 2,
+   "text": "in",
+   "norm": "in",
+   "bbox": [
+    154.02,
+    123.66,
+    160.24,
+    131.66
+   ],
+   "size": 8.0,
+   "line": "p2L2",
+   "seg": "p2L2s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w16",
+   "page": 2,
+   "text": "your",
+   "norm": "your",
+   "bbox": [
+    162.46,
+    123.66,
+    178.02,
+    131.66
+   ],
+   "size": 8.0,
+   "line": "p2L2",
+   "seg": "p2L2s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w17",
+   "page": 2,
+   "text": "account",
+   "norm": "account",
+   "bbox": [
+    180.25,
+    123.66,
+    208.26,
+    131.66
+   ],
+   "size": 8.0,
+   "line": "p2L2",
+   "seg": "p2L2s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w18",
+   "page": 2,
+   "text": "(continued)",
+   "norm": "(continued)",
+   "bbox": [
+    210.49,
+    123.66,
+    250.5,
+    131.66
+   ],
+   "size": 8.0,
+   "line": "p2L2",
+   "seg": "p2L2s0",
+   "region": "other",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w19",
+   "page": 2,
+   "text": "Amounts",
+   "norm": "amounts",
+   "bbox": [
+    260.0,
+    134.66,
+    291.57,
+    142.66
+   ],
+   "size": 8.0,
+   "line": "p2L3",
+   "seg": "p2L3s0",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w20",
+   "page": 2,
+   "text": "Amounts",
+   "norm": "amounts",
+   "bbox": [
+    320.0,
+    134.66,
+    351.57,
+    142.66
+   ],
+   "size": 8.0,
+   "line": "p2L3",
+   "seg": "p2L3s1",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w21",
+   "page": 2,
+   "text": "Date",
+   "norm": "date",
+   "bbox": [
+    72.0,
+    145.66,
+    88.9,
+    153.66
+   ],
+   "size": 8.0,
+   "line": "p2L4",
+   "seg": "p2L4s0",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w22",
+   "page": 2,
+   "text": "Transactions",
+   "norm": "transactions",
+   "bbox": [
+    104.0,
+    145.66,
+    149.79,
+    153.66
+   ],
+   "size": 8.0,
+   "line": "p2L4",
+   "seg": "p2L4s1",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w23",
+   "page": 2,
+   "text": "withdrawn",
+   "norm": "withdrawn",
+   "bbox": [
+    262.0,
+    145.66,
+    298.01,
+    153.66
+   ],
+   "size": 8.0,
+   "line": "p2L4",
+   "seg": "p2L4s2",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w24",
+   "page": 2,
+   "text": "($)",
+   "norm": "($)",
+   "bbox": [
+    300.23,
+    145.66,
+    310.01,
+    153.66
+   ],
+   "size": 8.0,
+   "line": "p2L4",
+   "seg": "p2L4s2",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w25",
+   "page": 2,
+   "text": "deposited",
+   "norm": "deposited",
+   "bbox": [
+    324.0,
+    145.66,
+    358.69,
+    153.66
+   ],
+   "size": 8.0,
+   "line": "p2L4",
+   "seg": "p2L4s3",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w26",
+   "page": 2,
+   "text": "($)",
+   "norm": "($)",
+   "bbox": [
+    360.91,
+    145.66,
+    370.69,
+    153.66
+   ],
+   "size": 8.0,
+   "line": "p2L4",
+   "seg": "p2L4s3",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w27",
+   "page": 2,
+   "text": "Balance",
+   "norm": "balance",
+   "bbox": [
+    406.0,
+    145.66,
+    434.9,
+    153.66
+   ],
+   "size": 8.0,
+   "line": "p2L4",
+   "seg": "p2L4s4",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w28",
+   "page": 2,
+   "text": "($)",
+   "norm": "($)",
+   "bbox": [
+    437.13,
+    145.66,
+    446.9,
+    153.66
+   ],
+   "size": 8.0,
+   "line": "p2L4",
+   "seg": "p2L4s4",
+   "region": "table_header",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w29",
+   "page": 2,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    159.66,
+    87.11,
+    167.66
+   ],
+   "size": 8.0,
+   "line": "p2L5",
+   "seg": "p2L5s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r0"
+  },
+  {
+   "id": "p2w30",
+   "page": 2,
+   "text": "10",
+   "norm": "10",
+   "bbox": [
+    89.34,
+    159.66,
+    98.23,
+    167.66
+   ],
+   "size": 8.0,
+   "line": "p2L5",
+   "seg": "p2L5s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r0"
+  },
+  {
+   "id": "p2w31",
+   "page": 2,
+   "text": "Point",
+   "norm": "point",
+   "bbox": [
+    104.0,
+    159.66,
+    122.23,
+    167.66
+   ],
+   "size": 8.0,
+   "line": "p2L5",
+   "seg": "p2L5s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r0"
+  },
+  {
+   "id": "p2w32",
+   "page": 2,
+   "text": "of",
+   "norm": "of",
+   "bbox": [
+    124.46,
+    159.66,
+    131.13,
+    167.66
+   ],
+   "size": 8.0,
+   "line": "p2L5",
+   "seg": "p2L5s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r0"
+  },
+  {
+   "id": "p2w33",
+   "page": 2,
+   "text": "sale",
+   "norm": "sale",
+   "bbox": [
+    133.35,
+    159.66,
+    148.02,
+    167.66
+   ],
+   "size": 8.0,
+   "line": "p2L5",
+   "seg": "p2L5s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r0"
+  },
+  {
+   "id": "p2w34",
+   "page": 2,
+   "text": "purchase",
+   "norm": "purchase",
+   "bbox": [
+    150.25,
+    159.66,
+    183.15,
+    167.66
+   ],
+   "size": 8.0,
+   "line": "p2L5",
+   "seg": "p2L5s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r0"
+  },
+  {
+   "id": "p2w35",
+   "page": 2,
+   "text": "31.06",
+   "norm": "31.06",
+   "bbox": [
+    279.98,
+    159.66,
+    300.0,
+    167.66
+   ],
+   "size": 8.0,
+   "line": "p2L5",
+   "seg": "p2L5s1",
+   "region": "table",
+   "role": "withdrawn",
+   "ref": "p2r0"
+  },
+  {
+   "id": "p2w36",
+   "page": 2,
+   "text": "1,053.41",
+   "norm": "1,053.41",
+   "bbox": [
+    398.86,
+    159.66,
+    430.0,
+    167.66
+   ],
+   "size": 8.0,
+   "line": "p2L5",
+   "seg": "p2L5s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p2r0"
+  },
+  {
+   "id": "p2w37",
+   "page": 2,
+   "text": "Opos",
+   "norm": "opos",
+   "bbox": [
+    104.0,
+    169.66,
+    123.12,
+    177.66
+   ],
+   "size": 8.0,
+   "line": "p2L6",
+   "seg": "p2L6s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r0"
+  },
+  {
+   "id": "p2w38",
+   "page": 2,
+   "text": "22.60",
+   "norm": "22.60",
+   "bbox": [
+    125.34,
+    169.66,
+    145.36,
+    177.66
+   ],
+   "size": 8.0,
+   "line": "p2L6",
+   "seg": "p2L6s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r0"
+  },
+  {
+   "id": "p2w39",
+   "page": 2,
+   "text": "Chatgpt",
+   "norm": "chatgpt",
+   "bbox": [
+    147.58,
+    169.66,
+    175.6,
+    177.66
+   ],
+   "size": 8.0,
+   "line": "p2L6",
+   "seg": "p2L6s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r0"
+  },
+  {
+   "id": "p2w40",
+   "page": 2,
+   "text": "Subscr+1415879968CAUS",
+   "norm": "subscr+1415879968caus",
+   "bbox": [
+    177.82,
+    169.66,
+    274.1,
+    177.66
+   ],
+   "size": 8.0,
+   "line": "p2L6",
+   "seg": "p2L6s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r0"
+  },
+  {
+   "id": "p2w41",
+   "page": 2,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    183.66,
+    87.11,
+    191.66
+   ],
+   "size": 8.0,
+   "line": "p2L7",
+   "seg": "p2L7s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r1"
+  },
+  {
+   "id": "p2w42",
+   "page": 2,
+   "text": "13",
+   "norm": "13",
+   "bbox": [
+    89.34,
+    183.66,
+    98.23,
+    191.66
+   ],
+   "size": 8.0,
+   "line": "p2L7",
+   "seg": "p2L7s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r1"
+  },
+  {
+   "id": "p2w43",
+   "page": 2,
+   "text": "Point",
+   "norm": "point",
+   "bbox": [
+    104.0,
+    183.66,
+    122.23,
+    191.66
+   ],
+   "size": 8.0,
+   "line": "p2L7",
+   "seg": "p2L7s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r1"
+  },
+  {
+   "id": "p2w44",
+   "page": 2,
+   "text": "of",
+   "norm": "of",
+   "bbox": [
+    124.46,
+    183.66,
+    131.13,
+    191.66
+   ],
+   "size": 8.0,
+   "line": "p2L7",
+   "seg": "p2L7s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r1"
+  },
+  {
+   "id": "p2w45",
+   "page": 2,
+   "text": "sale",
+   "norm": "sale",
+   "bbox": [
+    133.35,
+    183.66,
+    148.02,
+    191.66
+   ],
+   "size": 8.0,
+   "line": "p2L7",
+   "seg": "p2L7s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r1"
+  },
+  {
+   "id": "p2w46",
+   "page": 2,
+   "text": "purchase",
+   "norm": "purchase",
+   "bbox": [
+    150.25,
+    183.66,
+    183.15,
+    191.66
+   ],
+   "size": 8.0,
+   "line": "p2L7",
+   "seg": "p2L7s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r1"
+  },
+  {
+   "id": "p2w47",
+   "page": 2,
+   "text": "10.00",
+   "norm": "10.00",
+   "bbox": [
+    279.98,
+    183.66,
+    300.0,
+    191.66
+   ],
+   "size": 8.0,
+   "line": "p2L7",
+   "seg": "p2L7s1",
+   "region": "table",
+   "role": "withdrawn",
+   "ref": "p2r1"
+  },
+  {
+   "id": "p2w48",
+   "page": 2,
+   "text": "1,043.41",
+   "norm": "1,043.41",
+   "bbox": [
+    398.86,
+    183.66,
+    430.0,
+    191.66
+   ],
+   "size": 8.0,
+   "line": "p2L7",
+   "seg": "p2L7s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p2r1"
+  },
+  {
+   "id": "p2w49",
+   "page": 2,
+   "text": "Fpos",
+   "norm": "fpos",
+   "bbox": [
+    104.0,
+    193.66,
+    121.78,
+    201.66
+   ],
+   "size": 8.0,
+   "line": "p2L8",
+   "seg": "p2L8s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r1"
+  },
+  {
+   "id": "p2w50",
+   "page": 2,
+   "text": "Old",
+   "norm": "old",
+   "bbox": [
+    124.01,
+    193.66,
+    136.46,
+    201.66
+   ],
+   "size": 8.0,
+   "line": "p2L8",
+   "seg": "p2L8s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r1"
+  },
+  {
+   "id": "p2w51",
+   "page": 2,
+   "text": "Fashioned",
+   "norm": "fashioned",
+   "bbox": [
+    138.68,
+    193.66,
+    176.03,
+    201.66
+   ],
+   "size": 8.0,
+   "line": "p2L8",
+   "seg": "p2L8s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r1"
+  },
+  {
+   "id": "p2w52",
+   "page": 2,
+   "text": "Fudge",
+   "norm": "fudge",
+   "bbox": [
+    178.26,
+    193.66,
+    200.94,
+    201.66
+   ],
+   "size": 8.0,
+   "line": "p2L8",
+   "seg": "p2L8s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r1"
+  },
+  {
+   "id": "p2w53",
+   "page": 2,
+   "text": "Perth",
+   "norm": "perth",
+   "bbox": [
+    203.16,
+    193.66,
+    222.28,
+    201.66
+   ],
+   "size": 8.0,
+   "line": "p2L8",
+   "seg": "p2L8s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r1"
+  },
+  {
+   "id": "p2w54",
+   "page": 2,
+   "text": "ONCA",
+   "norm": "onca",
+   "bbox": [
+    224.5,
+    193.66,
+    247.62,
+    201.66
+   ],
+   "size": 8.0,
+   "line": "p2L8",
+   "seg": "p2L8s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r1"
+  },
+  {
+   "id": "p2w55",
+   "page": 2,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    219.66,
+    87.11,
+    227.66
+   ],
+   "size": 8.0,
+   "line": "p2L9",
+   "seg": "p2L9s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r2"
+  },
+  {
+   "id": "p2w56",
+   "page": 2,
+   "text": "13",
+   "norm": "13",
+   "bbox": [
+    89.34,
+    219.66,
+    98.23,
+    227.66
+   ],
+   "size": 8.0,
+   "line": "p2L9",
+   "seg": "p2L9s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r2"
+  },
+  {
+   "id": "p2w57",
+   "page": 2,
+   "text": "MB-Transfer",
+   "norm": "mb-transfer",
+   "bbox": [
+    104.0,
+    219.66,
+    148.45,
+    227.66
+   ],
+   "size": 8.0,
+   "line": "p2L9",
+   "seg": "p2L9s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r2"
+  },
+  {
+   "id": "p2w58",
+   "page": 2,
+   "text": "to",
+   "norm": "to",
+   "bbox": [
+    150.67,
+    219.66,
+    157.34,
+    227.66
+   ],
+   "size": 8.0,
+   "line": "p2L9",
+   "seg": "p2L9s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r2"
+  },
+  {
+   "id": "p2w59",
+   "page": 2,
+   "text": "632.44",
+   "norm": "632.44",
+   "bbox": [
+    275.54,
+    219.66,
+    300.0,
+    227.66
+   ],
+   "size": 8.0,
+   "line": "p2L9",
+   "seg": "p2L9s1",
+   "region": "table",
+   "role": "withdrawn",
+   "ref": "p2r2"
+  },
+  {
+   "id": "p2w60",
+   "page": 2,
+   "text": "410.97",
+   "norm": "410.97",
+   "bbox": [
+    405.54,
+    219.66,
+    430.0,
+    227.66
+   ],
+   "size": 8.0,
+   "line": "p2L9",
+   "seg": "p2L9s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p2r2"
+  },
+  {
+   "id": "p2w61",
+   "page": 2,
+   "text": "Credit",
+   "norm": "credit",
+   "bbox": [
+    104.0,
+    229.66,
+    125.34,
+    237.66
+   ],
+   "size": 8.0,
+   "line": "p2L10",
+   "seg": "p2L10s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r2"
+  },
+  {
+   "id": "p2w62",
+   "page": 2,
+   "text": "Card",
+   "norm": "card",
+   "bbox": [
+    127.56,
+    229.66,
+    144.9,
+    237.66
+   ],
+   "size": 8.0,
+   "line": "p2L10",
+   "seg": "p2L10s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r2"
+  },
+  {
+   "id": "p2w63",
+   "page": 2,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    243.66,
+    87.11,
+    251.66
+   ],
+   "size": 8.0,
+   "line": "p2L11",
+   "seg": "p2L11s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r3"
+  },
+  {
+   "id": "p2w64",
+   "page": 2,
+   "text": "13",
+   "norm": "13",
+   "bbox": [
+    89.34,
+    243.66,
+    98.23,
+    251.66
+   ],
+   "size": 8.0,
+   "line": "p2L11",
+   "seg": "p2L11s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r3"
+  },
+  {
+   "id": "p2w65",
+   "page": 2,
+   "text": "MB-Transfer",
+   "norm": "mb-transfer",
+   "bbox": [
+    104.0,
+    243.66,
+    148.45,
+    251.66
+   ],
+   "size": 8.0,
+   "line": "p2L11",
+   "seg": "p2L11s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r3"
+  },
+  {
+   "id": "p2w66",
+   "page": 2,
+   "text": "to",
+   "norm": "to",
+   "bbox": [
+    150.67,
+    243.66,
+    157.34,
+    251.66
+   ],
+   "size": 8.0,
+   "line": "p2L11",
+   "seg": "p2L11s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r3"
+  },
+  {
+   "id": "p2w67",
+   "page": 2,
+   "text": "100.00",
+   "norm": "100.00",
+   "bbox": [
+    275.54,
+    243.66,
+    300.0,
+    251.66
+   ],
+   "size": 8.0,
+   "line": "p2L11",
+   "seg": "p2L11s1",
+   "region": "table",
+   "role": "withdrawn",
+   "ref": "p2r3"
+  },
+  {
+   "id": "p2w68",
+   "page": 2,
+   "text": "310.97",
+   "norm": "310.97",
+   "bbox": [
+    405.54,
+    243.66,
+    430.0,
+    251.66
+   ],
+   "size": 8.0,
+   "line": "p2L11",
+   "seg": "p2L11s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p2r3"
+  },
+  {
+   "id": "p2w69",
+   "page": 2,
+   "text": "Credit",
+   "norm": "credit",
+   "bbox": [
+    104.0,
+    253.66,
+    125.34,
+    261.66
+   ],
+   "size": 8.0,
+   "line": "p2L12",
+   "seg": "p2L12s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r3"
+  },
+  {
+   "id": "p2w70",
+   "page": 2,
+   "text": "Card",
+   "norm": "card",
+   "bbox": [
+    127.56,
+    253.66,
+    144.9,
+    261.66
+   ],
+   "size": 8.0,
+   "line": "p2L12",
+   "seg": "p2L12s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r3"
+  },
+  {
+   "id": "p2w71",
+   "page": 2,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    267.66,
+    87.11,
+    275.66
+   ],
+   "size": 8.0,
+   "line": "p2L13",
+   "seg": "p2L13s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r4"
+  },
+  {
+   "id": "p2w72",
+   "page": 2,
+   "text": "15",
+   "norm": "15",
+   "bbox": [
+    89.34,
+    267.66,
+    98.23,
+    275.66
+   ],
+   "size": 8.0,
+   "line": "p2L13",
+   "seg": "p2L13s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r4"
+  },
+  {
+   "id": "p2w73",
+   "page": 2,
+   "text": "Point",
+   "norm": "point",
+   "bbox": [
+    104.0,
+    267.66,
+    122.23,
+    275.66
+   ],
+   "size": 8.0,
+   "line": "p2L13",
+   "seg": "p2L13s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r4"
+  },
+  {
+   "id": "p2w74",
+   "page": 2,
+   "text": "of",
+   "norm": "of",
+   "bbox": [
+    124.46,
+    267.66,
+    131.13,
+    275.66
+   ],
+   "size": 8.0,
+   "line": "p2L13",
+   "seg": "p2L13s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r4"
+  },
+  {
+   "id": "p2w75",
+   "page": 2,
+   "text": "sale",
+   "norm": "sale",
+   "bbox": [
+    133.35,
+    267.66,
+    148.02,
+    275.66
+   ],
+   "size": 8.0,
+   "line": "p2L13",
+   "seg": "p2L13s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r4"
+  },
+  {
+   "id": "p2w76",
+   "page": 2,
+   "text": "purchase",
+   "norm": "purchase",
+   "bbox": [
+    150.25,
+    267.66,
+    183.15,
+    275.66
+   ],
+   "size": 8.0,
+   "line": "p2L13",
+   "seg": "p2L13s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r4"
+  },
+  {
+   "id": "p2w77",
+   "page": 2,
+   "text": "12.98",
+   "norm": "12.98",
+   "bbox": [
+    279.98,
+    267.66,
+    300.0,
+    275.66
+   ],
+   "size": 8.0,
+   "line": "p2L13",
+   "seg": "p2L13s1",
+   "region": "table",
+   "role": "withdrawn",
+   "ref": "p2r4"
+  },
+  {
+   "id": "p2w78",
+   "page": 2,
+   "text": "297.99",
+   "norm": "297.99",
+   "bbox": [
+    405.54,
+    267.66,
+    430.0,
+    275.66
+   ],
+   "size": 8.0,
+   "line": "p2L13",
+   "seg": "p2L13s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p2r4"
+  },
+  {
+   "id": "p2w79",
+   "page": 2,
+   "text": "Fpos",
+   "norm": "fpos",
+   "bbox": [
+    104.0,
+    277.66,
+    121.78,
+    285.66
+   ],
+   "size": 8.0,
+   "line": "p2L14",
+   "seg": "p2L14s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r4"
+  },
+  {
+   "id": "p2w80",
+   "page": 2,
+   "text": "Baskin-Robbins",
+   "norm": "baskin-robbins",
+   "bbox": [
+    124.01,
+    277.66,
+    180.02,
+    285.66
+   ],
+   "size": 8.0,
+   "line": "p2L14",
+   "seg": "p2L14s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r4"
+  },
+  {
+   "id": "p2w81",
+   "page": 2,
+   "text": "35847Ottawa",
+   "norm": "35847ottawa",
+   "bbox": [
+    182.25,
+    277.66,
+    229.83,
+    285.66
+   ],
+   "size": 8.0,
+   "line": "p2L14",
+   "seg": "p2L14s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r4"
+  },
+  {
+   "id": "p2w82",
+   "page": 2,
+   "text": "ONCA",
+   "norm": "onca",
+   "bbox": [
+    232.06,
+    277.66,
+    255.17,
+    285.66
+   ],
+   "size": 8.0,
+   "line": "p2L14",
+   "seg": "p2L14s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r4"
+  },
+  {
+   "id": "p2w83",
+   "page": 2,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    291.66,
+    87.11,
+    299.66
+   ],
+   "size": 8.0,
+   "line": "p2L15",
+   "seg": "p2L15s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r5"
+  },
+  {
+   "id": "p2w84",
+   "page": 2,
+   "text": "15",
+   "norm": "15",
+   "bbox": [
+    89.34,
+    291.66,
+    98.23,
+    299.66
+   ],
+   "size": 8.0,
+   "line": "p2L15",
+   "seg": "p2L15s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r5"
+  },
+  {
+   "id": "p2w85",
+   "page": 2,
+   "text": "Payroll",
+   "norm": "payroll",
+   "bbox": [
+    104.0,
+    291.66,
+    128.45,
+    299.66
+   ],
+   "size": 8.0,
+   "line": "p2L15",
+   "seg": "p2L15s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r5"
+  },
+  {
+   "id": "p2w86",
+   "page": 2,
+   "text": "dep.",
+   "norm": "dep.",
+   "bbox": [
+    130.67,
+    291.66,
+    146.24,
+    299.66
+   ],
+   "size": 8.0,
+   "line": "p2L15",
+   "seg": "p2L15s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r5"
+  },
+  {
+   "id": "p2w87",
+   "page": 2,
+   "text": "687.18",
+   "norm": "687.18",
+   "bbox": [
+    335.54,
+    291.66,
+    360.0,
+    299.66
+   ],
+   "size": 8.0,
+   "line": "p2L15",
+   "seg": "p2L15s1",
+   "region": "table",
+   "role": "deposited",
+   "ref": "p2r5"
+  },
+  {
+   "id": "p2w88",
+   "page": 2,
+   "text": "985.17",
+   "norm": "985.17",
+   "bbox": [
+    405.54,
+    291.66,
+    430.0,
+    299.66
+   ],
+   "size": 8.0,
+   "line": "p2L15",
+   "seg": "p2L15s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p2r5"
+  },
+  {
+   "id": "p2w89",
+   "page": 2,
+   "text": "University",
+   "norm": "university",
+   "bbox": [
+    104.0,
+    301.66,
+    139.11,
+    309.66
+   ],
+   "size": 8.0,
+   "line": "p2L16",
+   "seg": "p2L16s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r5"
+  },
+  {
+   "id": "p2w90",
+   "page": 2,
+   "text": "of",
+   "norm": "of",
+   "bbox": [
+    141.34,
+    301.66,
+    148.01,
+    309.66
+   ],
+   "size": 8.0,
+   "line": "p2L16",
+   "seg": "p2L16s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r5"
+  },
+  {
+   "id": "p2w91",
+   "page": 2,
+   "text": "Ottawa",
+   "norm": "ottawa",
+   "bbox": [
+    150.23,
+    301.66,
+    175.58,
+    309.66
+   ],
+   "size": 8.0,
+   "line": "p2L16",
+   "seg": "p2L16s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r5"
+  },
+  {
+   "id": "p2w92",
+   "page": 2,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    315.66,
+    87.11,
+    323.66
+   ],
+   "size": 8.0,
+   "line": "p2L17",
+   "seg": "p2L17s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r6"
+  },
+  {
+   "id": "p2w93",
+   "page": 2,
+   "text": "16",
+   "norm": "16",
+   "bbox": [
+    89.34,
+    315.66,
+    98.23,
+    323.66
+   ],
+   "size": 8.0,
+   "line": "p2L17",
+   "seg": "p2L17s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r6"
+  },
+  {
+   "id": "p2w94",
+   "page": 2,
+   "text": "Point",
+   "norm": "point",
+   "bbox": [
+    104.0,
+    315.66,
+    122.23,
+    323.66
+   ],
+   "size": 8.0,
+   "line": "p2L17",
+   "seg": "p2L17s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r6"
+  },
+  {
+   "id": "p2w95",
+   "page": 2,
+   "text": "of",
+   "norm": "of",
+   "bbox": [
+    124.46,
+    315.66,
+    131.13,
+    323.66
+   ],
+   "size": 8.0,
+   "line": "p2L17",
+   "seg": "p2L17s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r6"
+  },
+  {
+   "id": "p2w96",
+   "page": 2,
+   "text": "sale",
+   "norm": "sale",
+   "bbox": [
+    133.35,
+    315.66,
+    148.02,
+    323.66
+   ],
+   "size": 8.0,
+   "line": "p2L17",
+   "seg": "p2L17s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r6"
+  },
+  {
+   "id": "p2w97",
+   "page": 2,
+   "text": "purchase",
+   "norm": "purchase",
+   "bbox": [
+    150.25,
+    315.66,
+    183.15,
+    323.66
+   ],
+   "size": 8.0,
+   "line": "p2L17",
+   "seg": "p2L17s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r6"
+  },
+  {
+   "id": "p2w98",
+   "page": 2,
+   "text": "1.00",
+   "norm": "1.00",
+   "bbox": [
+    284.43,
+    315.66,
+    300.0,
+    323.66
+   ],
+   "size": 8.0,
+   "line": "p2L17",
+   "seg": "p2L17s1",
+   "region": "table",
+   "role": "withdrawn",
+   "ref": "p2r6"
+  },
+  {
+   "id": "p2w99",
+   "page": 2,
+   "text": "984.17",
+   "norm": "984.17",
+   "bbox": [
+    405.54,
+    315.66,
+    430.0,
+    323.66
+   ],
+   "size": 8.0,
+   "line": "p2L17",
+   "seg": "p2L17s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p2r6"
+  },
+  {
+   "id": "p2w100",
+   "page": 2,
+   "text": "Opos",
+   "norm": "opos",
+   "bbox": [
+    104.0,
+    325.66,
+    123.12,
+    333.66
+   ],
+   "size": 8.0,
+   "line": "p2L18",
+   "seg": "p2L18s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r6"
+  },
+  {
+   "id": "p2w101",
+   "page": 2,
+   "text": "Microsoft*Store",
+   "norm": "microsoft*store",
+   "bbox": [
+    125.34,
+    325.66,
+    180.02,
+    333.66
+   ],
+   "size": 8.0,
+   "line": "p2L18",
+   "seg": "p2L18s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r6"
+  },
+  {
+   "id": "p2w102",
+   "page": 2,
+   "text": "Mississaugaonca",
+   "norm": "mississaugaonca",
+   "bbox": [
+    182.25,
+    325.66,
+    243.6,
+    333.66
+   ],
+   "size": 8.0,
+   "line": "p2L18",
+   "seg": "p2L18s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r6"
+  },
+  {
+   "id": "p2w103",
+   "page": 2,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    339.66,
+    87.11,
+    347.66
+   ],
+   "size": 8.0,
+   "line": "p2L19",
+   "seg": "p2L19s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r7"
+  },
+  {
+   "id": "p2w104",
+   "page": 2,
+   "text": "16",
+   "norm": "16",
+   "bbox": [
+    89.34,
+    339.66,
+    98.23,
+    347.66
+   ],
+   "size": 8.0,
+   "line": "p2L19",
+   "seg": "p2L19s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r7"
+  },
+  {
+   "id": "p2w105",
+   "page": 2,
+   "text": "Error",
+   "norm": "error",
+   "bbox": [
+    104.0,
+    339.66,
+    121.78,
+    347.66
+   ],
+   "size": 8.0,
+   "line": "p2L19",
+   "seg": "p2L19s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r7"
+  },
+  {
+   "id": "p2w106",
+   "page": 2,
+   "text": "correction",
+   "norm": "correction",
+   "bbox": [
+    124.0,
+    339.66,
+    159.12,
+    347.66
+   ],
+   "size": 8.0,
+   "line": "p2L19",
+   "seg": "p2L19s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r7"
+  },
+  {
+   "id": "p2w107",
+   "page": 2,
+   "text": "1.00",
+   "norm": "1.00",
+   "bbox": [
+    344.43,
+    339.66,
+    360.0,
+    347.66
+   ],
+   "size": 8.0,
+   "line": "p2L19",
+   "seg": "p2L19s1",
+   "region": "table",
+   "role": "deposited",
+   "ref": "p2r7"
+  },
+  {
+   "id": "p2w108",
+   "page": 2,
+   "text": "985.17",
+   "norm": "985.17",
+   "bbox": [
+    405.54,
+    339.66,
+    430.0,
+    347.66
+   ],
+   "size": 8.0,
+   "line": "p2L19",
+   "seg": "p2L19s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p2r7"
+  },
+  {
+   "id": "p2w109",
+   "page": 2,
+   "text": "Opos",
+   "norm": "opos",
+   "bbox": [
+    104.0,
+    349.66,
+    123.12,
+    357.66
+   ],
+   "size": 8.0,
+   "line": "p2L20",
+   "seg": "p2L20s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r7"
+  },
+  {
+   "id": "p2w110",
+   "page": 2,
+   "text": "Microsoft*Store",
+   "norm": "microsoft*store",
+   "bbox": [
+    125.34,
+    349.66,
+    180.02,
+    357.66
+   ],
+   "size": 8.0,
+   "line": "p2L20",
+   "seg": "p2L20s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r7"
+  },
+  {
+   "id": "p2w111",
+   "page": 2,
+   "text": "Mississaugaonca",
+   "norm": "mississaugaonca",
+   "bbox": [
+    182.25,
+    349.66,
+    243.6,
+    357.66
+   ],
+   "size": 8.0,
+   "line": "p2L20",
+   "seg": "p2L20s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r7"
+  },
+  {
+   "id": "p2w112",
+   "page": 2,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    363.66,
+    87.11,
+    371.66
+   ],
+   "size": 8.0,
+   "line": "p2L21",
+   "seg": "p2L21s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r8"
+  },
+  {
+   "id": "p2w113",
+   "page": 2,
+   "text": "16",
+   "norm": "16",
+   "bbox": [
+    89.34,
+    363.66,
+    98.23,
+    371.66
+   ],
+   "size": 8.0,
+   "line": "p2L21",
+   "seg": "p2L21s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r8"
+  },
+  {
+   "id": "p2w114",
+   "page": 2,
+   "text": "Point",
+   "norm": "point",
+   "bbox": [
+    104.0,
+    363.66,
+    122.23,
+    371.66
+   ],
+   "size": 8.0,
+   "line": "p2L21",
+   "seg": "p2L21s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r8"
+  },
+  {
+   "id": "p2w115",
+   "page": 2,
+   "text": "of",
+   "norm": "of",
+   "bbox": [
+    124.46,
+    363.66,
+    131.13,
+    371.66
+   ],
+   "size": 8.0,
+   "line": "p2L21",
+   "seg": "p2L21s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r8"
+  },
+  {
+   "id": "p2w116",
+   "page": 2,
+   "text": "sale",
+   "norm": "sale",
+   "bbox": [
+    133.35,
+    363.66,
+    148.02,
+    371.66
+   ],
+   "size": 8.0,
+   "line": "p2L21",
+   "seg": "p2L21s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r8"
+  },
+  {
+   "id": "p2w117",
+   "page": 2,
+   "text": "purchase",
+   "norm": "purchase",
+   "bbox": [
+    150.25,
+    363.66,
+    183.15,
+    371.66
+   ],
+   "size": 8.0,
+   "line": "p2L21",
+   "seg": "p2L21s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r8"
+  },
+  {
+   "id": "p2w118",
+   "page": 2,
+   "text": "1.00",
+   "norm": "1.00",
+   "bbox": [
+    284.43,
+    363.66,
+    300.0,
+    371.66
+   ],
+   "size": 8.0,
+   "line": "p2L21",
+   "seg": "p2L21s1",
+   "region": "table",
+   "role": "withdrawn",
+   "ref": "p2r8"
+  },
+  {
+   "id": "p2w119",
+   "page": 2,
+   "text": "984.17",
+   "norm": "984.17",
+   "bbox": [
+    405.54,
+    363.66,
+    430.0,
+    371.66
+   ],
+   "size": 8.0,
+   "line": "p2L21",
+   "seg": "p2L21s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p2r8"
+  },
+  {
+   "id": "p2w120",
+   "page": 2,
+   "text": "Opos",
+   "norm": "opos",
+   "bbox": [
+    104.0,
+    373.66,
+    123.12,
+    381.66
+   ],
+   "size": 8.0,
+   "line": "p2L22",
+   "seg": "p2L22s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r8"
+  },
+  {
+   "id": "p2w121",
+   "page": 2,
+   "text": "Microsoft*Store",
+   "norm": "microsoft*store",
+   "bbox": [
+    125.34,
+    373.66,
+    180.02,
+    381.66
+   ],
+   "size": 8.0,
+   "line": "p2L22",
+   "seg": "p2L22s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r8"
+  },
+  {
+   "id": "p2w122",
+   "page": 2,
+   "text": "Mississaugaonca",
+   "norm": "mississaugaonca",
+   "bbox": [
+    182.25,
+    373.66,
+    243.6,
+    381.66
+   ],
+   "size": 8.0,
+   "line": "p2L22",
+   "seg": "p2L22s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r8"
+  },
+  {
+   "id": "p2w123",
+   "page": 2,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    387.66,
+    87.11,
+    395.66
+   ],
+   "size": 8.0,
+   "line": "p2L23",
+   "seg": "p2L23s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r9"
+  },
+  {
+   "id": "p2w124",
+   "page": 2,
+   "text": "16",
+   "norm": "16",
+   "bbox": [
+    89.34,
+    387.66,
+    98.23,
+    395.66
+   ],
+   "size": 8.0,
+   "line": "p2L23",
+   "seg": "p2L23s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r9"
+  },
+  {
+   "id": "p2w125",
+   "page": 2,
+   "text": "Error",
+   "norm": "error",
+   "bbox": [
+    104.0,
+    387.66,
+    121.78,
+    395.66
+   ],
+   "size": 8.0,
+   "line": "p2L23",
+   "seg": "p2L23s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r9"
+  },
+  {
+   "id": "p2w126",
+   "page": 2,
+   "text": "correction",
+   "norm": "correction",
+   "bbox": [
+    124.0,
+    387.66,
+    159.12,
+    395.66
+   ],
+   "size": 8.0,
+   "line": "p2L23",
+   "seg": "p2L23s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r9"
+  },
+  {
+   "id": "p2w127",
+   "page": 2,
+   "text": "1.00",
+   "norm": "1.00",
+   "bbox": [
+    344.43,
+    387.66,
+    360.0,
+    395.66
+   ],
+   "size": 8.0,
+   "line": "p2L23",
+   "seg": "p2L23s1",
+   "region": "table",
+   "role": "deposited",
+   "ref": "p2r9"
+  },
+  {
+   "id": "p2w128",
+   "page": 2,
+   "text": "985.17",
+   "norm": "985.17",
+   "bbox": [
+    405.54,
+    387.66,
+    430.0,
+    395.66
+   ],
+   "size": 8.0,
+   "line": "p2L23",
+   "seg": "p2L23s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p2r9"
+  },
+  {
+   "id": "p2w129",
+   "page": 2,
+   "text": "Opos",
+   "norm": "opos",
+   "bbox": [
+    104.0,
+    397.66,
+    123.12,
+    405.66
+   ],
+   "size": 8.0,
+   "line": "p2L24",
+   "seg": "p2L24s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r9"
+  },
+  {
+   "id": "p2w130",
+   "page": 2,
+   "text": "Microsoft*Store",
+   "norm": "microsoft*store",
+   "bbox": [
+    125.34,
+    397.66,
+    180.02,
+    405.66
+   ],
+   "size": 8.0,
+   "line": "p2L24",
+   "seg": "p2L24s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r9"
+  },
+  {
+   "id": "p2w131",
+   "page": 2,
+   "text": "Mississaugaonca",
+   "norm": "mississaugaonca",
+   "bbox": [
+    182.25,
+    397.66,
+    243.6,
+    405.66
+   ],
+   "size": 8.0,
+   "line": "p2L24",
+   "seg": "p2L24s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r9"
+  },
+  {
+   "id": "p2w132",
+   "page": 2,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    411.66,
+    87.11,
+    419.66
+   ],
+   "size": 8.0,
+   "line": "p2L25",
+   "seg": "p2L25s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r10"
+  },
+  {
+   "id": "p2w133",
+   "page": 2,
+   "text": "17",
+   "norm": "17",
+   "bbox": [
+    89.34,
+    411.66,
+    98.23,
+    419.66
+   ],
+   "size": 8.0,
+   "line": "p2L25",
+   "seg": "p2L25s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r10"
+  },
+  {
+   "id": "p2w134",
+   "page": 2,
+   "text": "Point",
+   "norm": "point",
+   "bbox": [
+    104.0,
+    411.66,
+    122.23,
+    419.66
+   ],
+   "size": 8.0,
+   "line": "p2L25",
+   "seg": "p2L25s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r10"
+  },
+  {
+   "id": "p2w135",
+   "page": 2,
+   "text": "of",
+   "norm": "of",
+   "bbox": [
+    124.46,
+    411.66,
+    131.13,
+    419.66
+   ],
+   "size": 8.0,
+   "line": "p2L25",
+   "seg": "p2L25s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r10"
+  },
+  {
+   "id": "p2w136",
+   "page": 2,
+   "text": "sale",
+   "norm": "sale",
+   "bbox": [
+    133.35,
+    411.66,
+    148.02,
+    419.66
+   ],
+   "size": 8.0,
+   "line": "p2L25",
+   "seg": "p2L25s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r10"
+  },
+  {
+   "id": "p2w137",
+   "page": 2,
+   "text": "purchase",
+   "norm": "purchase",
+   "bbox": [
+    150.25,
+    411.66,
+    183.15,
+    419.66
+   ],
+   "size": 8.0,
+   "line": "p2L25",
+   "seg": "p2L25s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r10"
+  },
+  {
+   "id": "p2w138",
+   "page": 2,
+   "text": "20.00",
+   "norm": "20.00",
+   "bbox": [
+    279.98,
+    411.66,
+    300.0,
+    419.66
+   ],
+   "size": 8.0,
+   "line": "p2L25",
+   "seg": "p2L25s1",
+   "region": "table",
+   "role": "withdrawn",
+   "ref": "p2r10"
+  },
+  {
+   "id": "p2w139",
+   "page": 2,
+   "text": "965.17",
+   "norm": "965.17",
+   "bbox": [
+    405.54,
+    411.66,
+    430.0,
+    419.66
+   ],
+   "size": 8.0,
+   "line": "p2L25",
+   "seg": "p2L25s2",
+   "region": "table",
+   "role": "balance",
+   "ref": "p2r10"
+  },
+  {
+   "id": "p2w140",
+   "page": 2,
+   "text": "Opos",
+   "norm": "opos",
+   "bbox": [
+    104.0,
+    421.66,
+    123.12,
+    429.66
+   ],
+   "size": 8.0,
+   "line": "p2L26",
+   "seg": "p2L26s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r10"
+  },
+  {
+   "id": "p2w141",
+   "page": 2,
+   "text": "Presto",
+   "norm": "presto",
+   "bbox": [
+    125.34,
+    421.66,
+    148.46,
+    429.66
+   ],
+   "size": 8.0,
+   "line": "p2L26",
+   "seg": "p2L26s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r10"
+  },
+  {
+   "id": "p2w142",
+   "page": 2,
+   "text": "Webl",
+   "norm": "webl",
+   "bbox": [
+    150.69,
+    421.66,
+    168.91,
+    429.66
+   ],
+   "size": 8.0,
+   "line": "p2L26",
+   "seg": "p2L26s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r10"
+  },
+  {
+   "id": "p2w143",
+   "page": 2,
+   "text": "Toronto",
+   "norm": "toronto",
+   "bbox": [
+    171.14,
+    421.66,
+    198.7,
+    429.66
+   ],
+   "size": 8.0,
+   "line": "p2L26",
+   "seg": "p2L26s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r10"
+  },
+  {
+   "id": "p2w144",
+   "page": 2,
+   "text": "ONCA",
+   "norm": "onca",
+   "bbox": [
+    200.93,
+    421.66,
+    224.04,
+    429.66
+   ],
+   "size": 8.0,
+   "line": "p2L26",
+   "seg": "p2L26s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r10"
+  },
+  {
+   "id": "p2w145",
+   "page": 2,
+   "text": "May",
+   "norm": "may",
+   "bbox": [
+    72.0,
+    435.66,
+    87.11,
+    443.66
+   ],
+   "size": 8.0,
+   "line": "p2L27",
+   "seg": "p2L27s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r11"
+  },
+  {
+   "id": "p2w146",
+   "page": 2,
+   "text": "17",
+   "norm": "17",
+   "bbox": [
+    89.34,
+    435.66,
+    98.23,
+    443.66
+   ],
+   "size": 8.0,
+   "line": "p2L27",
+   "seg": "p2L27s0",
+   "region": "table",
+   "role": "date",
+   "ref": "p2r11"
+  },
+  {
+   "id": "p2w147",
+   "page": 2,
+   "text": "Closing",
+   "norm": "closing",
+   "bbox": [
+    104.0,
+    435.66,
+    130.67,
+    443.66
+   ],
+   "size": 8.0,
+   "line": "p2L27",
+   "seg": "p2L27s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r11"
+  },
+  {
+   "id": "p2w148",
+   "page": 2,
+   "text": "Balance",
+   "norm": "balance",
+   "bbox": [
+    132.9,
+    435.66,
+    161.8,
+    443.66
+   ],
+   "size": 8.0,
+   "line": "p2L27",
+   "seg": "p2L27s0",
+   "region": "table",
+   "role": "desc",
+   "ref": "p2r11"
+  },
+  {
+   "id": "p2w149",
+   "page": 2,
+   "text": "$965.17",
+   "norm": "$965.17",
+   "bbox": [
+    401.09,
+    435.66,
+    430.0,
+    443.66
+   ],
+   "size": 8.0,
+   "line": "p2L27",
+   "seg": "p2L27s1",
+   "region": "table",
+   "role": "balance",
+   "ref": "p2r11"
+  },
+  {
+   "id": "p2w150",
+   "page": 2,
+   "text": "Page",
+   "norm": "page",
+   "bbox": [
+    519.08,
+    745.66,
+    537.76,
+    753.66
+   ],
+   "size": 8.0,
+   "line": "p2L28",
+   "seg": "p2L28s0",
+   "region": "furniture",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w151",
+   "page": 2,
+   "text": "2",
+   "norm": "2",
+   "bbox": [
+    539.98,
+    745.66,
+    544.43,
+    753.66
+   ],
+   "size": 8.0,
+   "line": "p2L28",
+   "seg": "p2L28s0",
+   "region": "furniture",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w152",
+   "page": 2,
+   "text": "of",
+   "norm": "of",
+   "bbox": [
+    546.66,
+    745.66,
+    553.33,
+    753.66
+   ],
+   "size": 8.0,
+   "line": "p2L28",
+   "seg": "p2L28s0",
+   "region": "furniture",
+   "role": null,
+   "ref": null
+  },
+  {
+   "id": "p2w153",
+   "page": 2,
+   "text": "2",
+   "norm": "2",
+   "bbox": [
+    555.55,
+    745.66,
+    560.0,
+    753.66
+   ],
+   "size": 8.0,
+   "line": "p2L28",
+   "seg": "p2L28s0",
+   "region": "furniture",
+   "role": null,
+   "ref": null
+  }
+ ],
+ "lines": [
+  {
+   "id": "p1L0",
+   "page": 1,
+   "idx": 0,
+   "bbox": [
+    20.0,
+    33.66,
+    67.14,
+    41.66
+   ],
+   "text": "*000000V11*",
+   "word_ids": [
+    "p1w0"
+   ],
+   "seg_ids": [
+    "p1L0s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L1",
+   "page": 1,
+   "idx": 1,
+   "bbox": [
+    20.0,
+    43.66,
+    46.69,
+    51.66
+   ],
+   "text": "758501",
+   "word_ids": [
+    "p1w1"
+   ],
+   "seg_ids": [
+    "p1L1s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L2",
+   "page": 1,
+   "idx": 2,
+   "bbox": [
+    60.0,
+    113.66,
+    163.11,
+    121.66
+   ],
+   "text": "MR JAHANDAD JAHANDAD",
+   "word_ids": [
+    "p1w2",
+    "p1w3",
+    "p1w4"
+   ],
+   "seg_ids": [
+    "p1L2s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L3",
+   "page": 1,
+   "idx": 3,
+   "bbox": [
+    60.0,
+    125.66,
+    458.7,
+    133.66
+   ],
+   "text": "170 LEES AVENUE UNIT 2016 Your account number:",
+   "word_ids": [
+    "p1w5",
+    "p1w6",
+    "p1w7",
+    "p1w8",
+    "p1w9",
+    "p1w10",
+    "p1w11",
+    "p1w12"
+   ],
+   "seg_ids": [
+    "p1L3s0",
+    "p1L3s1"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L4",
+   "page": 1,
+   "idx": 4,
+   "bbox": [
+    60.0,
+    137.66,
+    437.82,
+    145.66
+   ],
+   "text": "OTTAWA ON 90266 03346 85",
+   "word_ids": [
+    "p1w13",
+    "p1w14",
+    "p1w15",
+    "p1w16",
+    "p1w17"
+   ],
+   "seg_ids": [
+    "p1L4s0",
+    "p1L4s1"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L5",
+   "page": 1,
+   "idx": 5,
+   "bbox": [
+    60.0,
+    183.66,
+    475.13,
+    191.66
+   ],
+   "text": "Your Student Banking Advantage Plan account www.scotiabank.com",
+   "word_ids": [
+    "p1w18",
+    "p1w19",
+    "p1w20",
+    "p1w21",
+    "p1w22",
+    "p1w23",
+    "p1w24"
+   ],
+   "seg_ids": [
+    "p1L5s0",
+    "p1L5s1"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L6",
+   "page": 1,
+   "idx": 6,
+   "bbox": [
+    60.0,
+    193.66,
+    92.89,
+    201.66
+   ],
+   "text": "summary",
+   "word_ids": [
+    "p1w25"
+   ],
+   "seg_ids": [
+    "p1L6s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L7",
+   "page": 1,
+   "idx": 7,
+   "bbox": [
+    72.0,
+    209.66,
+    300.0,
+    217.66
+   ],
+   "text": "Opening Balance on April 18, 2023 $2,620.34",
+   "word_ids": [
+    "p1w26",
+    "p1w27",
+    "p1w28",
+    "p1w29",
+    "p1w30",
+    "p1w31",
+    "p1w32"
+   ],
+   "seg_ids": [
+    "p1L7s0",
+    "p1L7s1"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L8",
+   "page": 1,
+   "idx": 8,
+   "bbox": [
+    76.45,
+    220.66,
+    300.0,
+    228.66
+   ],
+   "text": "Minus total withdrawals $3,028.27",
+   "word_ids": [
+    "p1w33",
+    "p1w34",
+    "p1w35",
+    "p1w36"
+   ],
+   "seg_ids": [
+    "p1L8s0",
+    "p1L8s1"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L9",
+   "page": 1,
+   "idx": 9,
+   "bbox": [
+    76.45,
+    231.66,
+    300.0,
+    239.66
+   ],
+   "text": "Plus total deposits $1,373.10",
+   "word_ids": [
+    "p1w37",
+    "p1w38",
+    "p1w39",
+    "p1w40"
+   ],
+   "seg_ids": [
+    "p1L9s0",
+    "p1L9s1"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L10",
+   "page": 1,
+   "idx": 10,
+   "bbox": [
+    72.0,
+    242.66,
+    300.0,
+    250.66
+   ],
+   "text": "Closing Balance on May 17, 2023 $965.17",
+   "word_ids": [
+    "p1w41",
+    "p1w42",
+    "p1w43",
+    "p1w44",
+    "p1w45",
+    "p1w46",
+    "p1w47"
+   ],
+   "seg_ids": [
+    "p1L10s0",
+    "p1L10s1"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L11",
+   "page": 1,
+   "idx": 11,
+   "bbox": [
+    72.0,
+    263.66,
+    284.74,
+    271.66
+   ],
+   "text": "Here's what happened in your account this statement period",
+   "word_ids": [
+    "p1w48",
+    "p1w49",
+    "p1w50",
+    "p1w51",
+    "p1w52",
+    "p1w53",
+    "p1w54",
+    "p1w55",
+    "p1w56"
+   ],
+   "seg_ids": [
+    "p1L11s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L12",
+   "page": 1,
+   "idx": 12,
+   "bbox": [
+    260.0,
+    274.66,
+    351.57,
+    282.66
+   ],
+   "text": "Amounts Amounts",
+   "word_ids": [
+    "p1w57",
+    "p1w58"
+   ],
+   "seg_ids": [
+    "p1L12s0",
+    "p1L12s1"
+   ],
+   "region": "table_header"
+  },
+  {
+   "id": "p1L13",
+   "page": 1,
+   "idx": 13,
+   "bbox": [
+    72.0,
+    285.66,
+    446.9,
+    293.66
+   ],
+   "text": "Date Transactions withdrawn ($) deposited ($) Balance ($)",
+   "word_ids": [
+    "p1w59",
+    "p1w60",
+    "p1w61",
+    "p1w62",
+    "p1w63",
+    "p1w64",
+    "p1w65",
+    "p1w66"
+   ],
+   "seg_ids": [
+    "p1L13s0",
+    "p1L13s1",
+    "p1L13s2",
+    "p1L13s3",
+    "p1L13s4"
+   ],
+   "region": "table_header"
+  },
+  {
+   "id": "p1L14",
+   "page": 1,
+   "idx": 14,
+   "bbox": [
+    72.0,
+    299.66,
+    430.0,
+    307.66
+   ],
+   "text": "Apr 18 Opening Balance 2,620.34",
+   "word_ids": [
+    "p1w67",
+    "p1w68",
+    "p1w69",
+    "p1w70",
+    "p1w71"
+   ],
+   "seg_ids": [
+    "p1L14s0",
+    "p1L14s1"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L15",
+   "page": 1,
+   "idx": 15,
+   "bbox": [
+    72.0,
+    313.66,
+    430.0,
+    321.66
+   ],
+   "text": "Apr 24 MB-Transfer to 344.22 2,276.12",
+   "word_ids": [
+    "p1w72",
+    "p1w73",
+    "p1w74",
+    "p1w75",
+    "p1w76",
+    "p1w77"
+   ],
+   "seg_ids": [
+    "p1L15s0",
+    "p1L15s1",
+    "p1L15s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L16",
+   "page": 1,
+   "idx": 16,
+   "bbox": [
+    104.0,
+    323.66,
+    144.9,
+    331.66
+   ],
+   "text": "Credit Card",
+   "word_ids": [
+    "p1w78",
+    "p1w79"
+   ],
+   "seg_ids": [
+    "p1L16s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L17",
+   "page": 1,
+   "idx": 17,
+   "bbox": [
+    72.0,
+    337.66,
+    430.0,
+    345.66
+   ],
+   "text": "Apr 28 Payroll dep. 680.92 2,957.04",
+   "word_ids": [
+    "p1w80",
+    "p1w81",
+    "p1w82",
+    "p1w83",
+    "p1w84",
+    "p1w85"
+   ],
+   "seg_ids": [
+    "p1L17s0",
+    "p1L17s1",
+    "p1L17s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L18",
+   "page": 1,
+   "idx": 18,
+   "bbox": [
+    104.0,
+    347.66,
+    175.58,
+    355.66
+   ],
+   "text": "University of Ottawa",
+   "word_ids": [
+    "p1w86",
+    "p1w87",
+    "p1w88"
+   ],
+   "seg_ids": [
+    "p1L18s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L19",
+   "page": 1,
+   "idx": 19,
+   "bbox": [
+    72.0,
+    361.66,
+    430.0,
+    369.66
+   ],
+   "text": "May 1 Withdrawal 1,300.00 1,657.04",
+   "word_ids": [
+    "p1w89",
+    "p1w90",
+    "p1w91",
+    "p1w92",
+    "p1w93"
+   ],
+   "seg_ids": [
+    "p1L19s0",
+    "p1L19s1",
+    "p1L19s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L20",
+   "page": 1,
+   "idx": 20,
+   "bbox": [
+    104.0,
+    371.66,
+    224.94,
+    379.66
+   ],
+   "text": "27972792 Free Interac E-Transfer",
+   "word_ids": [
+    "p1w94",
+    "p1w95",
+    "p1w96",
+    "p1w97"
+   ],
+   "seg_ids": [
+    "p1L20s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L21",
+   "page": 1,
+   "idx": 21,
+   "bbox": [
+    72.0,
+    385.66,
+    430.0,
+    393.66
+   ],
+   "text": "May 1 MB-Transfer to 500.00 1,157.04",
+   "word_ids": [
+    "p1w98",
+    "p1w99",
+    "p1w100",
+    "p1w101",
+    "p1w102",
+    "p1w103"
+   ],
+   "seg_ids": [
+    "p1L21s0",
+    "p1L21s1",
+    "p1L21s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L22",
+   "page": 1,
+   "idx": 22,
+   "bbox": [
+    104.0,
+    395.66,
+    144.9,
+    403.66
+   ],
+   "text": "Credit Card",
+   "word_ids": [
+    "p1w104",
+    "p1w105"
+   ],
+   "seg_ids": [
+    "p1L22s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L23",
+   "page": 1,
+   "idx": 23,
+   "bbox": [
+    72.0,
+    409.66,
+    430.0,
+    417.66
+   ],
+   "text": "May 1 Point of sale purchase 2.00 1,155.04",
+   "word_ids": [
+    "p1w106",
+    "p1w107",
+    "p1w108",
+    "p1w109",
+    "p1w110",
+    "p1w111",
+    "p1w112",
+    "p1w113"
+   ],
+   "seg_ids": [
+    "p1L23s0",
+    "p1L23s1",
+    "p1L23s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L24",
+   "page": 1,
+   "idx": 24,
+   "bbox": [
+    104.0,
+    419.66,
+    252.5,
+    427.66
+   ],
+   "text": "Opos Microsoft*Store 425-7038358ONCA",
+   "word_ids": [
+    "p1w114",
+    "p1w115",
+    "p1w116"
+   ],
+   "seg_ids": [
+    "p1L24s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L25",
+   "page": 1,
+   "idx": 25,
+   "bbox": [
+    72.0,
+    433.66,
+    430.0,
+    441.66
+   ],
+   "text": "May 1 Point of sale purchase 1.00 1,154.04",
+   "word_ids": [
+    "p1w117",
+    "p1w118",
+    "p1w119",
+    "p1w120",
+    "p1w121",
+    "p1w122",
+    "p1w123",
+    "p1w124"
+   ],
+   "seg_ids": [
+    "p1L25s0",
+    "p1L25s1",
+    "p1L25s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L26",
+   "page": 1,
+   "idx": 26,
+   "bbox": [
+    104.0,
+    443.66,
+    243.6,
+    451.66
+   ],
+   "text": "Opos Microsoft*Store Mississaugaonca",
+   "word_ids": [
+    "p1w125",
+    "p1w126",
+    "p1w127"
+   ],
+   "seg_ids": [
+    "p1L26s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L27",
+   "page": 1,
+   "idx": 27,
+   "bbox": [
+    72.0,
+    457.66,
+    430.0,
+    465.66
+   ],
+   "text": "May 1 Error correction 1.00 1,155.04",
+   "word_ids": [
+    "p1w128",
+    "p1w129",
+    "p1w130",
+    "p1w131",
+    "p1w132",
+    "p1w133"
+   ],
+   "seg_ids": [
+    "p1L27s0",
+    "p1L27s1",
+    "p1L27s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L28",
+   "page": 1,
+   "idx": 28,
+   "bbox": [
+    104.0,
+    467.66,
+    243.6,
+    475.66
+   ],
+   "text": "Opos Microsoft*Store Mississaugaonca",
+   "word_ids": [
+    "p1w134",
+    "p1w135",
+    "p1w136"
+   ],
+   "seg_ids": [
+    "p1L28s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L29",
+   "page": 1,
+   "idx": 29,
+   "bbox": [
+    72.0,
+    481.66,
+    430.0,
+    489.66
+   ],
+   "text": "May 1 Error correction 2.00 1,157.04",
+   "word_ids": [
+    "p1w137",
+    "p1w138",
+    "p1w139",
+    "p1w140",
+    "p1w141",
+    "p1w142"
+   ],
+   "seg_ids": [
+    "p1L29s0",
+    "p1L29s1",
+    "p1L29s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L30",
+   "page": 1,
+   "idx": 30,
+   "bbox": [
+    104.0,
+    491.66,
+    251.61,
+    499.66
+   ],
+   "text": "Opos Microsoft msbill.inf425-7038358 CA",
+   "word_ids": [
+    "p1w143",
+    "p1w144",
+    "p1w145",
+    "p1w146"
+   ],
+   "seg_ids": [
+    "p1L30s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L31",
+   "page": 1,
+   "idx": 31,
+   "bbox": [
+    72.0,
+    505.66,
+    430.0,
+    513.66
+   ],
+   "text": "May 1 Insurance 20.12 1,136.92",
+   "word_ids": [
+    "p1w147",
+    "p1w148",
+    "p1w149",
+    "p1w150",
+    "p1w151"
+   ],
+   "seg_ids": [
+    "p1L31s0",
+    "p1L31s1",
+    "p1L31s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L32",
+   "page": 1,
+   "idx": 32,
+   "bbox": [
+    104.0,
+    515.66,
+    205.82,
+    523.66
+   ],
+   "text": "Westland Express Insurance",
+   "word_ids": [
+    "p1w152",
+    "p1w153",
+    "p1w154"
+   ],
+   "seg_ids": [
+    "p1L32s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L33",
+   "page": 1,
+   "idx": 33,
+   "bbox": [
+    72.0,
+    529.66,
+    430.0,
+    537.66
+   ],
+   "text": "May 4 Point of sale purchase 20.00 1,116.92",
+   "word_ids": [
+    "p1w155",
+    "p1w156",
+    "p1w157",
+    "p1w158",
+    "p1w159",
+    "p1w160",
+    "p1w161",
+    "p1w162"
+   ],
+   "seg_ids": [
+    "p1L33s0",
+    "p1L33s1",
+    "p1L33s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L34",
+   "page": 1,
+   "idx": 34,
+   "bbox": [
+    104.0,
+    539.66,
+    251.61,
+    547.66
+   ],
+   "text": "Fpos Oct-Confederation- Lyottawa ONCA",
+   "word_ids": [
+    "p1w163",
+    "p1w164",
+    "p1w165",
+    "p1w166"
+   ],
+   "seg_ids": [
+    "p1L34s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L35",
+   "page": 1,
+   "idx": 35,
+   "bbox": [
+    72.0,
+    553.66,
+    430.0,
+    561.66
+   ],
+   "text": "May 8 Point of sale purchase 32.45 1,084.47",
+   "word_ids": [
+    "p1w167",
+    "p1w168",
+    "p1w169",
+    "p1w170",
+    "p1w171",
+    "p1w172",
+    "p1w173",
+    "p1w174"
+   ],
+   "seg_ids": [
+    "p1L35s0",
+    "p1L35s1",
+    "p1L35s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L36",
+   "page": 1,
+   "idx": 36,
+   "bbox": [
+    104.0,
+    563.66,
+    230.26,
+    571.66
+   ],
+   "text": "Fpos Thana Markets Ottawa ONCA",
+   "word_ids": [
+    "p1w175",
+    "p1w176",
+    "p1w177",
+    "p1w178",
+    "p1w179"
+   ],
+   "seg_ids": [
+    "p1L36s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p1L37",
+   "page": 1,
+   "idx": 37,
+   "bbox": [
+    250.0,
+    725.66,
+    333.17,
+    733.66
+   ],
+   "text": "continued on next page",
+   "word_ids": [
+    "p1w180",
+    "p1w181",
+    "p1w182",
+    "p1w183"
+   ],
+   "seg_ids": [
+    "p1L37s0"
+   ],
+   "region": "furniture"
+  },
+  {
+   "id": "p1L38",
+   "page": 1,
+   "idx": 38,
+   "bbox": [
+    519.08,
+    745.66,
+    560.0,
+    753.66
+   ],
+   "text": "Page 1 of 2",
+   "word_ids": [
+    "p1w184",
+    "p1w185",
+    "p1w186",
+    "p1w187"
+   ],
+   "seg_ids": [
+    "p1L38s0"
+   ],
+   "region": "furniture"
+  },
+  {
+   "id": "p2L0",
+   "page": 2,
+   "idx": 0,
+   "bbox": [
+    92.0,
+    73.66,
+    195.11,
+    81.66
+   ],
+   "text": "MR JAHANDAD JAHANDAD",
+   "word_ids": [
+    "p2w0",
+    "p2w1",
+    "p2w2"
+   ],
+   "seg_ids": [
+    "p2L0s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L1",
+   "page": 2,
+   "idx": 1,
+   "bbox": [
+    92.0,
+    85.66,
+    329.82,
+    93.66
+   ],
+   "text": "April 18 to May 17, 2023 90266 03346 85",
+   "word_ids": [
+    "p2w3",
+    "p2w4",
+    "p2w5",
+    "p2w6",
+    "p2w7",
+    "p2w8",
+    "p2w9",
+    "p2w10",
+    "p2w11"
+   ],
+   "seg_ids": [
+    "p2L1s0",
+    "p2L1s1"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L2",
+   "page": 2,
+   "idx": 2,
+   "bbox": [
+    72.0,
+    123.66,
+    250.5,
+    131.66
+   ],
+   "text": "Here's what happened in your account (continued)",
+   "word_ids": [
+    "p2w12",
+    "p2w13",
+    "p2w14",
+    "p2w15",
+    "p2w16",
+    "p2w17",
+    "p2w18"
+   ],
+   "seg_ids": [
+    "p2L2s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L3",
+   "page": 2,
+   "idx": 3,
+   "bbox": [
+    260.0,
+    134.66,
+    351.57,
+    142.66
+   ],
+   "text": "Amounts Amounts",
+   "word_ids": [
+    "p2w19",
+    "p2w20"
+   ],
+   "seg_ids": [
+    "p2L3s0",
+    "p2L3s1"
+   ],
+   "region": "table_header"
+  },
+  {
+   "id": "p2L4",
+   "page": 2,
+   "idx": 4,
+   "bbox": [
+    72.0,
+    145.66,
+    446.9,
+    153.66
+   ],
+   "text": "Date Transactions withdrawn ($) deposited ($) Balance ($)",
+   "word_ids": [
+    "p2w21",
+    "p2w22",
+    "p2w23",
+    "p2w24",
+    "p2w25",
+    "p2w26",
+    "p2w27",
+    "p2w28"
+   ],
+   "seg_ids": [
+    "p2L4s0",
+    "p2L4s1",
+    "p2L4s2",
+    "p2L4s3",
+    "p2L4s4"
+   ],
+   "region": "table_header"
+  },
+  {
+   "id": "p2L5",
+   "page": 2,
+   "idx": 5,
+   "bbox": [
+    72.0,
+    159.66,
+    430.0,
+    167.66
+   ],
+   "text": "May 10 Point of sale purchase 31.06 1,053.41",
+   "word_ids": [
+    "p2w29",
+    "p2w30",
+    "p2w31",
+    "p2w32",
+    "p2w33",
+    "p2w34",
+    "p2w35",
+    "p2w36"
+   ],
+   "seg_ids": [
+    "p2L5s0",
+    "p2L5s1",
+    "p2L5s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L6",
+   "page": 2,
+   "idx": 6,
+   "bbox": [
+    104.0,
+    169.66,
+    274.1,
+    177.66
+   ],
+   "text": "Opos 22.60 Chatgpt Subscr+1415879968CAUS",
+   "word_ids": [
+    "p2w37",
+    "p2w38",
+    "p2w39",
+    "p2w40"
+   ],
+   "seg_ids": [
+    "p2L6s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L7",
+   "page": 2,
+   "idx": 7,
+   "bbox": [
+    72.0,
+    183.66,
+    430.0,
+    191.66
+   ],
+   "text": "May 13 Point of sale purchase 10.00 1,043.41",
+   "word_ids": [
+    "p2w41",
+    "p2w42",
+    "p2w43",
+    "p2w44",
+    "p2w45",
+    "p2w46",
+    "p2w47",
+    "p2w48"
+   ],
+   "seg_ids": [
+    "p2L7s0",
+    "p2L7s1",
+    "p2L7s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L8",
+   "page": 2,
+   "idx": 8,
+   "bbox": [
+    104.0,
+    193.66,
+    247.62,
+    201.66
+   ],
+   "text": "Fpos Old Fashioned Fudge Perth ONCA",
+   "word_ids": [
+    "p2w49",
+    "p2w50",
+    "p2w51",
+    "p2w52",
+    "p2w53",
+    "p2w54"
+   ],
+   "seg_ids": [
+    "p2L8s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L9",
+   "page": 2,
+   "idx": 9,
+   "bbox": [
+    72.0,
+    219.66,
+    430.0,
+    227.66
+   ],
+   "text": "May 13 MB-Transfer to 632.44 410.97",
+   "word_ids": [
+    "p2w55",
+    "p2w56",
+    "p2w57",
+    "p2w58",
+    "p2w59",
+    "p2w60"
+   ],
+   "seg_ids": [
+    "p2L9s0",
+    "p2L9s1",
+    "p2L9s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L10",
+   "page": 2,
+   "idx": 10,
+   "bbox": [
+    104.0,
+    229.66,
+    144.9,
+    237.66
+   ],
+   "text": "Credit Card",
+   "word_ids": [
+    "p2w61",
+    "p2w62"
+   ],
+   "seg_ids": [
+    "p2L10s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L11",
+   "page": 2,
+   "idx": 11,
+   "bbox": [
+    72.0,
+    243.66,
+    430.0,
+    251.66
+   ],
+   "text": "May 13 MB-Transfer to 100.00 310.97",
+   "word_ids": [
+    "p2w63",
+    "p2w64",
+    "p2w65",
+    "p2w66",
+    "p2w67",
+    "p2w68"
+   ],
+   "seg_ids": [
+    "p2L11s0",
+    "p2L11s1",
+    "p2L11s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L12",
+   "page": 2,
+   "idx": 12,
+   "bbox": [
+    104.0,
+    253.66,
+    144.9,
+    261.66
+   ],
+   "text": "Credit Card",
+   "word_ids": [
+    "p2w69",
+    "p2w70"
+   ],
+   "seg_ids": [
+    "p2L12s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L13",
+   "page": 2,
+   "idx": 13,
+   "bbox": [
+    72.0,
+    267.66,
+    430.0,
+    275.66
+   ],
+   "text": "May 15 Point of sale purchase 12.98 297.99",
+   "word_ids": [
+    "p2w71",
+    "p2w72",
+    "p2w73",
+    "p2w74",
+    "p2w75",
+    "p2w76",
+    "p2w77",
+    "p2w78"
+   ],
+   "seg_ids": [
+    "p2L13s0",
+    "p2L13s1",
+    "p2L13s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L14",
+   "page": 2,
+   "idx": 14,
+   "bbox": [
+    104.0,
+    277.66,
+    255.17,
+    285.66
+   ],
+   "text": "Fpos Baskin-Robbins 35847Ottawa ONCA",
+   "word_ids": [
+    "p2w79",
+    "p2w80",
+    "p2w81",
+    "p2w82"
+   ],
+   "seg_ids": [
+    "p2L14s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L15",
+   "page": 2,
+   "idx": 15,
+   "bbox": [
+    72.0,
+    291.66,
+    430.0,
+    299.66
+   ],
+   "text": "May 15 Payroll dep. 687.18 985.17",
+   "word_ids": [
+    "p2w83",
+    "p2w84",
+    "p2w85",
+    "p2w86",
+    "p2w87",
+    "p2w88"
+   ],
+   "seg_ids": [
+    "p2L15s0",
+    "p2L15s1",
+    "p2L15s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L16",
+   "page": 2,
+   "idx": 16,
+   "bbox": [
+    104.0,
+    301.66,
+    175.58,
+    309.66
+   ],
+   "text": "University of Ottawa",
+   "word_ids": [
+    "p2w89",
+    "p2w90",
+    "p2w91"
+   ],
+   "seg_ids": [
+    "p2L16s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L17",
+   "page": 2,
+   "idx": 17,
+   "bbox": [
+    72.0,
+    315.66,
+    430.0,
+    323.66
+   ],
+   "text": "May 16 Point of sale purchase 1.00 984.17",
+   "word_ids": [
+    "p2w92",
+    "p2w93",
+    "p2w94",
+    "p2w95",
+    "p2w96",
+    "p2w97",
+    "p2w98",
+    "p2w99"
+   ],
+   "seg_ids": [
+    "p2L17s0",
+    "p2L17s1",
+    "p2L17s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L18",
+   "page": 2,
+   "idx": 18,
+   "bbox": [
+    104.0,
+    325.66,
+    243.6,
+    333.66
+   ],
+   "text": "Opos Microsoft*Store Mississaugaonca",
+   "word_ids": [
+    "p2w100",
+    "p2w101",
+    "p2w102"
+   ],
+   "seg_ids": [
+    "p2L18s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L19",
+   "page": 2,
+   "idx": 19,
+   "bbox": [
+    72.0,
+    339.66,
+    430.0,
+    347.66
+   ],
+   "text": "May 16 Error correction 1.00 985.17",
+   "word_ids": [
+    "p2w103",
+    "p2w104",
+    "p2w105",
+    "p2w106",
+    "p2w107",
+    "p2w108"
+   ],
+   "seg_ids": [
+    "p2L19s0",
+    "p2L19s1",
+    "p2L19s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L20",
+   "page": 2,
+   "idx": 20,
+   "bbox": [
+    104.0,
+    349.66,
+    243.6,
+    357.66
+   ],
+   "text": "Opos Microsoft*Store Mississaugaonca",
+   "word_ids": [
+    "p2w109",
+    "p2w110",
+    "p2w111"
+   ],
+   "seg_ids": [
+    "p2L20s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L21",
+   "page": 2,
+   "idx": 21,
+   "bbox": [
+    72.0,
+    363.66,
+    430.0,
+    371.66
+   ],
+   "text": "May 16 Point of sale purchase 1.00 984.17",
+   "word_ids": [
+    "p2w112",
+    "p2w113",
+    "p2w114",
+    "p2w115",
+    "p2w116",
+    "p2w117",
+    "p2w118",
+    "p2w119"
+   ],
+   "seg_ids": [
+    "p2L21s0",
+    "p2L21s1",
+    "p2L21s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L22",
+   "page": 2,
+   "idx": 22,
+   "bbox": [
+    104.0,
+    373.66,
+    243.6,
+    381.66
+   ],
+   "text": "Opos Microsoft*Store Mississaugaonca",
+   "word_ids": [
+    "p2w120",
+    "p2w121",
+    "p2w122"
+   ],
+   "seg_ids": [
+    "p2L22s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L23",
+   "page": 2,
+   "idx": 23,
+   "bbox": [
+    72.0,
+    387.66,
+    430.0,
+    395.66
+   ],
+   "text": "May 16 Error correction 1.00 985.17",
+   "word_ids": [
+    "p2w123",
+    "p2w124",
+    "p2w125",
+    "p2w126",
+    "p2w127",
+    "p2w128"
+   ],
+   "seg_ids": [
+    "p2L23s0",
+    "p2L23s1",
+    "p2L23s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L24",
+   "page": 2,
+   "idx": 24,
+   "bbox": [
+    104.0,
+    397.66,
+    243.6,
+    405.66
+   ],
+   "text": "Opos Microsoft*Store Mississaugaonca",
+   "word_ids": [
+    "p2w129",
+    "p2w130",
+    "p2w131"
+   ],
+   "seg_ids": [
+    "p2L24s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L25",
+   "page": 2,
+   "idx": 25,
+   "bbox": [
+    72.0,
+    411.66,
+    430.0,
+    419.66
+   ],
+   "text": "May 17 Point of sale purchase 20.00 965.17",
+   "word_ids": [
+    "p2w132",
+    "p2w133",
+    "p2w134",
+    "p2w135",
+    "p2w136",
+    "p2w137",
+    "p2w138",
+    "p2w139"
+   ],
+   "seg_ids": [
+    "p2L25s0",
+    "p2L25s1",
+    "p2L25s2"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L26",
+   "page": 2,
+   "idx": 26,
+   "bbox": [
+    104.0,
+    421.66,
+    224.04,
+    429.66
+   ],
+   "text": "Opos Presto Webl Toronto ONCA",
+   "word_ids": [
+    "p2w140",
+    "p2w141",
+    "p2w142",
+    "p2w143",
+    "p2w144"
+   ],
+   "seg_ids": [
+    "p2L26s0"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L27",
+   "page": 2,
+   "idx": 27,
+   "bbox": [
+    72.0,
+    435.66,
+    430.0,
+    443.66
+   ],
+   "text": "May 17 Closing Balance $965.17",
+   "word_ids": [
+    "p2w145",
+    "p2w146",
+    "p2w147",
+    "p2w148",
+    "p2w149"
+   ],
+   "seg_ids": [
+    "p2L27s0",
+    "p2L27s1"
+   ],
+   "region": "other"
+  },
+  {
+   "id": "p2L28",
+   "page": 2,
+   "idx": 28,
+   "bbox": [
+    519.08,
+    745.66,
+    560.0,
+    753.66
+   ],
+   "text": "Page 2 of 2",
+   "word_ids": [
+    "p2w150",
+    "p2w151",
+    "p2w152",
+    "p2w153"
+   ],
+   "seg_ids": [
+    "p2L28s0"
+   ],
+   "region": "furniture"
+  }
+ ],
+ "segments": [
+  {
+   "id": "p1L0s0",
+   "line": "p1L0",
+   "text": "*000000V11*",
+   "word_ids": [
+    "p1w0"
+   ],
+   "bbox": [
+    20.0,
+    33.66,
+    67.14,
+    41.66
+   ]
+  },
+  {
+   "id": "p1L1s0",
+   "line": "p1L1",
+   "text": "758501",
+   "word_ids": [
+    "p1w1"
+   ],
+   "bbox": [
+    20.0,
+    43.66,
+    46.69,
+    51.66
+   ]
+  },
+  {
+   "id": "p1L2s0",
+   "line": "p1L2",
+   "text": "MR JAHANDAD JAHANDAD",
+   "word_ids": [
+    "p1w2",
+    "p1w3",
+    "p1w4"
+   ],
+   "bbox": [
+    60.0,
+    113.66,
+    163.11,
+    121.66
+   ]
+  },
+  {
+   "id": "p1L3s0",
+   "line": "p1L3",
+   "text": "170 LEES AVENUE UNIT 2016",
+   "word_ids": [
+    "p1w5",
+    "p1w6",
+    "p1w7",
+    "p1w8",
+    "p1w9"
+   ],
+   "bbox": [
+    60.0,
+    125.66,
+    172.05,
+    133.66
+   ]
+  },
+  {
+   "id": "p1L3s1",
+   "line": "p1L3",
+   "text": "Your account number:",
+   "word_ids": [
+    "p1w10",
+    "p1w11",
+    "p1w12"
+   ],
+   "bbox": [
+    380.0,
+    125.66,
+    458.7,
+    133.66
+   ]
+  },
+  {
+   "id": "p1L4s0",
+   "line": "p1L4",
+   "text": "OTTAWA ON",
+   "word_ids": [
+    "p1w13",
+    "p1w14"
+   ],
+   "bbox": [
+    60.0,
+    137.66,
+    108.45,
+    145.66
+   ]
+  },
+  {
+   "id": "p1L4s1",
+   "line": "p1L4",
+   "text": "90266 03346 85",
+   "word_ids": [
+    "p1w15",
+    "p1w16",
+    "p1w17"
+   ],
+   "bbox": [
+    380.0,
+    137.66,
+    437.82,
+    145.66
+   ]
+  },
+  {
+   "id": "p1L5s0",
+   "line": "p1L5",
+   "text": "Your Student Banking Advantage Plan account",
+   "word_ids": [
+    "p1w18",
+    "p1w19",
+    "p1w20",
+    "p1w21",
+    "p1w22",
+    "p1w23"
+   ],
+   "bbox": [
+    60.0,
+    183.66,
+    226.77,
+    191.66
+   ]
+  },
+  {
+   "id": "p1L5s1",
+   "line": "p1L5",
+   "text": "www.scotiabank.com",
+   "word_ids": [
+    "p1w24"
+   ],
+   "bbox": [
+    400.0,
+    183.66,
+    475.13,
+    191.66
+   ]
+  },
+  {
+   "id": "p1L6s0",
+   "line": "p1L6",
+   "text": "summary",
+   "word_ids": [
+    "p1w25"
+   ],
+   "bbox": [
+    60.0,
+    193.66,
+    92.89,
+    201.66
+   ]
+  },
+  {
+   "id": "p1L7s0",
+   "line": "p1L7",
+   "text": "Opening Balance on April 18, 2023",
+   "word_ids": [
+    "p1w26",
+    "p1w27",
+    "p1w28",
+    "p1w29",
+    "p1w30",
+    "p1w31"
+   ],
+   "bbox": [
+    72.0,
+    209.66,
+    196.07,
+    217.66
+   ]
+  },
+  {
+   "id": "p1L7s1",
+   "line": "p1L7",
+   "text": "$2,620.34",
+   "word_ids": [
+    "p1w32"
+   ],
+   "bbox": [
+    264.42,
+    209.66,
+    300.0,
+    217.66
+   ]
+  },
+  {
+   "id": "p1L8s0",
+   "line": "p1L8",
+   "text": "Minus total withdrawals",
+   "word_ids": [
+    "p1w33",
+    "p1w34",
+    "p1w35"
+   ],
+   "bbox": [
+    76.45,
+    220.66,
+    159.14,
+    228.66
+   ]
+  },
+  {
+   "id": "p1L8s1",
+   "line": "p1L8",
+   "text": "$3,028.27",
+   "word_ids": [
+    "p1w36"
+   ],
+   "bbox": [
+    264.42,
+    220.66,
+    300.0,
+    228.66
+   ]
+  },
+  {
+   "id": "p1L9s0",
+   "line": "p1L9",
+   "text": "Plus total deposits",
+   "word_ids": [
+    "p1w37",
+    "p1w38",
+    "p1w39"
+   ],
+   "bbox": [
+    76.45,
+    231.66,
+    141.37,
+    239.66
+   ]
+  },
+  {
+   "id": "p1L9s1",
+   "line": "p1L9",
+   "text": "$1,373.10",
+   "word_ids": [
+    "p1w40"
+   ],
+   "bbox": [
+    264.42,
+    231.66,
+    300.0,
+    239.66
+   ]
+  },
+  {
+   "id": "p1L10s0",
+   "line": "p1L10",
+   "text": "Closing Balance on May 17, 2023",
+   "word_ids": [
+    "p1w41",
+    "p1w42",
+    "p1w43",
+    "p1w44",
+    "p1w45",
+    "p1w46"
+   ],
+   "bbox": [
+    72.0,
+    242.66,
+    191.62,
+    250.66
+   ]
+  },
+  {
+   "id": "p1L10s1",
+   "line": "p1L10",
+   "text": "$965.17",
+   "word_ids": [
+    "p1w47"
+   ],
+   "bbox": [
+    271.09,
+    242.66,
+    300.0,
+    250.66
+   ]
+  },
+  {
+   "id": "p1L11s0",
+   "line": "p1L11",
+   "text": "Here's what happened in your account this statement period",
+   "word_ids": [
+    "p1w48",
+    "p1w49",
+    "p1w50",
+    "p1w51",
+    "p1w52",
+    "p1w53",
+    "p1w54",
+    "p1w55",
+    "p1w56"
+   ],
+   "bbox": [
+    72.0,
+    263.66,
+    284.74,
+    271.66
+   ]
+  },
+  {
+   "id": "p1L12s0",
+   "line": "p1L12",
+   "text": "Amounts",
+   "word_ids": [
+    "p1w57"
+   ],
+   "bbox": [
+    260.0,
+    274.66,
+    291.57,
+    282.66
+   ]
+  },
+  {
+   "id": "p1L12s1",
+   "line": "p1L12",
+   "text": "Amounts",
+   "word_ids": [
+    "p1w58"
+   ],
+   "bbox": [
+    320.0,
+    274.66,
+    351.57,
+    282.66
+   ]
+  },
+  {
+   "id": "p1L13s0",
+   "line": "p1L13",
+   "text": "Date",
+   "word_ids": [
+    "p1w59"
+   ],
+   "bbox": [
+    72.0,
+    285.66,
+    88.9,
+    293.66
+   ]
+  },
+  {
+   "id": "p1L13s1",
+   "line": "p1L13",
+   "text": "Transactions",
+   "word_ids": [
+    "p1w60"
+   ],
+   "bbox": [
+    104.0,
+    285.66,
+    149.79,
+    293.66
+   ]
+  },
+  {
+   "id": "p1L13s2",
+   "line": "p1L13",
+   "text": "withdrawn ($)",
+   "word_ids": [
+    "p1w61",
+    "p1w62"
+   ],
+   "bbox": [
+    262.0,
+    285.66,
+    310.01,
+    293.66
+   ]
+  },
+  {
+   "id": "p1L13s3",
+   "line": "p1L13",
+   "text": "deposited ($)",
+   "word_ids": [
+    "p1w63",
+    "p1w64"
+   ],
+   "bbox": [
+    324.0,
+    285.66,
+    370.69,
+    293.66
+   ]
+  },
+  {
+   "id": "p1L13s4",
+   "line": "p1L13",
+   "text": "Balance ($)",
+   "word_ids": [
+    "p1w65",
+    "p1w66"
+   ],
+   "bbox": [
+    406.0,
+    285.66,
+    446.9,
+    293.66
+   ]
+  },
+  {
+   "id": "p1L14s0",
+   "line": "p1L14",
+   "text": "Apr 18 Opening Balance",
+   "word_ids": [
+    "p1w67",
+    "p1w68",
+    "p1w69",
+    "p1w70"
+   ],
+   "bbox": [
+    72.0,
+    299.66,
+    165.37,
+    307.66
+   ]
+  },
+  {
+   "id": "p1L14s1",
+   "line": "p1L14",
+   "text": "2,620.34",
+   "word_ids": [
+    "p1w71"
+   ],
+   "bbox": [
+    398.86,
+    299.66,
+    430.0,
+    307.66
+   ]
+  },
+  {
+   "id": "p1L15s0",
+   "line": "p1L15",
+   "text": "Apr 24 MB-Transfer to",
+   "word_ids": [
+    "p1w72",
+    "p1w73",
+    "p1w74",
+    "p1w75"
+   ],
+   "bbox": [
+    72.0,
+    313.66,
+    157.34,
+    321.66
+   ]
+  },
+  {
+   "id": "p1L15s1",
+   "line": "p1L15",
+   "text": "344.22",
+   "word_ids": [
+    "p1w76"
+   ],
+   "bbox": [
+    275.54,
+    313.66,
+    300.0,
+    321.66
+   ]
+  },
+  {
+   "id": "p1L15s2",
+   "line": "p1L15",
+   "text": "2,276.12",
+   "word_ids": [
+    "p1w77"
+   ],
+   "bbox": [
+    398.86,
+    313.66,
+    430.0,
+    321.66
+   ]
+  },
+  {
+   "id": "p1L16s0",
+   "line": "p1L16",
+   "text": "Credit Card",
+   "word_ids": [
+    "p1w78",
+    "p1w79"
+   ],
+   "bbox": [
+    104.0,
+    323.66,
+    144.9,
+    331.66
+   ]
+  },
+  {
+   "id": "p1L17s0",
+   "line": "p1L17",
+   "text": "Apr 28 Payroll dep.",
+   "word_ids": [
+    "p1w80",
+    "p1w81",
+    "p1w82",
+    "p1w83"
+   ],
+   "bbox": [
+    72.0,
+    337.66,
+    146.24,
+    345.66
+   ]
+  },
+  {
+   "id": "p1L17s1",
+   "line": "p1L17",
+   "text": "680.92",
+   "word_ids": [
+    "p1w84"
+   ],
+   "bbox": [
+    335.54,
+    337.66,
+    360.0,
+    345.66
+   ]
+  },
+  {
+   "id": "p1L17s2",
+   "line": "p1L17",
+   "text": "2,957.04",
+   "word_ids": [
+    "p1w85"
+   ],
+   "bbox": [
+    398.86,
+    337.66,
+    430.0,
+    345.66
+   ]
+  },
+  {
+   "id": "p1L18s0",
+   "line": "p1L18",
+   "text": "University of Ottawa",
+   "word_ids": [
+    "p1w86",
+    "p1w87",
+    "p1w88"
+   ],
+   "bbox": [
+    104.0,
+    347.66,
+    175.58,
+    355.66
+   ]
+  },
+  {
+   "id": "p1L19s0",
+   "line": "p1L19",
+   "text": "May 1 Withdrawal",
+   "word_ids": [
+    "p1w89",
+    "p1w90",
+    "p1w91"
+   ],
+   "bbox": [
+    72.0,
+    361.66,
+    143.56,
+    369.66
+   ]
+  },
+  {
+   "id": "p1L19s1",
+   "line": "p1L19",
+   "text": "1,300.00",
+   "word_ids": [
+    "p1w92"
+   ],
+   "bbox": [
+    268.86,
+    361.66,
+    300.0,
+    369.66
+   ]
+  },
+  {
+   "id": "p1L19s2",
+   "line": "p1L19",
+   "text": "1,657.04",
+   "word_ids": [
+    "p1w93"
+   ],
+   "bbox": [
+    398.86,
+    361.66,
+    430.0,
+    369.66
+   ]
+  },
+  {
+   "id": "p1L20s0",
+   "line": "p1L20",
+   "text": "27972792 Free Interac E-Transfer",
+   "word_ids": [
+    "p1w94",
+    "p1w95",
+    "p1w96",
+    "p1w97"
+   ],
+   "bbox": [
+    104.0,
+    371.66,
+    224.94,
+    379.66
+   ]
+  },
+  {
+   "id": "p1L21s0",
+   "line": "p1L21",
+   "text": "May 1 MB-Transfer to",
+   "word_ids": [
+    "p1w98",
+    "p1w99",
+    "p1w100",
+    "p1w101"
+   ],
+   "bbox": [
+    72.0,
+    385.66,
+    157.34,
+    393.66
+   ]
+  },
+  {
+   "id": "p1L21s1",
+   "line": "p1L21",
+   "text": "500.00",
+   "word_ids": [
+    "p1w102"
+   ],
+   "bbox": [
+    275.54,
+    385.66,
+    300.0,
+    393.66
+   ]
+  },
+  {
+   "id": "p1L21s2",
+   "line": "p1L21",
+   "text": "1,157.04",
+   "word_ids": [
+    "p1w103"
+   ],
+   "bbox": [
+    398.86,
+    385.66,
+    430.0,
+    393.66
+   ]
+  },
+  {
+   "id": "p1L22s0",
+   "line": "p1L22",
+   "text": "Credit Card",
+   "word_ids": [
+    "p1w104",
+    "p1w105"
+   ],
+   "bbox": [
+    104.0,
+    395.66,
+    144.9,
+    403.66
+   ]
+  },
+  {
+   "id": "p1L23s0",
+   "line": "p1L23",
+   "text": "May 1 Point of sale purchase",
+   "word_ids": [
+    "p1w106",
+    "p1w107",
+    "p1w108",
+    "p1w109",
+    "p1w110",
+    "p1w111"
+   ],
+   "bbox": [
+    72.0,
+    409.66,
+    183.15,
+    417.66
+   ]
+  },
+  {
+   "id": "p1L23s1",
+   "line": "p1L23",
+   "text": "2.00",
+   "word_ids": [
+    "p1w112"
+   ],
+   "bbox": [
+    284.43,
+    409.66,
+    300.0,
+    417.66
+   ]
+  },
+  {
+   "id": "p1L23s2",
+   "line": "p1L23",
+   "text": "1,155.04",
+   "word_ids": [
+    "p1w113"
+   ],
+   "bbox": [
+    398.86,
+    409.66,
+    430.0,
+    417.66
+   ]
+  },
+  {
+   "id": "p1L24s0",
+   "line": "p1L24",
+   "text": "Opos Microsoft*Store 425-7038358ONCA",
+   "word_ids": [
+    "p1w114",
+    "p1w115",
+    "p1w116"
+   ],
+   "bbox": [
+    104.0,
+    419.66,
+    252.5,
+    427.66
+   ]
+  },
+  {
+   "id": "p1L25s0",
+   "line": "p1L25",
+   "text": "May 1 Point of sale purchase",
+   "word_ids": [
+    "p1w117",
+    "p1w118",
+    "p1w119",
+    "p1w120",
+    "p1w121",
+    "p1w122"
+   ],
+   "bbox": [
+    72.0,
+    433.66,
+    183.15,
+    441.66
+   ]
+  },
+  {
+   "id": "p1L25s1",
+   "line": "p1L25",
+   "text": "1.00",
+   "word_ids": [
+    "p1w123"
+   ],
+   "bbox": [
+    284.43,
+    433.66,
+    300.0,
+    441.66
+   ]
+  },
+  {
+   "id": "p1L25s2",
+   "line": "p1L25",
+   "text": "1,154.04",
+   "word_ids": [
+    "p1w124"
+   ],
+   "bbox": [
+    398.86,
+    433.66,
+    430.0,
+    441.66
+   ]
+  },
+  {
+   "id": "p1L26s0",
+   "line": "p1L26",
+   "text": "Opos Microsoft*Store Mississaugaonca",
+   "word_ids": [
+    "p1w125",
+    "p1w126",
+    "p1w127"
+   ],
+   "bbox": [
+    104.0,
+    443.66,
+    243.6,
+    451.66
+   ]
+  },
+  {
+   "id": "p1L27s0",
+   "line": "p1L27",
+   "text": "May 1 Error correction",
+   "word_ids": [
+    "p1w128",
+    "p1w129",
+    "p1w130",
+    "p1w131"
+   ],
+   "bbox": [
+    72.0,
+    457.66,
+    159.12,
+    465.66
+   ]
+  },
+  {
+   "id": "p1L27s1",
+   "line": "p1L27",
+   "text": "1.00",
+   "word_ids": [
+    "p1w132"
+   ],
+   "bbox": [
+    344.43,
+    457.66,
+    360.0,
+    465.66
+   ]
+  },
+  {
+   "id": "p1L27s2",
+   "line": "p1L27",
+   "text": "1,155.04",
+   "word_ids": [
+    "p1w133"
+   ],
+   "bbox": [
+    398.86,
+    457.66,
+    430.0,
+    465.66
+   ]
+  },
+  {
+   "id": "p1L28s0",
+   "line": "p1L28",
+   "text": "Opos Microsoft*Store Mississaugaonca",
+   "word_ids": [
+    "p1w134",
+    "p1w135",
+    "p1w136"
+   ],
+   "bbox": [
+    104.0,
+    467.66,
+    243.6,
+    475.66
+   ]
+  },
+  {
+   "id": "p1L29s0",
+   "line": "p1L29",
+   "text": "May 1 Error correction",
+   "word_ids": [
+    "p1w137",
+    "p1w138",
+    "p1w139",
+    "p1w140"
+   ],
+   "bbox": [
+    72.0,
+    481.66,
+    159.12,
+    489.66
+   ]
+  },
+  {
+   "id": "p1L29s1",
+   "line": "p1L29",
+   "text": "2.00",
+   "word_ids": [
+    "p1w141"
+   ],
+   "bbox": [
+    344.43,
+    481.66,
+    360.0,
+    489.66
+   ]
+  },
+  {
+   "id": "p1L29s2",
+   "line": "p1L29",
+   "text": "1,157.04",
+   "word_ids": [
+    "p1w142"
+   ],
+   "bbox": [
+    398.86,
+    481.66,
+    430.0,
+    489.66
+   ]
+  },
+  {
+   "id": "p1L30s0",
+   "line": "p1L30",
+   "text": "Opos Microsoft msbill.inf425-7038358 CA",
+   "word_ids": [
+    "p1w143",
+    "p1w144",
+    "p1w145",
+    "p1w146"
+   ],
+   "bbox": [
+    104.0,
+    491.66,
+    251.61,
+    499.66
+   ]
+  },
+  {
+   "id": "p1L31s0",
+   "line": "p1L31",
+   "text": "May 1 Insurance",
+   "word_ids": [
+    "p1w147",
+    "p1w148",
+    "p1w149"
+   ],
+   "bbox": [
+    72.0,
+    505.66,
+    139.13,
+    513.66
+   ]
+  },
+  {
+   "id": "p1L31s1",
+   "line": "p1L31",
+   "text": "20.12",
+   "word_ids": [
+    "p1w150"
+   ],
+   "bbox": [
+    279.98,
+    505.66,
+    300.0,
+    513.66
+   ]
+  },
+  {
+   "id": "p1L31s2",
+   "line": "p1L31",
+   "text": "1,136.92",
+   "word_ids": [
+    "p1w151"
+   ],
+   "bbox": [
+    398.86,
+    505.66,
+    430.0,
+    513.66
+   ]
+  },
+  {
+   "id": "p1L32s0",
+   "line": "p1L32",
+   "text": "Westland Express Insurance",
+   "word_ids": [
+    "p1w152",
+    "p1w153",
+    "p1w154"
+   ],
+   "bbox": [
+    104.0,
+    515.66,
+    205.82,
+    523.66
+   ]
+  },
+  {
+   "id": "p1L33s0",
+   "line": "p1L33",
+   "text": "May 4 Point of sale purchase",
+   "word_ids": [
+    "p1w155",
+    "p1w156",
+    "p1w157",
+    "p1w158",
+    "p1w159",
+    "p1w160"
+   ],
+   "bbox": [
+    72.0,
+    529.66,
+    183.15,
+    537.66
+   ]
+  },
+  {
+   "id": "p1L33s1",
+   "line": "p1L33",
+   "text": "20.00",
+   "word_ids": [
+    "p1w161"
+   ],
+   "bbox": [
+    279.98,
+    529.66,
+    300.0,
+    537.66
+   ]
+  },
+  {
+   "id": "p1L33s2",
+   "line": "p1L33",
+   "text": "1,116.92",
+   "word_ids": [
+    "p1w162"
+   ],
+   "bbox": [
+    398.86,
+    529.66,
+    430.0,
+    537.66
+   ]
+  },
+  {
+   "id": "p1L34s0",
+   "line": "p1L34",
+   "text": "Fpos Oct-Confederation- Lyottawa ONCA",
+   "word_ids": [
+    "p1w163",
+    "p1w164",
+    "p1w165",
+    "p1w166"
+   ],
+   "bbox": [
+    104.0,
+    539.66,
+    251.61,
+    547.66
+   ]
+  },
+  {
+   "id": "p1L35s0",
+   "line": "p1L35",
+   "text": "May 8 Point of sale purchase",
+   "word_ids": [
+    "p1w167",
+    "p1w168",
+    "p1w169",
+    "p1w170",
+    "p1w171",
+    "p1w172"
+   ],
+   "bbox": [
+    72.0,
+    553.66,
+    183.15,
+    561.66
+   ]
+  },
+  {
+   "id": "p1L35s1",
+   "line": "p1L35",
+   "text": "32.45",
+   "word_ids": [
+    "p1w173"
+   ],
+   "bbox": [
+    279.98,
+    553.66,
+    300.0,
+    561.66
+   ]
+  },
+  {
+   "id": "p1L35s2",
+   "line": "p1L35",
+   "text": "1,084.47",
+   "word_ids": [
+    "p1w174"
+   ],
+   "bbox": [
+    398.86,
+    553.66,
+    430.0,
+    561.66
+   ]
+  },
+  {
+   "id": "p1L36s0",
+   "line": "p1L36",
+   "text": "Fpos Thana Markets Ottawa ONCA",
+   "word_ids": [
+    "p1w175",
+    "p1w176",
+    "p1w177",
+    "p1w178",
+    "p1w179"
+   ],
+   "bbox": [
+    104.0,
+    563.66,
+    230.26,
+    571.66
+   ]
+  },
+  {
+   "id": "p1L37s0",
+   "line": "p1L37",
+   "text": "continued on next page",
+   "word_ids": [
+    "p1w180",
+    "p1w181",
+    "p1w182",
+    "p1w183"
+   ],
+   "bbox": [
+    250.0,
+    725.66,
+    333.17,
+    733.66
+   ]
+  },
+  {
+   "id": "p1L38s0",
+   "line": "p1L38",
+   "text": "Page 1 of 2",
+   "word_ids": [
+    "p1w184",
+    "p1w185",
+    "p1w186",
+    "p1w187"
+   ],
+   "bbox": [
+    519.08,
+    745.66,
+    560.0,
+    753.66
+   ]
+  },
+  {
+   "id": "p2L0s0",
+   "line": "p2L0",
+   "text": "MR JAHANDAD JAHANDAD",
+   "word_ids": [
+    "p2w0",
+    "p2w1",
+    "p2w2"
+   ],
+   "bbox": [
+    92.0,
+    73.66,
+    195.11,
+    81.66
+   ]
+  },
+  {
+   "id": "p2L1s0",
+   "line": "p2L1",
+   "text": "April 18 to May 17, 2023",
+   "word_ids": [
+    "p2w3",
+    "p2w4",
+    "p2w5",
+    "p2w6",
+    "p2w7",
+    "p2w8"
+   ],
+   "bbox": [
+    92.0,
+    85.66,
+    178.71,
+    93.66
+   ]
+  },
+  {
+   "id": "p2L1s1",
+   "line": "p2L1",
+   "text": "90266 03346 85",
+   "word_ids": [
+    "p2w9",
+    "p2w10",
+    "p2w11"
+   ],
+   "bbox": [
+    272.0,
+    85.66,
+    329.82,
+    93.66
+   ]
+  },
+  {
+   "id": "p2L2s0",
+   "line": "p2L2",
+   "text": "Here's what happened in your account (continued)",
+   "word_ids": [
+    "p2w12",
+    "p2w13",
+    "p2w14",
+    "p2w15",
+    "p2w16",
+    "p2w17",
+    "p2w18"
+   ],
+   "bbox": [
+    72.0,
+    123.66,
+    250.5,
+    131.66
+   ]
+  },
+  {
+   "id": "p2L3s0",
+   "line": "p2L3",
+   "text": "Amounts",
+   "word_ids": [
+    "p2w19"
+   ],
+   "bbox": [
+    260.0,
+    134.66,
+    291.57,
+    142.66
+   ]
+  },
+  {
+   "id": "p2L3s1",
+   "line": "p2L3",
+   "text": "Amounts",
+   "word_ids": [
+    "p2w20"
+   ],
+   "bbox": [
+    320.0,
+    134.66,
+    351.57,
+    142.66
+   ]
+  },
+  {
+   "id": "p2L4s0",
+   "line": "p2L4",
+   "text": "Date",
+   "word_ids": [
+    "p2w21"
+   ],
+   "bbox": [
+    72.0,
+    145.66,
+    88.9,
+    153.66
+   ]
+  },
+  {
+   "id": "p2L4s1",
+   "line": "p2L4",
+   "text": "Transactions",
+   "word_ids": [
+    "p2w22"
+   ],
+   "bbox": [
+    104.0,
+    145.66,
+    149.79,
+    153.66
+   ]
+  },
+  {
+   "id": "p2L4s2",
+   "line": "p2L4",
+   "text": "withdrawn ($)",
+   "word_ids": [
+    "p2w23",
+    "p2w24"
+   ],
+   "bbox": [
+    262.0,
+    145.66,
+    310.01,
+    153.66
+   ]
+  },
+  {
+   "id": "p2L4s3",
+   "line": "p2L4",
+   "text": "deposited ($)",
+   "word_ids": [
+    "p2w25",
+    "p2w26"
+   ],
+   "bbox": [
+    324.0,
+    145.66,
+    370.69,
+    153.66
+   ]
+  },
+  {
+   "id": "p2L4s4",
+   "line": "p2L4",
+   "text": "Balance ($)",
+   "word_ids": [
+    "p2w27",
+    "p2w28"
+   ],
+   "bbox": [
+    406.0,
+    145.66,
+    446.9,
+    153.66
+   ]
+  },
+  {
+   "id": "p2L5s0",
+   "line": "p2L5",
+   "text": "May 10 Point of sale purchase",
+   "word_ids": [
+    "p2w29",
+    "p2w30",
+    "p2w31",
+    "p2w32",
+    "p2w33",
+    "p2w34"
+   ],
+   "bbox": [
+    72.0,
+    159.66,
+    183.15,
+    167.66
+   ]
+  },
+  {
+   "id": "p2L5s1",
+   "line": "p2L5",
+   "text": "31.06",
+   "word_ids": [
+    "p2w35"
+   ],
+   "bbox": [
+    279.98,
+    159.66,
+    300.0,
+    167.66
+   ]
+  },
+  {
+   "id": "p2L5s2",
+   "line": "p2L5",
+   "text": "1,053.41",
+   "word_ids": [
+    "p2w36"
+   ],
+   "bbox": [
+    398.86,
+    159.66,
+    430.0,
+    167.66
+   ]
+  },
+  {
+   "id": "p2L6s0",
+   "line": "p2L6",
+   "text": "Opos 22.60 Chatgpt Subscr+1415879968CAUS",
+   "word_ids": [
+    "p2w37",
+    "p2w38",
+    "p2w39",
+    "p2w40"
+   ],
+   "bbox": [
+    104.0,
+    169.66,
+    274.1,
+    177.66
+   ]
+  },
+  {
+   "id": "p2L7s0",
+   "line": "p2L7",
+   "text": "May 13 Point of sale purchase",
+   "word_ids": [
+    "p2w41",
+    "p2w42",
+    "p2w43",
+    "p2w44",
+    "p2w45",
+    "p2w46"
+   ],
+   "bbox": [
+    72.0,
+    183.66,
+    183.15,
+    191.66
+   ]
+  },
+  {
+   "id": "p2L7s1",
+   "line": "p2L7",
+   "text": "10.00",
+   "word_ids": [
+    "p2w47"
+   ],
+   "bbox": [
+    279.98,
+    183.66,
+    300.0,
+    191.66
+   ]
+  },
+  {
+   "id": "p2L7s2",
+   "line": "p2L7",
+   "text": "1,043.41",
+   "word_ids": [
+    "p2w48"
+   ],
+   "bbox": [
+    398.86,
+    183.66,
+    430.0,
+    191.66
+   ]
+  },
+  {
+   "id": "p2L8s0",
+   "line": "p2L8",
+   "text": "Fpos Old Fashioned Fudge Perth ONCA",
+   "word_ids": [
+    "p2w49",
+    "p2w50",
+    "p2w51",
+    "p2w52",
+    "p2w53",
+    "p2w54"
+   ],
+   "bbox": [
+    104.0,
+    193.66,
+    247.62,
+    201.66
+   ]
+  },
+  {
+   "id": "p2L9s0",
+   "line": "p2L9",
+   "text": "May 13 MB-Transfer to",
+   "word_ids": [
+    "p2w55",
+    "p2w56",
+    "p2w57",
+    "p2w58"
+   ],
+   "bbox": [
+    72.0,
+    219.66,
+    157.34,
+    227.66
+   ]
+  },
+  {
+   "id": "p2L9s1",
+   "line": "p2L9",
+   "text": "632.44",
+   "word_ids": [
+    "p2w59"
+   ],
+   "bbox": [
+    275.54,
+    219.66,
+    300.0,
+    227.66
+   ]
+  },
+  {
+   "id": "p2L9s2",
+   "line": "p2L9",
+   "text": "410.97",
+   "word_ids": [
+    "p2w60"
+   ],
+   "bbox": [
+    405.54,
+    219.66,
+    430.0,
+    227.66
+   ]
+  },
+  {
+   "id": "p2L10s0",
+   "line": "p2L10",
+   "text": "Credit Card",
+   "word_ids": [
+    "p2w61",
+    "p2w62"
+   ],
+   "bbox": [
+    104.0,
+    229.66,
+    144.9,
+    237.66
+   ]
+  },
+  {
+   "id": "p2L11s0",
+   "line": "p2L11",
+   "text": "May 13 MB-Transfer to",
+   "word_ids": [
+    "p2w63",
+    "p2w64",
+    "p2w65",
+    "p2w66"
+   ],
+   "bbox": [
+    72.0,
+    243.66,
+    157.34,
+    251.66
+   ]
+  },
+  {
+   "id": "p2L11s1",
+   "line": "p2L11",
+   "text": "100.00",
+   "word_ids": [
+    "p2w67"
+   ],
+   "bbox": [
+    275.54,
+    243.66,
+    300.0,
+    251.66
+   ]
+  },
+  {
+   "id": "p2L11s2",
+   "line": "p2L11",
+   "text": "310.97",
+   "word_ids": [
+    "p2w68"
+   ],
+   "bbox": [
+    405.54,
+    243.66,
+    430.0,
+    251.66
+   ]
+  },
+  {
+   "id": "p2L12s0",
+   "line": "p2L12",
+   "text": "Credit Card",
+   "word_ids": [
+    "p2w69",
+    "p2w70"
+   ],
+   "bbox": [
+    104.0,
+    253.66,
+    144.9,
+    261.66
+   ]
+  },
+  {
+   "id": "p2L13s0",
+   "line": "p2L13",
+   "text": "May 15 Point of sale purchase",
+   "word_ids": [
+    "p2w71",
+    "p2w72",
+    "p2w73",
+    "p2w74",
+    "p2w75",
+    "p2w76"
+   ],
+   "bbox": [
+    72.0,
+    267.66,
+    183.15,
+    275.66
+   ]
+  },
+  {
+   "id": "p2L13s1",
+   "line": "p2L13",
+   "text": "12.98",
+   "word_ids": [
+    "p2w77"
+   ],
+   "bbox": [
+    279.98,
+    267.66,
+    300.0,
+    275.66
+   ]
+  },
+  {
+   "id": "p2L13s2",
+   "line": "p2L13",
+   "text": "297.99",
+   "word_ids": [
+    "p2w78"
+   ],
+   "bbox": [
+    405.54,
+    267.66,
+    430.0,
+    275.66
+   ]
+  },
+  {
+   "id": "p2L14s0",
+   "line": "p2L14",
+   "text": "Fpos Baskin-Robbins 35847Ottawa ONCA",
+   "word_ids": [
+    "p2w79",
+    "p2w80",
+    "p2w81",
+    "p2w82"
+   ],
+   "bbox": [
+    104.0,
+    277.66,
+    255.17,
+    285.66
+   ]
+  },
+  {
+   "id": "p2L15s0",
+   "line": "p2L15",
+   "text": "May 15 Payroll dep.",
+   "word_ids": [
+    "p2w83",
+    "p2w84",
+    "p2w85",
+    "p2w86"
+   ],
+   "bbox": [
+    72.0,
+    291.66,
+    146.24,
+    299.66
+   ]
+  },
+  {
+   "id": "p2L15s1",
+   "line": "p2L15",
+   "text": "687.18",
+   "word_ids": [
+    "p2w87"
+   ],
+   "bbox": [
+    335.54,
+    291.66,
+    360.0,
+    299.66
+   ]
+  },
+  {
+   "id": "p2L15s2",
+   "line": "p2L15",
+   "text": "985.17",
+   "word_ids": [
+    "p2w88"
+   ],
+   "bbox": [
+    405.54,
+    291.66,
+    430.0,
+    299.66
+   ]
+  },
+  {
+   "id": "p2L16s0",
+   "line": "p2L16",
+   "text": "University of Ottawa",
+   "word_ids": [
+    "p2w89",
+    "p2w90",
+    "p2w91"
+   ],
+   "bbox": [
+    104.0,
+    301.66,
+    175.58,
+    309.66
+   ]
+  },
+  {
+   "id": "p2L17s0",
+   "line": "p2L17",
+   "text": "May 16 Point of sale purchase",
+   "word_ids": [
+    "p2w92",
+    "p2w93",
+    "p2w94",
+    "p2w95",
+    "p2w96",
+    "p2w97"
+   ],
+   "bbox": [
+    72.0,
+    315.66,
+    183.15,
+    323.66
+   ]
+  },
+  {
+   "id": "p2L17s1",
+   "line": "p2L17",
+   "text": "1.00",
+   "word_ids": [
+    "p2w98"
+   ],
+   "bbox": [
+    284.43,
+    315.66,
+    300.0,
+    323.66
+   ]
+  },
+  {
+   "id": "p2L17s2",
+   "line": "p2L17",
+   "text": "984.17",
+   "word_ids": [
+    "p2w99"
+   ],
+   "bbox": [
+    405.54,
+    315.66,
+    430.0,
+    323.66
+   ]
+  },
+  {
+   "id": "p2L18s0",
+   "line": "p2L18",
+   "text": "Opos Microsoft*Store Mississaugaonca",
+   "word_ids": [
+    "p2w100",
+    "p2w101",
+    "p2w102"
+   ],
+   "bbox": [
+    104.0,
+    325.66,
+    243.6,
+    333.66
+   ]
+  },
+  {
+   "id": "p2L19s0",
+   "line": "p2L19",
+   "text": "May 16 Error correction",
+   "word_ids": [
+    "p2w103",
+    "p2w104",
+    "p2w105",
+    "p2w106"
+   ],
+   "bbox": [
+    72.0,
+    339.66,
+    159.12,
+    347.66
+   ]
+  },
+  {
+   "id": "p2L19s1",
+   "line": "p2L19",
+   "text": "1.00",
+   "word_ids": [
+    "p2w107"
+   ],
+   "bbox": [
+    344.43,
+    339.66,
+    360.0,
+    347.66
+   ]
+  },
+  {
+   "id": "p2L19s2",
+   "line": "p2L19",
+   "text": "985.17",
+   "word_ids": [
+    "p2w108"
+   ],
+   "bbox": [
+    405.54,
+    339.66,
+    430.0,
+    347.66
+   ]
+  },
+  {
+   "id": "p2L20s0",
+   "line": "p2L20",
+   "text": "Opos Microsoft*Store Mississaugaonca",
+   "word_ids": [
+    "p2w109",
+    "p2w110",
+    "p2w111"
+   ],
+   "bbox": [
+    104.0,
+    349.66,
+    243.6,
+    357.66
+   ]
+  },
+  {
+   "id": "p2L21s0",
+   "line": "p2L21",
+   "text": "May 16 Point of sale purchase",
+   "word_ids": [
+    "p2w112",
+    "p2w113",
+    "p2w114",
+    "p2w115",
+    "p2w116",
+    "p2w117"
+   ],
+   "bbox": [
+    72.0,
+    363.66,
+    183.15,
+    371.66
+   ]
+  },
+  {
+   "id": "p2L21s1",
+   "line": "p2L21",
+   "text": "1.00",
+   "word_ids": [
+    "p2w118"
+   ],
+   "bbox": [
+    284.43,
+    363.66,
+    300.0,
+    371.66
+   ]
+  },
+  {
+   "id": "p2L21s2",
+   "line": "p2L21",
+   "text": "984.17",
+   "word_ids": [
+    "p2w119"
+   ],
+   "bbox": [
+    405.54,
+    363.66,
+    430.0,
+    371.66
+   ]
+  },
+  {
+   "id": "p2L22s0",
+   "line": "p2L22",
+   "text": "Opos Microsoft*Store Mississaugaonca",
+   "word_ids": [
+    "p2w120",
+    "p2w121",
+    "p2w122"
+   ],
+   "bbox": [
+    104.0,
+    373.66,
+    243.6,
+    381.66
+   ]
+  },
+  {
+   "id": "p2L23s0",
+   "line": "p2L23",
+   "text": "May 16 Error correction",
+   "word_ids": [
+    "p2w123",
+    "p2w124",
+    "p2w125",
+    "p2w126"
+   ],
+   "bbox": [
+    72.0,
+    387.66,
+    159.12,
+    395.66
+   ]
+  },
+  {
+   "id": "p2L23s1",
+   "line": "p2L23",
+   "text": "1.00",
+   "word_ids": [
+    "p2w127"
+   ],
+   "bbox": [
+    344.43,
+    387.66,
+    360.0,
+    395.66
+   ]
+  },
+  {
+   "id": "p2L23s2",
+   "line": "p2L23",
+   "text": "985.17",
+   "word_ids": [
+    "p2w128"
+   ],
+   "bbox": [
+    405.54,
+    387.66,
+    430.0,
+    395.66
+   ]
+  },
+  {
+   "id": "p2L24s0",
+   "line": "p2L24",
+   "text": "Opos Microsoft*Store Mississaugaonca",
+   "word_ids": [
+    "p2w129",
+    "p2w130",
+    "p2w131"
+   ],
+   "bbox": [
+    104.0,
+    397.66,
+    243.6,
+    405.66
+   ]
+  },
+  {
+   "id": "p2L25s0",
+   "line": "p2L25",
+   "text": "May 17 Point of sale purchase",
+   "word_ids": [
+    "p2w132",
+    "p2w133",
+    "p2w134",
+    "p2w135",
+    "p2w136",
+    "p2w137"
+   ],
+   "bbox": [
+    72.0,
+    411.66,
+    183.15,
+    419.66
+   ]
+  },
+  {
+   "id": "p2L25s1",
+   "line": "p2L25",
+   "text": "20.00",
+   "word_ids": [
+    "p2w138"
+   ],
+   "bbox": [
+    279.98,
+    411.66,
+    300.0,
+    419.66
+   ]
+  },
+  {
+   "id": "p2L25s2",
+   "line": "p2L25",
+   "text": "965.17",
+   "word_ids": [
+    "p2w139"
+   ],
+   "bbox": [
+    405.54,
+    411.66,
+    430.0,
+    419.66
+   ]
+  },
+  {
+   "id": "p2L26s0",
+   "line": "p2L26",
+   "text": "Opos Presto Webl Toronto ONCA",
+   "word_ids": [
+    "p2w140",
+    "p2w141",
+    "p2w142",
+    "p2w143",
+    "p2w144"
+   ],
+   "bbox": [
+    104.0,
+    421.66,
+    224.04,
+    429.66
+   ]
+  },
+  {
+   "id": "p2L27s0",
+   "line": "p2L27",
+   "text": "May 17 Closing Balance",
+   "word_ids": [
+    "p2w145",
+    "p2w146",
+    "p2w147",
+    "p2w148"
+   ],
+   "bbox": [
+    72.0,
+    435.66,
+    161.8,
+    443.66
+   ]
+  },
+  {
+   "id": "p2L27s1",
+   "line": "p2L27",
+   "text": "$965.17",
+   "word_ids": [
+    "p2w149"
+   ],
+   "bbox": [
+    401.09,
+    435.66,
+    430.0,
+    443.66
+   ]
+  },
+  {
+   "id": "p2L28s0",
+   "line": "p2L28",
+   "text": "Page 2 of 2",
+   "word_ids": [
+    "p2w150",
+    "p2w151",
+    "p2w152",
+    "p2w153"
+   ],
+   "bbox": [
+    519.08,
+    745.66,
+    560.0,
+    753.66
+   ]
+  }
+ ],
+ "tables": [
+  {
+   "id": "t0",
+   "kind": "transactions",
+   "pages": [
+    1,
+    2
+   ],
+   "columns": [
+    {
+     "role": "date",
+     "label": null,
+     "x_anchor": null,
+     "align": "left"
+    },
+    {
+     "role": "desc",
+     "label": null,
+     "x_anchor": null,
+     "align": "left"
+    },
+    {
+     "role": "withdrawn",
+     "label": null,
+     "x_anchor": 300.0,
+     "align": "right"
+    },
+    {
+     "role": "deposited",
+     "label": null,
+     "x_anchor": 360.0,
+     "align": "right"
+    },
+    {
+     "role": "balance",
+     "label": null,
+     "x_anchor": 430.0,
+     "align": "right"
+    }
+   ],
+   "rows": [
+    {
+     "id": "p1r0",
+     "page": 1,
+     "kind": "opening_balance",
+     "line_ids": [
+      "p1L14"
+     ],
+     "bbox": [
+      72.0,
+      299.66,
+      430.0,
+      307.66
+     ],
+     "band": [
+      0.0,
+      297.66,
+      612.0,
+      310.66
+     ],
+     "cells": {
+      "date": {
+       "text": "Apr 18",
+       "word_ids": [
+        "p1w67",
+        "p1w68"
+       ],
+       "rects": [
+        [
+         72.0,
+         299.66,
+         95.57,
+         307.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Opening Balance",
+       "word_ids": [
+        "p1w69",
+        "p1w70"
+       ],
+       "rects": [
+        [
+         104.0,
+         299.66,
+         165.37,
+         307.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "2,620.34",
+       "word_ids": [
+        "p1w71"
+       ],
+       "rects": [
+        [
+         398.86,
+         299.66,
+         430.0,
+         307.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "balance": "2620.34"
+     },
+     "checks": {},
+     "warnings": []
+    },
+    {
+     "id": "p1r1",
+     "page": 1,
+     "kind": "txn",
+     "line_ids": [
+      "p1L15",
+      "p1L16"
+     ],
+     "bbox": [
+      72.0,
+      313.66,
+      430.0,
+      331.66
+     ],
+     "band": [
+      0.0,
+      310.66,
+      612.0,
+      334.66
+     ],
+     "cells": {
+      "date": {
+       "text": "Apr 24",
+       "word_ids": [
+        "p1w72",
+        "p1w73"
+       ],
+       "rects": [
+        [
+         72.0,
+         313.66,
+         95.57,
+         321.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "MB-Transfer to Credit Card",
+       "word_ids": [
+        "p1w74",
+        "p1w75",
+        "p1w78",
+        "p1w79"
+       ],
+       "rects": [
+        [
+         104.0,
+         313.66,
+         157.34,
+         321.66
+        ],
+        [
+         104.0,
+         323.66,
+         144.9,
+         331.66
+        ]
+       ]
+      },
+      "withdrawn": {
+       "text": "344.22",
+       "word_ids": [
+        "p1w76"
+       ],
+       "rects": [
+        [
+         275.54,
+         313.66,
+         300.0,
+         321.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "2,276.12",
+       "word_ids": [
+        "p1w77"
+       ],
+       "rects": [
+        [
+         398.86,
+         313.66,
+         430.0,
+         321.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "withdrawn": "344.22",
+      "balance": "2276.12"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p1r2",
+     "page": 1,
+     "kind": "txn",
+     "line_ids": [
+      "p1L17",
+      "p1L18"
+     ],
+     "bbox": [
+      72.0,
+      337.66,
+      430.0,
+      355.66
+     ],
+     "band": [
+      0.0,
+      334.66,
+      612.0,
+      358.66
+     ],
+     "cells": {
+      "date": {
+       "text": "Apr 28",
+       "word_ids": [
+        "p1w80",
+        "p1w81"
+       ],
+       "rects": [
+        [
+         72.0,
+         337.66,
+         95.57,
+         345.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Payroll dep. University of Ottawa",
+       "word_ids": [
+        "p1w82",
+        "p1w83",
+        "p1w86",
+        "p1w87",
+        "p1w88"
+       ],
+       "rects": [
+        [
+         104.0,
+         337.66,
+         146.24,
+         345.66
+        ],
+        [
+         104.0,
+         347.66,
+         175.58,
+         355.66
+        ]
+       ]
+      },
+      "deposited": {
+       "text": "680.92",
+       "word_ids": [
+        "p1w84"
+       ],
+       "rects": [
+        [
+         335.54,
+         337.66,
+         360.0,
+         345.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "2,957.04",
+       "word_ids": [
+        "p1w85"
+       ],
+       "rects": [
+        [
+         398.86,
+         337.66,
+         430.0,
+         345.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "deposited": "680.92",
+      "balance": "2957.04"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p1r3",
+     "page": 1,
+     "kind": "txn",
+     "line_ids": [
+      "p1L19",
+      "p1L20"
+     ],
+     "bbox": [
+      72.0,
+      361.66,
+      430.0,
+      379.66
+     ],
+     "band": [
+      0.0,
+      358.66,
+      612.0,
+      382.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 1",
+       "word_ids": [
+        "p1w89",
+        "p1w90"
+       ],
+       "rects": [
+        [
+         72.0,
+         361.66,
+         93.78,
+         369.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Withdrawal 27972792 Free Interac E-Transfer",
+       "word_ids": [
+        "p1w91",
+        "p1w94",
+        "p1w95",
+        "p1w96",
+        "p1w97"
+       ],
+       "rects": [
+        [
+         104.0,
+         361.66,
+         143.56,
+         369.66
+        ],
+        [
+         104.0,
+         371.66,
+         224.94,
+         379.66
+        ]
+       ]
+      },
+      "withdrawn": {
+       "text": "1,300.00",
+       "word_ids": [
+        "p1w92"
+       ],
+       "rects": [
+        [
+         268.86,
+         361.66,
+         300.0,
+         369.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "1,657.04",
+       "word_ids": [
+        "p1w93"
+       ],
+       "rects": [
+        [
+         398.86,
+         361.66,
+         430.0,
+         369.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "withdrawn": "1300.00",
+      "balance": "1657.04"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p1r4",
+     "page": 1,
+     "kind": "txn",
+     "line_ids": [
+      "p1L21",
+      "p1L22"
+     ],
+     "bbox": [
+      72.0,
+      385.66,
+      430.0,
+      403.66
+     ],
+     "band": [
+      0.0,
+      382.66,
+      612.0,
+      406.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 1",
+       "word_ids": [
+        "p1w98",
+        "p1w99"
+       ],
+       "rects": [
+        [
+         72.0,
+         385.66,
+         93.78,
+         393.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "MB-Transfer to Credit Card",
+       "word_ids": [
+        "p1w100",
+        "p1w101",
+        "p1w104",
+        "p1w105"
+       ],
+       "rects": [
+        [
+         104.0,
+         385.66,
+         157.34,
+         393.66
+        ],
+        [
+         104.0,
+         395.66,
+         144.9,
+         403.66
+        ]
+       ]
+      },
+      "withdrawn": {
+       "text": "500.00",
+       "word_ids": [
+        "p1w102"
+       ],
+       "rects": [
+        [
+         275.54,
+         385.66,
+         300.0,
+         393.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "1,157.04",
+       "word_ids": [
+        "p1w103"
+       ],
+       "rects": [
+        [
+         398.86,
+         385.66,
+         430.0,
+         393.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "withdrawn": "500.00",
+      "balance": "1157.04"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p1r5",
+     "page": 1,
+     "kind": "txn",
+     "line_ids": [
+      "p1L23",
+      "p1L24"
+     ],
+     "bbox": [
+      72.0,
+      409.66,
+      430.0,
+      427.66
+     ],
+     "band": [
+      0.0,
+      406.66,
+      612.0,
+      430.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 1",
+       "word_ids": [
+        "p1w106",
+        "p1w107"
+       ],
+       "rects": [
+        [
+         72.0,
+         409.66,
+         93.78,
+         417.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Point of sale purchase Opos Microsoft*Store 425-7038358ONCA",
+       "word_ids": [
+        "p1w108",
+        "p1w109",
+        "p1w110",
+        "p1w111",
+        "p1w114",
+        "p1w115",
+        "p1w116"
+       ],
+       "rects": [
+        [
+         104.0,
+         409.66,
+         183.15,
+         417.66
+        ],
+        [
+         104.0,
+         419.66,
+         252.5,
+         427.66
+        ]
+       ]
+      },
+      "withdrawn": {
+       "text": "2.00",
+       "word_ids": [
+        "p1w112"
+       ],
+       "rects": [
+        [
+         284.43,
+         409.66,
+         300.0,
+         417.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "1,155.04",
+       "word_ids": [
+        "p1w113"
+       ],
+       "rects": [
+        [
+         398.86,
+         409.66,
+         430.0,
+         417.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "withdrawn": "2.00",
+      "balance": "1155.04"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p1r6",
+     "page": 1,
+     "kind": "txn",
+     "line_ids": [
+      "p1L25",
+      "p1L26"
+     ],
+     "bbox": [
+      72.0,
+      433.66,
+      430.0,
+      451.66
+     ],
+     "band": [
+      0.0,
+      430.66,
+      612.0,
+      454.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 1",
+       "word_ids": [
+        "p1w117",
+        "p1w118"
+       ],
+       "rects": [
+        [
+         72.0,
+         433.66,
+         93.78,
+         441.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Point of sale purchase Opos Microsoft*Store Mississaugaonca",
+       "word_ids": [
+        "p1w119",
+        "p1w120",
+        "p1w121",
+        "p1w122",
+        "p1w125",
+        "p1w126",
+        "p1w127"
+       ],
+       "rects": [
+        [
+         104.0,
+         433.66,
+         183.15,
+         441.66
+        ],
+        [
+         104.0,
+         443.66,
+         243.6,
+         451.66
+        ]
+       ]
+      },
+      "withdrawn": {
+       "text": "1.00",
+       "word_ids": [
+        "p1w123"
+       ],
+       "rects": [
+        [
+         284.43,
+         433.66,
+         300.0,
+         441.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "1,154.04",
+       "word_ids": [
+        "p1w124"
+       ],
+       "rects": [
+        [
+         398.86,
+         433.66,
+         430.0,
+         441.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "withdrawn": "1.00",
+      "balance": "1154.04"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p1r7",
+     "page": 1,
+     "kind": "txn",
+     "line_ids": [
+      "p1L27",
+      "p1L28"
+     ],
+     "bbox": [
+      72.0,
+      457.66,
+      430.0,
+      475.66
+     ],
+     "band": [
+      0.0,
+      454.66,
+      612.0,
+      478.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 1",
+       "word_ids": [
+        "p1w128",
+        "p1w129"
+       ],
+       "rects": [
+        [
+         72.0,
+         457.66,
+         93.78,
+         465.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Error correction Opos Microsoft*Store Mississaugaonca",
+       "word_ids": [
+        "p1w130",
+        "p1w131",
+        "p1w134",
+        "p1w135",
+        "p1w136"
+       ],
+       "rects": [
+        [
+         104.0,
+         457.66,
+         159.12,
+         465.66
+        ],
+        [
+         104.0,
+         467.66,
+         243.6,
+         475.66
+        ]
+       ]
+      },
+      "deposited": {
+       "text": "1.00",
+       "word_ids": [
+        "p1w132"
+       ],
+       "rects": [
+        [
+         344.43,
+         457.66,
+         360.0,
+         465.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "1,155.04",
+       "word_ids": [
+        "p1w133"
+       ],
+       "rects": [
+        [
+         398.86,
+         457.66,
+         430.0,
+         465.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "deposited": "1.00",
+      "balance": "1155.04"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p1r8",
+     "page": 1,
+     "kind": "txn",
+     "line_ids": [
+      "p1L29",
+      "p1L30"
+     ],
+     "bbox": [
+      72.0,
+      481.66,
+      430.0,
+      499.66
+     ],
+     "band": [
+      0.0,
+      478.66,
+      612.0,
+      502.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 1",
+       "word_ids": [
+        "p1w137",
+        "p1w138"
+       ],
+       "rects": [
+        [
+         72.0,
+         481.66,
+         93.78,
+         489.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Error correction Opos Microsoft msbill.inf425-7038358 CA",
+       "word_ids": [
+        "p1w139",
+        "p1w140",
+        "p1w143",
+        "p1w144",
+        "p1w145",
+        "p1w146"
+       ],
+       "rects": [
+        [
+         104.0,
+         481.66,
+         159.12,
+         489.66
+        ],
+        [
+         104.0,
+         491.66,
+         251.61,
+         499.66
+        ]
+       ]
+      },
+      "deposited": {
+       "text": "2.00",
+       "word_ids": [
+        "p1w141"
+       ],
+       "rects": [
+        [
+         344.43,
+         481.66,
+         360.0,
+         489.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "1,157.04",
+       "word_ids": [
+        "p1w142"
+       ],
+       "rects": [
+        [
+         398.86,
+         481.66,
+         430.0,
+         489.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "deposited": "2.00",
+      "balance": "1157.04"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p1r9",
+     "page": 1,
+     "kind": "txn",
+     "line_ids": [
+      "p1L31",
+      "p1L32"
+     ],
+     "bbox": [
+      72.0,
+      505.66,
+      430.0,
+      523.66
+     ],
+     "band": [
+      0.0,
+      502.66,
+      612.0,
+      526.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 1",
+       "word_ids": [
+        "p1w147",
+        "p1w148"
+       ],
+       "rects": [
+        [
+         72.0,
+         505.66,
+         93.78,
+         513.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Insurance Westland Express Insurance",
+       "word_ids": [
+        "p1w149",
+        "p1w152",
+        "p1w153",
+        "p1w154"
+       ],
+       "rects": [
+        [
+         104.0,
+         505.66,
+         139.13,
+         513.66
+        ],
+        [
+         104.0,
+         515.66,
+         205.82,
+         523.66
+        ]
+       ]
+      },
+      "withdrawn": {
+       "text": "20.12",
+       "word_ids": [
+        "p1w150"
+       ],
+       "rects": [
+        [
+         279.98,
+         505.66,
+         300.0,
+         513.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "1,136.92",
+       "word_ids": [
+        "p1w151"
+       ],
+       "rects": [
+        [
+         398.86,
+         505.66,
+         430.0,
+         513.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "withdrawn": "20.12",
+      "balance": "1136.92"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p1r10",
+     "page": 1,
+     "kind": "txn",
+     "line_ids": [
+      "p1L33",
+      "p1L34"
+     ],
+     "bbox": [
+      72.0,
+      529.66,
+      430.0,
+      547.66
+     ],
+     "band": [
+      0.0,
+      526.66,
+      612.0,
+      550.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 4",
+       "word_ids": [
+        "p1w155",
+        "p1w156"
+       ],
+       "rects": [
+        [
+         72.0,
+         529.66,
+         93.78,
+         537.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Point of sale purchase Fpos Oct-Confederation- Lyottawa ONCA",
+       "word_ids": [
+        "p1w157",
+        "p1w158",
+        "p1w159",
+        "p1w160",
+        "p1w163",
+        "p1w164",
+        "p1w165",
+        "p1w166"
+       ],
+       "rects": [
+        [
+         104.0,
+         529.66,
+         183.15,
+         537.66
+        ],
+        [
+         104.0,
+         539.66,
+         251.61,
+         547.66
+        ]
+       ]
+      },
+      "withdrawn": {
+       "text": "20.00",
+       "word_ids": [
+        "p1w161"
+       ],
+       "rects": [
+        [
+         279.98,
+         529.66,
+         300.0,
+         537.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "1,116.92",
+       "word_ids": [
+        "p1w162"
+       ],
+       "rects": [
+        [
+         398.86,
+         529.66,
+         430.0,
+         537.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "withdrawn": "20.00",
+      "balance": "1116.92"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p1r11",
+     "page": 1,
+     "kind": "txn",
+     "line_ids": [
+      "p1L35",
+      "p1L36"
+     ],
+     "bbox": [
+      72.0,
+      553.66,
+      430.0,
+      571.66
+     ],
+     "band": [
+      0.0,
+      550.66,
+      612.0,
+      573.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 8",
+       "word_ids": [
+        "p1w167",
+        "p1w168"
+       ],
+       "rects": [
+        [
+         72.0,
+         553.66,
+         93.78,
+         561.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Point of sale purchase Fpos Thana Markets Ottawa ONCA",
+       "word_ids": [
+        "p1w169",
+        "p1w170",
+        "p1w171",
+        "p1w172",
+        "p1w175",
+        "p1w176",
+        "p1w177",
+        "p1w178",
+        "p1w179"
+       ],
+       "rects": [
+        [
+         104.0,
+         553.66,
+         183.15,
+         561.66
+        ],
+        [
+         104.0,
+         563.66,
+         230.26,
+         571.66
+        ]
+       ]
+      },
+      "withdrawn": {
+       "text": "32.45",
+       "word_ids": [
+        "p1w173"
+       ],
+       "rects": [
+        [
+         279.98,
+         553.66,
+         300.0,
+         561.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "1,084.47",
+       "word_ids": [
+        "p1w174"
+       ],
+       "rects": [
+        [
+         398.86,
+         553.66,
+         430.0,
+         561.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "withdrawn": "32.45",
+      "balance": "1084.47"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p2r0",
+     "page": 2,
+     "kind": "txn",
+     "line_ids": [
+      "p2L5",
+      "p2L6"
+     ],
+     "bbox": [
+      72.0,
+      159.66,
+      430.0,
+      177.66
+     ],
+     "band": [
+      0.0,
+      157.66,
+      612.0,
+      180.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 10",
+       "word_ids": [
+        "p2w29",
+        "p2w30"
+       ],
+       "rects": [
+        [
+         72.0,
+         159.66,
+         98.23,
+         167.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Point of sale purchase Opos 22.60 Chatgpt Subscr+1415879968CAUS",
+       "word_ids": [
+        "p2w31",
+        "p2w32",
+        "p2w33",
+        "p2w34",
+        "p2w37",
+        "p2w38",
+        "p2w39",
+        "p2w40"
+       ],
+       "rects": [
+        [
+         104.0,
+         159.66,
+         183.15,
+         167.66
+        ],
+        [
+         104.0,
+         169.66,
+         274.1,
+         177.66
+        ]
+       ]
+      },
+      "withdrawn": {
+       "text": "31.06",
+       "word_ids": [
+        "p2w35"
+       ],
+       "rects": [
+        [
+         279.98,
+         159.66,
+         300.0,
+         167.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "1,053.41",
+       "word_ids": [
+        "p2w36"
+       ],
+       "rects": [
+        [
+         398.86,
+         159.66,
+         430.0,
+         167.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "withdrawn": "31.06",
+      "balance": "1053.41"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p2r1",
+     "page": 2,
+     "kind": "txn",
+     "line_ids": [
+      "p2L7",
+      "p2L8"
+     ],
+     "bbox": [
+      72.0,
+      183.66,
+      430.0,
+      201.66
+     ],
+     "band": [
+      0.0,
+      180.66,
+      612.0,
+      210.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 13",
+       "word_ids": [
+        "p2w41",
+        "p2w42"
+       ],
+       "rects": [
+        [
+         72.0,
+         183.66,
+         98.23,
+         191.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Point of sale purchase Fpos Old Fashioned Fudge Perth ONCA",
+       "word_ids": [
+        "p2w43",
+        "p2w44",
+        "p2w45",
+        "p2w46",
+        "p2w49",
+        "p2w50",
+        "p2w51",
+        "p2w52",
+        "p2w53",
+        "p2w54"
+       ],
+       "rects": [
+        [
+         104.0,
+         183.66,
+         183.15,
+         191.66
+        ],
+        [
+         104.0,
+         193.66,
+         247.62,
+         201.66
+        ]
+       ]
+      },
+      "withdrawn": {
+       "text": "10.00",
+       "word_ids": [
+        "p2w47"
+       ],
+       "rects": [
+        [
+         279.98,
+         183.66,
+         300.0,
+         191.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "1,043.41",
+       "word_ids": [
+        "p2w48"
+       ],
+       "rects": [
+        [
+         398.86,
+         183.66,
+         430.0,
+         191.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "withdrawn": "10.00",
+      "balance": "1043.41"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p2r2",
+     "page": 2,
+     "kind": "txn",
+     "line_ids": [
+      "p2L9",
+      "p2L10"
+     ],
+     "bbox": [
+      72.0,
+      219.66,
+      430.0,
+      237.66
+     ],
+     "band": [
+      0.0,
+      210.66,
+      612.0,
+      240.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 13",
+       "word_ids": [
+        "p2w55",
+        "p2w56"
+       ],
+       "rects": [
+        [
+         72.0,
+         219.66,
+         98.23,
+         227.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "MB-Transfer to Credit Card",
+       "word_ids": [
+        "p2w57",
+        "p2w58",
+        "p2w61",
+        "p2w62"
+       ],
+       "rects": [
+        [
+         104.0,
+         219.66,
+         157.34,
+         227.66
+        ],
+        [
+         104.0,
+         229.66,
+         144.9,
+         237.66
+        ]
+       ]
+      },
+      "withdrawn": {
+       "text": "632.44",
+       "word_ids": [
+        "p2w59"
+       ],
+       "rects": [
+        [
+         275.54,
+         219.66,
+         300.0,
+         227.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "410.97",
+       "word_ids": [
+        "p2w60"
+       ],
+       "rects": [
+        [
+         405.54,
+         219.66,
+         430.0,
+         227.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "withdrawn": "632.44",
+      "balance": "410.97"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p2r3",
+     "page": 2,
+     "kind": "txn",
+     "line_ids": [
+      "p2L11",
+      "p2L12"
+     ],
+     "bbox": [
+      72.0,
+      243.66,
+      430.0,
+      261.66
+     ],
+     "band": [
+      0.0,
+      240.66,
+      612.0,
+      264.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 13",
+       "word_ids": [
+        "p2w63",
+        "p2w64"
+       ],
+       "rects": [
+        [
+         72.0,
+         243.66,
+         98.23,
+         251.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "MB-Transfer to Credit Card",
+       "word_ids": [
+        "p2w65",
+        "p2w66",
+        "p2w69",
+        "p2w70"
+       ],
+       "rects": [
+        [
+         104.0,
+         243.66,
+         157.34,
+         251.66
+        ],
+        [
+         104.0,
+         253.66,
+         144.9,
+         261.66
+        ]
+       ]
+      },
+      "withdrawn": {
+       "text": "100.00",
+       "word_ids": [
+        "p2w67"
+       ],
+       "rects": [
+        [
+         275.54,
+         243.66,
+         300.0,
+         251.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "310.97",
+       "word_ids": [
+        "p2w68"
+       ],
+       "rects": [
+        [
+         405.54,
+         243.66,
+         430.0,
+         251.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "withdrawn": "100.00",
+      "balance": "310.97"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p2r4",
+     "page": 2,
+     "kind": "txn",
+     "line_ids": [
+      "p2L13",
+      "p2L14"
+     ],
+     "bbox": [
+      72.0,
+      267.66,
+      430.0,
+      285.66
+     ],
+     "band": [
+      0.0,
+      264.66,
+      612.0,
+      288.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 15",
+       "word_ids": [
+        "p2w71",
+        "p2w72"
+       ],
+       "rects": [
+        [
+         72.0,
+         267.66,
+         98.23,
+         275.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Point of sale purchase Fpos Baskin-Robbins 35847Ottawa ONCA",
+       "word_ids": [
+        "p2w73",
+        "p2w74",
+        "p2w75",
+        "p2w76",
+        "p2w79",
+        "p2w80",
+        "p2w81",
+        "p2w82"
+       ],
+       "rects": [
+        [
+         104.0,
+         267.66,
+         183.15,
+         275.66
+        ],
+        [
+         104.0,
+         277.66,
+         255.17,
+         285.66
+        ]
+       ]
+      },
+      "withdrawn": {
+       "text": "12.98",
+       "word_ids": [
+        "p2w77"
+       ],
+       "rects": [
+        [
+         279.98,
+         267.66,
+         300.0,
+         275.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "297.99",
+       "word_ids": [
+        "p2w78"
+       ],
+       "rects": [
+        [
+         405.54,
+         267.66,
+         430.0,
+         275.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "withdrawn": "12.98",
+      "balance": "297.99"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p2r5",
+     "page": 2,
+     "kind": "txn",
+     "line_ids": [
+      "p2L15",
+      "p2L16"
+     ],
+     "bbox": [
+      72.0,
+      291.66,
+      430.0,
+      309.66
+     ],
+     "band": [
+      0.0,
+      288.66,
+      612.0,
+      312.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 15",
+       "word_ids": [
+        "p2w83",
+        "p2w84"
+       ],
+       "rects": [
+        [
+         72.0,
+         291.66,
+         98.23,
+         299.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Payroll dep. University of Ottawa",
+       "word_ids": [
+        "p2w85",
+        "p2w86",
+        "p2w89",
+        "p2w90",
+        "p2w91"
+       ],
+       "rects": [
+        [
+         104.0,
+         291.66,
+         146.24,
+         299.66
+        ],
+        [
+         104.0,
+         301.66,
+         175.58,
+         309.66
+        ]
+       ]
+      },
+      "deposited": {
+       "text": "687.18",
+       "word_ids": [
+        "p2w87"
+       ],
+       "rects": [
+        [
+         335.54,
+         291.66,
+         360.0,
+         299.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "985.17",
+       "word_ids": [
+        "p2w88"
+       ],
+       "rects": [
+        [
+         405.54,
+         291.66,
+         430.0,
+         299.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "deposited": "687.18",
+      "balance": "985.17"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p2r6",
+     "page": 2,
+     "kind": "txn",
+     "line_ids": [
+      "p2L17",
+      "p2L18"
+     ],
+     "bbox": [
+      72.0,
+      315.66,
+      430.0,
+      333.66
+     ],
+     "band": [
+      0.0,
+      312.66,
+      612.0,
+      336.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 16",
+       "word_ids": [
+        "p2w92",
+        "p2w93"
+       ],
+       "rects": [
+        [
+         72.0,
+         315.66,
+         98.23,
+         323.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Point of sale purchase Opos Microsoft*Store Mississaugaonca",
+       "word_ids": [
+        "p2w94",
+        "p2w95",
+        "p2w96",
+        "p2w97",
+        "p2w100",
+        "p2w101",
+        "p2w102"
+       ],
+       "rects": [
+        [
+         104.0,
+         315.66,
+         183.15,
+         323.66
+        ],
+        [
+         104.0,
+         325.66,
+         243.6,
+         333.66
+        ]
+       ]
+      },
+      "withdrawn": {
+       "text": "1.00",
+       "word_ids": [
+        "p2w98"
+       ],
+       "rects": [
+        [
+         284.43,
+         315.66,
+         300.0,
+         323.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "984.17",
+       "word_ids": [
+        "p2w99"
+       ],
+       "rects": [
+        [
+         405.54,
+         315.66,
+         430.0,
+         323.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "withdrawn": "1.00",
+      "balance": "984.17"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p2r7",
+     "page": 2,
+     "kind": "txn",
+     "line_ids": [
+      "p2L19",
+      "p2L20"
+     ],
+     "bbox": [
+      72.0,
+      339.66,
+      430.0,
+      357.66
+     ],
+     "band": [
+      0.0,
+      336.66,
+      612.0,
+      360.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 16",
+       "word_ids": [
+        "p2w103",
+        "p2w104"
+       ],
+       "rects": [
+        [
+         72.0,
+         339.66,
+         98.23,
+         347.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Error correction Opos Microsoft*Store Mississaugaonca",
+       "word_ids": [
+        "p2w105",
+        "p2w106",
+        "p2w109",
+        "p2w110",
+        "p2w111"
+       ],
+       "rects": [
+        [
+         104.0,
+         339.66,
+         159.12,
+         347.66
+        ],
+        [
+         104.0,
+         349.66,
+         243.6,
+         357.66
+        ]
+       ]
+      },
+      "deposited": {
+       "text": "1.00",
+       "word_ids": [
+        "p2w107"
+       ],
+       "rects": [
+        [
+         344.43,
+         339.66,
+         360.0,
+         347.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "985.17",
+       "word_ids": [
+        "p2w108"
+       ],
+       "rects": [
+        [
+         405.54,
+         339.66,
+         430.0,
+         347.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "deposited": "1.00",
+      "balance": "985.17"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p2r8",
+     "page": 2,
+     "kind": "txn",
+     "line_ids": [
+      "p2L21",
+      "p2L22"
+     ],
+     "bbox": [
+      72.0,
+      363.66,
+      430.0,
+      381.66
+     ],
+     "band": [
+      0.0,
+      360.66,
+      612.0,
+      384.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 16",
+       "word_ids": [
+        "p2w112",
+        "p2w113"
+       ],
+       "rects": [
+        [
+         72.0,
+         363.66,
+         98.23,
+         371.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Point of sale purchase Opos Microsoft*Store Mississaugaonca",
+       "word_ids": [
+        "p2w114",
+        "p2w115",
+        "p2w116",
+        "p2w117",
+        "p2w120",
+        "p2w121",
+        "p2w122"
+       ],
+       "rects": [
+        [
+         104.0,
+         363.66,
+         183.15,
+         371.66
+        ],
+        [
+         104.0,
+         373.66,
+         243.6,
+         381.66
+        ]
+       ]
+      },
+      "withdrawn": {
+       "text": "1.00",
+       "word_ids": [
+        "p2w118"
+       ],
+       "rects": [
+        [
+         284.43,
+         363.66,
+         300.0,
+         371.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "984.17",
+       "word_ids": [
+        "p2w119"
+       ],
+       "rects": [
+        [
+         405.54,
+         363.66,
+         430.0,
+         371.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "withdrawn": "1.00",
+      "balance": "984.17"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p2r9",
+     "page": 2,
+     "kind": "txn",
+     "line_ids": [
+      "p2L23",
+      "p2L24"
+     ],
+     "bbox": [
+      72.0,
+      387.66,
+      430.0,
+      405.66
+     ],
+     "band": [
+      0.0,
+      384.66,
+      612.0,
+      408.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 16",
+       "word_ids": [
+        "p2w123",
+        "p2w124"
+       ],
+       "rects": [
+        [
+         72.0,
+         387.66,
+         98.23,
+         395.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Error correction Opos Microsoft*Store Mississaugaonca",
+       "word_ids": [
+        "p2w125",
+        "p2w126",
+        "p2w129",
+        "p2w130",
+        "p2w131"
+       ],
+       "rects": [
+        [
+         104.0,
+         387.66,
+         159.12,
+         395.66
+        ],
+        [
+         104.0,
+         397.66,
+         243.6,
+         405.66
+        ]
+       ]
+      },
+      "deposited": {
+       "text": "1.00",
+       "word_ids": [
+        "p2w127"
+       ],
+       "rects": [
+        [
+         344.43,
+         387.66,
+         360.0,
+         395.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "985.17",
+       "word_ids": [
+        "p2w128"
+       ],
+       "rects": [
+        [
+         405.54,
+         387.66,
+         430.0,
+         395.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "deposited": "1.00",
+      "balance": "985.17"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p2r10",
+     "page": 2,
+     "kind": "txn",
+     "line_ids": [
+      "p2L25",
+      "p2L26"
+     ],
+     "bbox": [
+      72.0,
+      411.66,
+      430.0,
+      429.66
+     ],
+     "band": [
+      0.0,
+      408.66,
+      612.0,
+      432.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 17",
+       "word_ids": [
+        "p2w132",
+        "p2w133"
+       ],
+       "rects": [
+        [
+         72.0,
+         411.66,
+         98.23,
+         419.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Point of sale purchase Opos Presto Webl Toronto ONCA",
+       "word_ids": [
+        "p2w134",
+        "p2w135",
+        "p2w136",
+        "p2w137",
+        "p2w140",
+        "p2w141",
+        "p2w142",
+        "p2w143",
+        "p2w144"
+       ],
+       "rects": [
+        [
+         104.0,
+         411.66,
+         183.15,
+         419.66
+        ],
+        [
+         104.0,
+         421.66,
+         224.04,
+         429.66
+        ]
+       ]
+      },
+      "withdrawn": {
+       "text": "20.00",
+       "word_ids": [
+        "p2w138"
+       ],
+       "rects": [
+        [
+         279.98,
+         411.66,
+         300.0,
+         419.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "965.17",
+       "word_ids": [
+        "p2w139"
+       ],
+       "rects": [
+        [
+         405.54,
+         411.66,
+         430.0,
+         419.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "withdrawn": "20.00",
+      "balance": "965.17"
+     },
+     "checks": {
+      "balance_chain": true
+     },
+     "warnings": []
+    },
+    {
+     "id": "p2r11",
+     "page": 2,
+     "kind": "closing_balance",
+     "line_ids": [
+      "p2L27"
+     ],
+     "bbox": [
+      72.0,
+      435.66,
+      430.0,
+      443.66
+     ],
+     "band": [
+      0.0,
+      432.66,
+      612.0,
+      445.66
+     ],
+     "cells": {
+      "date": {
+       "text": "May 17",
+       "word_ids": [
+        "p2w145",
+        "p2w146"
+       ],
+       "rects": [
+        [
+         72.0,
+         435.66,
+         98.23,
+         443.66
+        ]
+       ]
+      },
+      "desc": {
+       "text": "Closing Balance",
+       "word_ids": [
+        "p2w147",
+        "p2w148"
+       ],
+       "rects": [
+        [
+         104.0,
+         435.66,
+         161.8,
+         443.66
+        ]
+       ]
+      },
+      "balance": {
+       "text": "$965.17",
+       "word_ids": [
+        "p2w149"
+       ],
+       "rects": [
+        [
+         401.09,
+         435.66,
+         430.0,
+         443.66
+        ]
+       ]
+      }
+     },
+     "values": {
+      "balance": "965.17"
+     },
+     "checks": {},
+     "warnings": []
+    }
+   ]
+  }
+ ],
+ "key_values": [
+  {
+   "id": "p1kv0",
+   "page": 1,
+   "label": "Opening Balance on April 18, 2023",
+   "label_norm": "opening balance on april 18, 2023",
+   "value": "2620.34",
+   "label_word_ids": [
+    "p1w26",
+    "p1w27",
+    "p1w28",
+    "p1w29",
+    "p1w30",
+    "p1w31"
+   ],
+   "value_word_ids": [
+    "p1w32"
+   ],
+   "rects": [
+    [
+     72.0,
+     209.66,
+     196.07,
+     217.66
+    ],
+    [
+     264.42,
+     209.66,
+     300.0,
+     217.66
+    ]
+   ]
+  },
+  {
+   "id": "p1kv1",
+   "page": 1,
+   "label": "Minus total withdrawals",
+   "label_norm": "minus total withdrawals",
+   "value": "3028.27",
+   "label_word_ids": [
+    "p1w33",
+    "p1w34",
+    "p1w35"
+   ],
+   "value_word_ids": [
+    "p1w36"
+   ],
+   "rects": [
+    [
+     76.45,
+     220.66,
+     159.14,
+     228.66
+    ],
+    [
+     264.42,
+     220.66,
+     300.0,
+     228.66
+    ]
+   ]
+  },
+  {
+   "id": "p1kv2",
+   "page": 1,
+   "label": "Plus total deposits",
+   "label_norm": "plus total deposits",
+   "value": "1373.10",
+   "label_word_ids": [
+    "p1w37",
+    "p1w38",
+    "p1w39"
+   ],
+   "value_word_ids": [
+    "p1w40"
+   ],
+   "rects": [
+    [
+     76.45,
+     231.66,
+     141.37,
+     239.66
+    ],
+    [
+     264.42,
+     231.66,
+     300.0,
+     239.66
+    ]
+   ]
+  },
+  {
+   "id": "p1kv3",
+   "page": 1,
+   "label": "Closing Balance on May 17, 2023",
+   "label_norm": "closing balance on may 17, 2023",
+   "value": "965.17",
+   "label_word_ids": [
+    "p1w41",
+    "p1w42",
+    "p1w43",
+    "p1w44",
+    "p1w45",
+    "p1w46"
+   ],
+   "value_word_ids": [
+    "p1w47"
+   ],
+   "rects": [
+    [
+     72.0,
+     242.66,
+     191.62,
+     250.66
+    ],
+    [
+     271.09,
+     242.66,
+     300.0,
+     250.66
+    ]
+   ]
+  }
+ ],
+ "checks": {
+  "rows": 24,
+  "txns": 22,
+  "balance_chain_failures": [],
+  "sum_withdrawn": "3028.27",
+  "sum_deposited": "1373.10",
+  "chain_coverage": "22/22",
+  "summary_withdrawals_match": true,
+  "summary_deposits_match": true
+ },
+ "params": {
+  "x_tolerance": 1,
+  "y_tolerance": 3,
+  "line_center_tol": 0.45,
+  "seg_gap_factor": 1.6,
+  "date_x_tol": 3.0,
+  "col_cluster_gap": 15.0,
+  "col_assign_tol": 12.0,
+  "month_re": "(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\\.?"
+ }
+}

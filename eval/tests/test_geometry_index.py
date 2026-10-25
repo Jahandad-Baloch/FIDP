@@ -58,8 +58,9 @@ def test_pdf_to_data_hit_test(ix):
     wid = ix.rows[3].cells["withdrawn"].word_ids[0]  # May 1 Withdrawal, 1,300.00
     wd = ix.word(wid)
     hit = ix.hit_test(wd.page, (wd.x0 + wd.x1) / 2, (wd.top + wd.bottom) / 2)
+    assert hit is not None
     assert hit.id == wid
-    assert hit.row == ix.rows[3].id
+    assert hit.ref == ix.rows[3].id  # Updated from hit.row to hit.ref
     assert hit.role == "withdrawn"
     assert ix.row_at(wd.page, wd.top + 1).id == ix.rows[3].id
 
@@ -67,3 +68,21 @@ def test_pdf_to_data_hit_test(ix):
 def test_data_to_pdf_spans(ix):
     spans = ix.spans_for(ix.rows[1].cells["desc"].word_ids)
     assert spans
+    assert "word_ids" in spans[0]  # Verifies snake_case word_ids (Issue A)
+    assert "wordIds" not in spans[0]
+
+
+def test_word_region_taxonomy(ix):
+    valid_regions = {"other", "furniture", "table_header", "table", "label", "value"}
+    regions_found = {w.region for w in ix.words}
+    assert regions_found.issubset(valid_regions)
+    assert "header" not in regions_found  # Verifies Issue B
+
+
+def test_label_values_have_ref_and_id(ix):
+    assert len(ix.label_values) > 0
+    kv = ix.label_values[0]
+    assert "id" in kv
+    val_word = ix.word(kv["value_word_ids"][0])
+    assert val_word.ref == kv["id"]  # Verifies Issue C
+    assert val_word.region == "value"

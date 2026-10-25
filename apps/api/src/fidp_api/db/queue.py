@@ -67,7 +67,12 @@ def claim(
     q = (
         select(JobRow)
         .where(JobRow.status == JobStatus.QUEUED.value, JobRow.run_after <= now)
-        .order_by(JobRow.priority.desc(), JobRow.run_after.asc(), JobRow.created_at.asc())
+        .order_by(
+            JobRow.priority.desc(),
+            JobRow.run_after.asc(),
+            JobRow.created_at.asc(),
+            JobRow.job_id.asc(),  # Deterministic tie-breaker
+        )
         .limit(1)
         .with_for_update(skip_locked=True)
     )

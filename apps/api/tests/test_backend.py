@@ -28,7 +28,13 @@ from fidp_contracts.errors import (
     make_error,
 )
 from fidp_contracts.llm import LlmCallRecord, TokenUsage
-from fidp_contracts.pipeline.jobs import JobKind, JobStatus, ProcessDocumentJob, RetryPolicy
+from fidp_contracts.pipeline.jobs import (
+    ExportJob,
+    JobKind,
+    JobStatus,
+    ProcessDocumentJob,
+    RetryPolicy,
+)
 from fidp_contracts.pipeline.runs import RunConfigSnapshot, SseEnvelope
 from fidp_contracts.pipeline.state import (
     AlignOutput,
@@ -76,8 +82,21 @@ def s():
         yield session
 
 
-def job_payload(i=0):
-    return ProcessDocumentJob(document_id=f"d{i}", run_id=f"r{i}", user_id="u1")
+def job_payload(n: int = 1) -> ProcessDocumentJob:
+    return ProcessDocumentJob(
+        document_id=f"doc_{n}",
+        run_id=f"run_{n}",
+        user_id="usr_test_1",
+    )
+
+
+def export_payload(n: int = 1) -> ExportJob:
+    return ExportJob(
+        document_id=f"doc_{n}",
+        result_id=f"res_{n}",
+        format="csv",
+        user_id="usr_test_1",
+    )
 
 
 # ---- persistence round trips
@@ -157,15 +176,147 @@ def test_job_and_llm_call_roundtrip(s):
     assert llm_call_from_row(s.get(LlmCallRow, "c1")) == call
 
 
-# ---- queue
+# ---- queue tests ----
 def test_idempotent_enqueue_and_priority_order(s):
-    a = queue.enqueue(s, job_payload(1), idempotency_key="doc1:run1", now=T0)
-    assert queue.enqueue(s, job_payload(1), idempotency_key="doc1:run1", now=T0).job_id == a.job_id
-    low = queue.enqueue(s, job_payload(2), priority=0, now=T0)
+    """Verifies:
+    1. Idempotency key deduplication returns the existing job.
+    2. Highest priority is claimed first.
+    3. Equal priority claims follow strict FIFO (created_at.asc).
+    """
+    # 1. Enqueue 'a' at T0 (priority 0)
+    a = queue.enqueue(s, job_payload(1), idempotency_key="doc1:run1", priority=0, now=T0)
+
+    # Assert idempotency returns identical job_id without duplicate insert
+    dup = queue.enqueue(s, job_payload(1), idempotency_key="doc1:run1", priority=0, now=T0)
+    assert dup.job_id == a.job_id
+
+    # 2. Enqueue 'low' with same priority (0) but 10ms later
+    low = queue.enqueue(s, job_payload(2), priority=0, now=T0 + timedelta(milliseconds=10))
+
+    # 3. Enqueue 'high' with priority 5 at T0 + 1s
     high = queue.enqueue(s, job_payload(3), priority=5, now=T0 + timedelta(seconds=1))
-    order = [queue.claim(s, "w", now=T0 + timedelta(seconds=5)).job_id for _ in range(3)]
-    assert order == [high.job_id, a.job_id, low.job_id]  # priority first, then FIFO
-    assert queue.claim(s, "w", now=T0 + timedelta(seconds=5)) is None
+
+    # 4. Claim all runnable jobs at T0 + 5s
+    claim_time = T0 + timedelta(seconds=5)
+    claimed_first = queue.claim(s, "worker_1", now=claim_time)
+    claimed_second = queue.claim(s, "worker_1", now=claim_time)
+    claimed_third = queue.claim(s, "worker_1", now=claim_time)
+    empty_claim = queue.claim(s, "worker_1", now=claim_time)
+
+    assert claimed_first is not None and claimed_first.job_id == high.job_id  # Priority 5
+    assert claimed_second is not None and claimed_second.job_id == a.job_id  # Priority 0, T0
+    assert claimed_third is not None and claimed_third.job_id == low.job_id  # Priority 0, T0 + 10ms
+    assert empty_claim is None
+
+
+def test_claim_with_kinds_filter(s):
+    """Workers restricted to specific JobKinds should only claim matching jobs."""
+    doc_job = queue.enqueue(s, job_payload(10), now=T0)
+    exp_job = queue.enqueue(s, export_payload(10), now=T0)
+
+    # Claim only export jobs
+    claimed_export = queue.claim(s, "worker_exporter", kinds=[JobKind.EXPORT], now=T0)
+    assert claimed_export is not None
+    assert claimed_export.job_id == exp_job.job_id
+    assert claimed_export.kind == JobKind.EXPORT
+
+    # ProcessDocument job remains queued
+    claimed_doc = queue.claim(s, "worker_processor", kinds=[JobKind.PROCESS_DOCUMENT], now=T0)
+    assert claimed_doc is not None
+    assert claimed_doc.job_id == doc_job.job_id
+    assert claimed_doc.kind == JobKind.PROCESS_DOCUMENT
+
+
+def test_claim_heartbeat_and_complete_lifecycle(s):
+    """Full successful job execution lifecycle: enqueue -> claim -> heartbeat -> complete."""
+    job = queue.enqueue(s, job_payload(100), now=T0)
+    assert job.status == JobStatus.QUEUED
+
+    # Worker 1 claims job
+    claimed = queue.claim(s, "w1", now=T0)
+    assert claimed is not None
+    assert claimed.status == JobStatus.RUNNING
+    assert claimed.attempts == 1
+
+    # Heartbeat from correct worker succeeds
+    t1 = T0 + timedelta(seconds=10)
+    assert queue.heartbeat(s, claimed.job_id, worker_id="w1", now=t1) is True
+
+    # Heartbeat from wrong worker fails
+    assert queue.heartbeat(s, claimed.job_id, worker_id="w2", now=t1) is False
+
+    # Complete marks status SUCCEEDED and clears locks
+    t2 = T0 + timedelta(seconds=20)
+    finished = queue.complete(s, claimed.job_id, now=t2)
+    assert finished.status == JobStatus.SUCCEEDED
+    assert finished.locked_by is None
+    assert finished.locked_at is None
+
+
+def test_fail_exponential_backoff_and_exhaustion(s):
+    """Retryable errors backoff exponentially; non-retryable or max attempts mark FAILED."""
+    policy = RetryPolicy(max_attempts=3, base_delay_s=5.0, factor=2.0)
+    job = queue.enqueue(s, job_payload(200), policy=policy, now=T0)
+
+    # Attempt 1 fails with retryable error -> re-queues with 5s delay
+    queue.claim(s, "w1", now=T0)
+    err_retryable = make_error(ErrorCode.PROVIDER_RATE_LIMIT, "Rate limit hit")
+    failed_1 = queue.fail(s, job.job_id, err_retryable, policy=policy, now=T0)
+    assert failed_1.status == JobStatus.QUEUED
+    assert failed_1.attempts == 1
+    assert failed_1.run_after == T0 + timedelta(seconds=5.0)
+
+    # Cannot claim before backoff expires
+    assert queue.claim(s, "w1", now=T0 + timedelta(seconds=4.0)) is None
+
+    # Attempt 2 at T0 + 5s fails -> backoff 10s (5 * 2^1)
+    t_retry1 = T0 + timedelta(seconds=5.0)
+    queue.claim(s, "w1", now=t_retry1)
+    failed_2 = queue.fail(s, job.job_id, err_retryable, policy=policy, now=t_retry1)
+    assert failed_2.status == JobStatus.QUEUED
+    assert failed_2.attempts == 2
+    assert failed_2.run_after == t_retry1 + timedelta(seconds=10.0)
+
+    # Attempt 3 fails -> max attempts reached (3 >= 3) -> marked FAILED
+    t_retry2 = t_retry1 + timedelta(seconds=10.0)
+    queue.claim(s, "w1", now=t_retry2)
+    failed_3 = queue.fail(s, job.job_id, err_retryable, policy=policy, now=t_retry2)
+    assert failed_3.status == JobStatus.FAILED
+    assert failed_3.attempts == 3
+
+
+def test_reclaim_stale_abandoned_jobs(s):
+    """Dead worker recovery: jobs locked beyond stale_after_s are reclaimed."""
+    policy = RetryPolicy(stale_after_s=60.0, max_attempts=2)
+    job = queue.enqueue(s, job_payload(300), policy=policy, now=T0)
+
+    # Worker claims and crashes (no heartbeat)
+    queue.claim(s, "crashed_worker", now=T0)
+
+    # 59 seconds later: job is not yet stale
+    assert queue.reclaim_stale(s, policy=policy, now=T0 + timedelta(seconds=59)) == 0
+
+    # 61 seconds later: reaper reclaims job back to QUEUED
+    reclaimed = queue.reclaim_stale(s, policy=policy, now=T0 + timedelta(seconds=61))
+    assert reclaimed == 1
+
+    # Second worker successfully picks up the job
+    re_claimed = queue.claim(s, "worker_2", now=T0 + timedelta(seconds=62))
+    assert re_claimed is not None
+    assert re_claimed.job_id == job.job_id
+    assert re_claimed.attempts == 2
+
+
+def test_cancel_job(s):
+    """Queued/running jobs can be cancelled; terminal jobs return False."""
+    job = queue.enqueue(s, job_payload(400), now=T0)
+    assert queue.cancel(s, job.job_id, now=T0) is True
+
+    # Re-cancelling a cancelled job returns False
+    assert queue.cancel(s, job.job_id, now=T0) is False
+
+    # Cannot claim a cancelled job
+    assert queue.claim(s, "w1", now=T0) is None
 
 
 def test_future_jobs_wait_and_kind_filter(s):
@@ -377,9 +528,15 @@ def test_sse_envelope_all_events():
 
 def test_compute_cost():
     assert (
-        compute_cost(TokenUsage(input_tokens=1_000_000, output_tokens=500_000), 3.0, 15.0) == 10.5
+        compute_cost(
+            TokenUsage(input_tokens=1_000_000, output_tokens=500_000),
+            3.0,
+            15.0,
+            cached_input_cost_per_mtok=0,
+        )
+        == 10.5
     )
-    assert compute_cost(TokenUsage(input_tokens=1), None, 15.0) is None
+    assert compute_cost(TokenUsage(input_tokens=1), None, 15.0, 0) is None
 
 
 # ---- result migrations

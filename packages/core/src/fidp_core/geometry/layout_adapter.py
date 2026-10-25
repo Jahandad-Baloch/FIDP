@@ -35,7 +35,7 @@ def layout_from_geometry_dict(d: dict[str, Any], table_kind: str = "transactions
             seg=w["seg"],
             region=w["region"],
             role=w["role"],
-            ref=w["row"],
+            ref=w["ref"],
         )
         for w in d["words"]
     ]
@@ -115,7 +115,7 @@ def layout_from_geometry_dict(d: dict[str, Any], table_kind: str = "transactions
     )
     kvs = [
         KeyValue(
-            id=f"kv{i}",
+            id=k["id"],
             page=k["page"],
             label=k["label"],
             label_norm=k["label_norm"],
