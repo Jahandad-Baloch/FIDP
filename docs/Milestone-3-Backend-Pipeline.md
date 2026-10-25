@@ -59,11 +59,11 @@ Before writing pipeline code, preserve these established architectural decisions
 *Objective: Replace dynamic table creation with versioned migrations and establish content-addressed artifact storage.*
 
 1. **Task 1.1: Alembic Migration Setup**
-   * Initialize Alembic in `apps/api`:
-     ```bash
-     cd apps/api && uv run alembic init migrations
-     ```
-   * Configure `migrations/env.py` to point to `fidp_api.db.base.Base.metadata` and resolve `FIDP_DATABASE_URL`.
+   * Alembic is initalized in `apps/api`
+   ```bash
+   cd apps/api && uv run alembic init migrations
+   ```
+   * Configure `migrations/env.py` to point to `fidp_api.db.base.Base.metadata` and resolve `FIDP_DATABASE_URL`. Define `fidp_api.db.base.Base.metadata` is missing.
    * Generate initial migration `0001_initial_schema.py` for all 16 tables: `users`, `user_settings`, `provider_credentials`, `documents`, `runs`, `run_nodes`, `artifacts`, `results`, `corrections`, `jobs`, `llm_calls`, `audit_events`, `exports`, `webhook_endpoints`, `webhook_deliveries`, `eval_runs`.
 2. **Task 1.2: Content-Addressed `Storage` Protocol**
    * Create `apps/api/src/fidp_api/storage.py`:

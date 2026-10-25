@@ -69,7 +69,7 @@ The project is currently focused on **Milestone 3 (Backend Pipeline)**, assembli
 
 ### 5. Immediate Next Steps (Milestone 3 Execution)
 0. **Step 0: Ensure Session Commits in Queue Daemon (worker.py):**
-    * In apps/api/src/fidp_api/worker.py, ensure each transaction boundary commits or rolls back immediately so row locks held by FOR UPDATE SKIP LOCKED are released promptly.
+    * In `apps/api/src/fidp_api/worker.py`, ensure each transaction boundary commits or rolls back immediately so row locks held by FOR UPDATE SKIP LOCKED are released promptly.
 1. **Step 1: Alembic Schema Migration & Local Storage Protocol:**
    * Create initial migration `0001_initial_schema.py` for all 16 tables.
    * Implement `LocalStorage` content-addressed storage on `/data/artifacts/{user_id}/{sha256}`.

@@ -3,6 +3,12 @@
 ├── apps
 │   ├── api
 │   │   ├── Dockerfile
+│   │   ├── alembic.ini
+│   │   ├── migrations
+│   │   │   ├── README
+│   │   │   ├── env.py
+│   │   │   ├── script.py.mako
+│   │   │   └── versions
 │   │   ├── pyproject.toml
 │   │   ├── src/fidp_api
 │   │   │   ├── __init__.py
@@ -60,8 +66,11 @@
 │   └── contracts.schema.json
 ├── docker-compose.yml
 ├── docs
+│   ├── Context-And-Navigation-Guide.md
 │   ├── Directory-Tree.md
+│   ├── Milestone-3-Backend-Pipeline.md
 │   ├── PRD-FIDP.md
+│   ├── Progress-And-Development-Status.md
 │   └── model_catalog.md
 ├── eval
 │   ├── pyproject.toml
@@ -73,6 +82,7 @@
 │   │   ├── score.py
 │   │   └── synthetic
 │   │       ├── __init__.py
+│   │       ├── generator.py
 │   │       └── statement.py
 │   └── tests
 │       ├── test_aligner_e2e.py
@@ -170,6 +180,7 @@
 │       └── tests
 │           ├── fixtures
 │           │   ├── synthetic_index.json
+│           │   ├── synthetic_layout.json
 │           │   └── synthetic_statement.pdf
 │           ├── test_layout_adapter.py
 │           ├── test_review.py
@@ -180,4 +191,4 @@
 │   └── export_json_schema.py
 └── uv.lock
 
-49 directories, 137 files
+51 directories, 146 files
