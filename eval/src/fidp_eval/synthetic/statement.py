@@ -5,16 +5,21 @@ The layout reproduces the hard cases seen in real statements: side-by-side block
 amount columns whose headers are NOT aligned with the numbers, wrapped descriptions, a blank
 gap between rows, a repeated page-2 header and a footer.
 
-CLI (writes the PDF and the geometry-index JSON used as a fixture by the core tests):
+CLI (writes the PDF, the geometry-index JSON, and the wire layout-index JSON):
 
     uv run python -m fidp_eval.synthetic.statement packages/core/tests/fixtures
 """
 
+from __future__ import annotations
+
 import sys
 from decimal import Decimal
 from pathlib import Path
+from typing import Any
 
+from fidp_contracts.layout import LayoutIndex
 from fidp_core.geometry.geometry_index import GeometryIndex
+from fidp_core.geometry.layout_adapter import layout_from_geometry_dict
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 
@@ -51,6 +56,8 @@ P2: list[Row] = [
     ("May 17", "Point of sale purchase", ["Opos Presto Webl Toronto ONCA"], "20.00", None, "965.17"),
 ]  # fmt: skip
 
+MONTH = {"Apr": 4, "May": 5}
+
 
 def _dec(s: str | None) -> str | None:
     return str(Decimal(s.replace(",", ""))) if s else None
@@ -64,6 +71,46 @@ def expected_rows() -> list[tuple[str, str | None, str | None, str]]:
     rows += [("txn", _dec(w), _dec(d), str(Decimal(b.replace(",", "")))) for *_, w, d, b in P1 + P2]
     rows.append(("closing_balance", None, None, "965.17"))
     return rows
+
+
+def expected_key_values() -> list[tuple[str, str, str]]:
+    """Geometry ground truth for non-table summary pairs: (id, label_norm, value)."""
+    return [
+        ("p1kv0", "opening balance on april 18 2023", "2620.34"),
+        ("p1kv1", "minus total withdrawals", "3028.27"),
+        ("p1kv2", "plus total deposits", "1373.10"),
+        ("p1kv3", "closing balance on may 17 2023", "965.17"),
+    ]
+
+
+def expected_extraction() -> dict[str, Any]:
+    """Target JSON extraction corresponding to the synthetic statement."""
+    txns = []
+    for d, desc, cont, w, dep, bal in P1 + P2:
+        mon, day = d.split()
+        txns.append(
+            {
+                "date": f"2023-{MONTH[mon]:02d}-{int(day):02d}",
+                "description": " ".join([desc, *cont]),
+                "withdrawal": _dec(w),
+                "deposit": _dec(dep),
+                "balance": _dec(bal),
+            }
+        )
+    return {
+        "institution": "Scotiabank",
+        "account_holder": "MR JAHANDAD JAHANDAD",
+        "account_number_masked": "90266 03346 85",
+        "account_type": "Student Banking Advantage Plan",
+        "currency": "CAD",
+        "period_start": "2023-04-18",
+        "period_end": "2023-05-17",
+        "opening_balance": "2620.34",
+        "closing_balance": "965.17",
+        "total_withdrawals": "3028.27",
+        "total_deposits": "1373.10",
+        "transactions": txns,
+    }
 
 
 def _draw_header(c: canvas.Canvas, y: float) -> None:
@@ -145,14 +192,33 @@ def make_pdf(path: str) -> None:
     c.save()
 
 
+def build_geometry_index(pdf_path: str | Path) -> GeometryIndex:
+    """Build and return a GeometryIndex for the given PDF path."""
+    return GeometryIndex.build(str(pdf_path))
+
+
+def build_layout_index(pdf_path: str | Path, table_kind: str = "transactions") -> LayoutIndex:
+    """Build a GeometryIndex and convert it into a wire LayoutIndex."""
+    gi = GeometryIndex.build(str(pdf_path))
+    return layout_from_geometry_dict(gi.to_dict(), table_kind=table_kind)
+
+
 def main(out_dir: str = "packages/core/tests/fixtures") -> None:
-    """Write synthetic_statement.pdf and synthetic_index.json into `out_dir`."""
+    """Write synthetic_statement.pdf, synthetic_index.json, and synthetic_layout.json into `out_dir`."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     pdf = out / "synthetic_statement.pdf"
     make_pdf(str(pdf))
-    GeometryIndex.build(str(pdf)).save(str(out / "synthetic_index.json"))
-    print(f"wrote {pdf} and synthetic_index.json")
+
+    # 1. GeometryIndex (internal format with ref, snake_case word_ids, and typed containers)
+    gi = GeometryIndex.build(str(pdf))
+    gi.save(str(out / "synthetic_index.json"))
+
+    # 2. LayoutIndex (public wire contract format with LayoutWord.ref and KeyValue.id)
+    layout = layout_from_geometry_dict(gi.to_dict())
+    (out / "synthetic_layout.json").write_text(layout.model_dump_json(indent=1), encoding="utf-8")
+
+    print(f"wrote {pdf}, synthetic_index.json, and synthetic_layout.json")
 
 
 if __name__ == "__main__":

@@ -53,7 +53,7 @@ def session_factory(tmp_path: Path):
     engine.dispose()
 
 
-def test_concurrent_worker_claims_no_duplicates(session_factory):
+def test_concurrent_worker_claims_no_duplicates(session_factory) -> None:
     """Verify that multiple concurrent workers claiming from a pool never process duplicate jobs."""
     total_jobs = 10
     worker_count = 3

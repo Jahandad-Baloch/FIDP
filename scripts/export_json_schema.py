@@ -95,14 +95,14 @@ def generic_instances() -> list[tuple[str, Any]]:
         ("Paged_AuditEvent_", Paged[AuditEvent]),
     ]
 
-    # Dynamically register LlmExtractionEnvelope for every registered document type plugin
-    # (adding a plugin requires zero script modifications)
-
+    # Dynamically register LlmExtractionEnvelope for every registered document type plugin.
+    # Alias to Any so mypy permits dynamic runtime parameterization over model_cls.
+    envelope_factory: Any = LlmExtractionEnvelope
     for model_cls in EXTRACTION_MODELS.values():
         instances.append(
             (
                 f"LlmExtractionEnvelope_{model_cls.__name__}_",
-                LlmExtractionEnvelope[model_cls],
+                envelope_factory[model_cls],
             )
         )
 

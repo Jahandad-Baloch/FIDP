@@ -10,11 +10,15 @@ from fidp_api.db.base import Base
 from fidp_api.db.models import UserRow
 from fidp_api.dependencies import get_db, get_storage
 from fidp_api.main import app
+from fidp_api.providers import FakeProvider
 from fidp_api.settings import get_settings
 from fidp_api.storage import LocalStorage
-from fidp_api.worker import dispatch_job
+from fidp_api.worker import dispatch_job, get_worker_registry
 from fidp_contracts.common import utcnow
 from fidp_contracts.pipeline.jobs import ProcessDocumentJob
+from fidp_contracts.results import ValidationReport
+from fidp_contracts.settings import LlmProvider
+from fidp_eval.synthetic.statement import expected_extraction
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
@@ -33,7 +37,6 @@ def test_db_engine(tmp_path_factory):
     settings = get_settings()
     url = settings.database_url
     if "@postgres:" in url:
-        # Running on host machine: translate container host 'postgres' to 'localhost'
         url = url.replace("@postgres:", "@localhost:")
 
     try:
@@ -42,7 +45,6 @@ def test_db_engine(tmp_path_factory):
             pass
         return engine
     except Exception:
-        # Fallback to local SQLite file for offline environments
         db_path = tmp_path_factory.mktemp("db") / "test_m3.db"
         return create_engine(
             f"sqlite:///{db_path}",
@@ -54,7 +56,6 @@ def test_db_engine(tmp_path_factory):
 def setup_db(test_db_engine, test_storage):
     test_session_factory = sessionmaker(autocommit=False, autoflush=False, bind=test_db_engine)
 
-    # Override database and storage dependencies in FastAPI app
     app.dependency_overrides[get_storage] = lambda: test_storage
 
     def override_get_db():
@@ -97,6 +98,10 @@ def test_upload_to_needs_review_pipeline(client, setup_db, test_storage):
     assert FIXTURE_PDF.exists(), f"Fixture PDF missing at {FIXTURE_PDF.resolve()}"
     pdf_bytes = FIXTURE_PDF.read_bytes()
 
+    # Configure the test worker's FakeProvider to return the extraction matching the synthetic PDF
+    registry = get_worker_registry()
+    registry._adapters[LlmProvider.OPENAI] = FakeProvider(default_payload=expected_extraction())
+
     # 1. Upload Document
     resp = client.post(
         "/api/v1/documents",
@@ -114,7 +119,7 @@ def test_upload_to_needs_review_pipeline(client, setup_db, test_storage):
         assert isinstance(job.payload, ProcessDocumentJob)
         assert job.payload.document_id == doc_id
 
-    # Execute worker processing with the test session and test storage instance
+    # Execute worker processing
     dispatch_job(test_session_factory, job, "test_worker_1", storage=test_storage)
 
     # 3. Assert M3 exit state on the document record
@@ -133,7 +138,10 @@ def test_upload_to_needs_review_pipeline(client, setup_db, test_storage):
 
     assert result["document_type"] == "bank_statement"
     assert len(result["extraction"]["transactions"]) > 0
-    assert result["validation"]["passed"] is True
+
+    # Clean verification via contract model:
+    validation_report = ValidationReport.model_validate(result["validation"])
+    assert validation_report.passed is True
 
     # Provenance coverage check >= 95%
     links = result["provenance"]["links"]

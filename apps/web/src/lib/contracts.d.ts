@@ -1126,7 +1126,7 @@ export interface DocumentListQuery {
 export interface DocumentStatusEvent {
   type?: "document_status";
   document_id: string;
-  status: string;
+  status: DocumentStatus1;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -1725,8 +1725,8 @@ export interface ScalarBinding {
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "LlmExtractionEnvelope_BankStatementExtraction_".
  */
-export interface LlmExtractionEnvelopeAny {
-  extraction: unknown;
+export interface LlmExtractionEnvelopeBankStatementExtraction {
+  extraction: BankStatementExtraction;
   evidence?: {
     /**
      * This interface was referenced by `undefined`'s JSON-Schema definition
@@ -1746,8 +1746,8 @@ export interface LlmExtractionEnvelopeAny {
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "LlmExtractionEnvelope_InvoiceExtraction_".
  */
-export interface LlmExtractionEnvelopeAny1 {
-  extraction: unknown;
+export interface LlmExtractionEnvelopeInvoiceExtraction {
+  extraction: InvoiceExtraction;
   evidence?: {
     /**
      * This interface was referenced by `undefined`'s JSON-Schema definition
