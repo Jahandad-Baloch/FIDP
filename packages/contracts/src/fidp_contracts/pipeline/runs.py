@@ -6,6 +6,8 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from fidp_contracts.documents import DocumentStatus
+
 from ..common import ApiError, Contract
 from ..doctypes.base import DocumentType
 from ..settings import HitlPolicy, LlmSelection
@@ -76,7 +78,7 @@ class NodeEvent(Contract):
 class DocumentStatusEvent(Contract):
     type: Literal["document_status"] = "document_status"
     document_id: str
-    status: str
+    status: DocumentStatus
 
 
 class ResultUpdatedEvent(Contract):

@@ -66,10 +66,18 @@ def id_similarity(a: str, b: str) -> float:
 
 # ---- amounts
 def parse_amount(text: str, rules: AmountFormatRules | None = None) -> Decimal | None:
-    """Parse printed money ("$1,300.00", "(25.00)", "25.00-", "1.234,50"); None if not numeric."""
+    """Parse printed money ("$1,300.00", "(25.00)", "25.00-", "1.234,50", "1,300.00 CR"); None if not numeric."""
     rules = rules or _DEFAULT_AMOUNT_RULES
     t = text.strip()
-    negative = (t.startswith("(") and t.endswith(")")) or t.startswith("-") or t.endswith("-")
+
+    # Detect accounting indicators: CR (credit), DR/DB (debit)
+    is_debit = bool(re.search(r"(?i)\b(DR|DB)\b|(?<=\d)(DR|DB)\.?$", t))
+    # Strip accounting indicators
+    t = re.sub(r"(?i)\s*\b(CR|DR|DB)\b|\s*(?<=\d)(CR|DR|DB)\.?$", "", t).strip()
+
+    negative = (
+        (t.startswith("(") and t.endswith(")")) or t.startswith("-") or t.endswith("-") or is_debit
+    )
     for sym in rules.currency_symbols:
         t = t.replace(sym, "")
     t = re.sub(r"[\s()\-+]", "", t)

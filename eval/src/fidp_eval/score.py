@@ -28,12 +28,12 @@ def rects_iou(a: list[Rect], b: list[Rect]) -> float:
 
 
 def pointer_types(profile: LayoutProfile, extraction: dict) -> dict[str, str]:
-    out = {s.pointer: s.type for s in profile.scalars}
+    out: dict[str, str] = {s.pointer: str(s.type) for s in profile.scalars}
     for b in profile.arrays:
         for i, _ in enumerate(get_ptr(extraction, b.pointer) or []):
             out[f"{b.pointer}/{i}"] = "object"
             for f, fb in b.fields.items():
-                out[f"{b.pointer}/{i}/{f}"] = fb.type
+                out[f"{b.pointer}/{i}/{f}"] = str(fb.type)
     return out
 
 

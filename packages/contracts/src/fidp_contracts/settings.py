@@ -37,8 +37,8 @@ class UserProfile(Contract):
 class LlmSelection(Contract):
     provider: LlmProvider
     model: str
-    temperature: float = Field(0.0, ge=0.0, le=2.0)
-    max_output_tokens: int | None = Field(None, gt=0)
+    temperature: float = Field(default=0.0, ge=0.0, le=2.0)
+    max_output_tokens: int | None = Field(default=None, gt=0)
     base_url: str | None = None  # only for openai_compatible
     credential_id: str | None = None  # reference, never the key itself
 

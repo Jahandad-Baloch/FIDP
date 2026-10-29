@@ -161,7 +161,6 @@ export type HitlAction = "approve" | "edit_and_approve" | "rerun" | "reject";
  * via the `definition` "JobKind".
  */
 export type JobKind = "process_document" | "export" | "webhook_delivery";
-export type JobStatus = "queued" | "running" | "succeeded" | "failed" | "cancelled";
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "JobPayload".
@@ -171,7 +170,7 @@ export type JobPayload = ProcessDocumentJob | ExportJob | WebhookDeliveryJob;
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "JobStatus".
  */
-export type JobStatus1 = "queued" | "running" | "succeeded" | "failed" | "cancelled";
+export type JobStatus = "queued" | "running" | "succeeded" | "failed" | "cancelled";
 export type WordRegion = "other" | "furniture" | "table_header" | "table" | "label" | "value";
 export type WordRegion1 = "other" | "furniture" | "table_header" | "table" | "label" | "value";
 /**
@@ -1502,26 +1501,6 @@ export interface HitlPolicy1 {
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
- * via the `definition` "Job".
- */
-export interface Job {
-  job_id: string;
-  kind: JobKind;
-  status?: JobStatus;
-  priority?: number;
-  payload: ProcessDocumentJob | ExportJob | WebhookDeliveryJob;
-  idempotency_key?: string | null;
-  attempts?: number;
-  max_attempts?: number;
-  run_after: string;
-  locked_by?: string | null;
-  locked_at?: string | null;
-  last_error?: ApiError | null;
-  created_at: string;
-  updated_at: string;
-}
-/**
- * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "ProcessDocumentJob".
  */
 export interface ProcessDocumentJob {
@@ -1746,8 +1725,8 @@ export interface ScalarBinding {
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "LlmExtractionEnvelope_BankStatementExtraction_".
  */
-export interface LlmExtractionEnvelopeBankStatementExtraction {
-  extraction: BankStatementExtraction;
+export interface LlmExtractionEnvelopeAny {
+  extraction: unknown;
   evidence?: {
     /**
      * This interface was referenced by `undefined`'s JSON-Schema definition
@@ -1767,8 +1746,8 @@ export interface LlmExtractionEnvelopeBankStatementExtraction {
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "LlmExtractionEnvelope_InvoiceExtraction_".
  */
-export interface LlmExtractionEnvelopeInvoiceExtraction {
-  extraction: InvoiceExtraction;
+export interface LlmExtractionEnvelopeAny1 {
+  extraction: unknown;
   evidence?: {
     /**
      * This interface was referenced by `undefined`'s JSON-Schema definition
@@ -1947,7 +1926,7 @@ export interface PipelineState {
   document_id: string;
   user_id: string;
   config: RunConfigSnapshot;
-  source_artifact_id: string;
+  source_artifact_id?: string | null;
   classify?: ClassifyOutput | null;
   geometry?: GeometryOutput | null;
   extract?: ExtractOutput | null;

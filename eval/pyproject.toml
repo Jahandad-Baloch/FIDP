@@ -7,6 +7,7 @@ dependencies = [
     "fidp-contracts",
     "fidp-core",
     "reportlab>=4.0",   # For synthatic PDF generator
+    "types-reportlab>=5.0.0.20261008",
 ]
 
 [project.scripts]

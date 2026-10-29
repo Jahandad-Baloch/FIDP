@@ -2,18 +2,18 @@
 """FIDP FastAPI application entrypoint."""
 
 import logging
-from collections.abc import AsyncIterator
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, status
 from fastapi.middleware.cors import CORSMiddleware
 from fidp_contracts.views import HealthStatus
-from sqlalchemy import create_engine, text
+from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
-from sqlalchemy.orm import sessionmaker
 
-from .db import models  # noqa: F401 - ensures all models are registered on Base.metadata
+from .db import SessionLocal, engine, models  # noqa: F401 - registers tables on Base.metadata
 from .db.base import Base
+from .routers import documents, events, results, runs
 from .settings import get_settings
 
 logging.basicConfig(level=logging.INFO)
@@ -21,22 +21,12 @@ logger = logging.getLogger("fidp_api")
 
 settings = get_settings()
 
-# Synchronous database engine and sessionmaker
-engine = create_engine(
-    settings.database_url,
-    pool_pre_ping=True,
-    pool_size=10,
-    max_overflow=20,
-)
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-
 
 @asynccontextmanager
-async def lifespan(app: FastAPI) -> AsyncIterator[None]:
+async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     """Startup and shutdown lifecycle: ensures database tables exist."""
     logger.info("Initializing database schema...")
     try:
-        # Create tables if they do not exist (fulfills Milestone 1 empty stack boot)
         Base.metadata.create_all(bind=engine)
         logger.info("Database schema initialized successfully.")
     except Exception as exc:
@@ -62,6 +52,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# Router registration
+app.include_router(documents.router)
+app.include_router(results.router)
+app.include_router(events.router)
+app.include_router(runs.router)
 
 
 @app.get("/api/health", response_model=HealthStatus, status_code=status.HTTP_200_OK)

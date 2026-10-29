@@ -22,7 +22,8 @@ def _stmt(**over) -> BankStatementExtraction:
                         balance=Decimal("130.00")),
         ],
     }  # fmt: skip
-    return BankStatementExtraction(**(base | over))
+    extraction = BankStatementExtraction.model_validate(base | over)
+    return extraction
 
 
 def _by_id(report):

@@ -12,7 +12,7 @@ from fidp_contracts.evaluation import EvalRun
 from fidp_contracts.llm import LlmCallRecord, TokenUsage
 from fidp_contracts.pipeline.jobs import Job, JobPayload
 from fidp_contracts.pipeline.runs import PipelineNodeState, PipelineRun
-from fidp_contracts.results import Correction, ExtractionResult
+from fidp_contracts.results import Correction
 from fidp_contracts.settings import UserProfile, UserSettings
 from fidp_contracts.webhooks import WebhookDelivery, WebhookEndpoint
 from pydantic import BaseModel, TypeAdapter
@@ -80,14 +80,14 @@ _RESULT_JSON = {
 }
 
 
-def result_to_row(res: ExtractionResult) -> ResultRow:
+def result_to_row(res: AnyResult) -> ResultRow:
     d = res.model_dump(exclude={"corrections"} | _RESULT_JSON)
     d.update(res.model_dump(mode="json", include=_RESULT_JSON))
     d["document_type"] = res.document_type.value
     return ResultRow(**d)
 
 
-def corrections_to_rows(res: ExtractionResult) -> list[CorrectionRow]:
+def corrections_to_rows(res: AnyResult) -> list[CorrectionRow]:
     return [
         CorrectionRow(
             document_id=res.document_id,
@@ -102,9 +102,7 @@ def _jv(v):
     return TypeAdapter(object).dump_python(v, mode="json")
 
 
-def row_to_result(
-    row: ResultRow, corrections: list[CorrectionRow] | None = None
-) -> ExtractionResult:
+def row_to_result(row: ResultRow, corrections: list[CorrectionRow] | None = None) -> AnyResult:
     cols = (
         "result_id",
         "document_id",

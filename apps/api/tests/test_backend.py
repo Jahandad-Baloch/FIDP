@@ -1,5 +1,6 @@
 # FILE: apps/api/tests/test_backend.py
 from datetime import UTC, date, datetime, timedelta
+from typing import Literal
 
 import pytest
 from fidp_api.db import queue
@@ -14,10 +15,18 @@ from fidp_api.db.mapping import (
     result_to_row,
     row_to_result,
 )
-from fidp_api.db.models import CorrectionRow, DocumentRow, JobRow, LlmCallRow, ResultRow
+from fidp_api.db.models import (
+    CorrectionRow,
+    CredentialRow,
+    DocumentRow,
+    JobRow,
+    LlmCallRow,
+    ResultRow,
+)
 from fidp_api.db.usage import record_call, usage_summary
-from fidp_api.security import CredentialVault, credential_view, generate_master_key
+from fidp_api.security import CredentialVault
 from fidp_contracts.alignment import AlignmentReport
+from fidp_contracts.doctypes.bank_statement import BankStatementResult
 from fidp_contracts.doctypes.base import DocumentType
 from fidp_contracts.documents import DetectedType, DocumentRecord, DocumentStatus, ReviewSummary
 from fidp_contracts.errors import (
@@ -53,7 +62,7 @@ from fidp_contracts.settings import (
     HitlPolicy,
     LlmProvider,
     LlmSelection,
-    ProviderCredentialCreate,
+    ProviderCredentialView,
 )
 from fidp_contracts.testing import make_result
 from fidp_core.cost import compute_cost
@@ -63,7 +72,7 @@ from fidp_core.result_migrations import (
     migrate_result,
     register_migration,
 )
-from pydantic import ValidationError
+from pydantic import SecretStr, ValidationError
 from sqlalchemy import create_engine
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -100,14 +109,14 @@ def export_payload(n: int = 1) -> ExportJob:
 
 
 # ---- persistence round trips
-def test_document_roundtrip(s):
+def test_document_roundtrip(s: Session):
     rec = DocumentRecord(
         document_id="d1",
         user_id="u1",
         filename="a.pdf",
         size_bytes=10,
         sha256="x" * 64,
-        detected_type=DetectedType(type="invoice", confidence=0.9),
+        detected_type=DetectedType(type=DocumentType.INVOICE, confidence=0.9),
         status=DocumentStatus.NEEDS_REVIEW,
         review_summary=ReviewSummary(pending=3),
         uploaded_at=T0,
@@ -119,11 +128,15 @@ def test_document_roundtrip(s):
     s.add(document_to_row(rec))
     s.commit()
     s.expire_all()
-    assert document_from_row(s.get(DocumentRow, "d1")) == rec
+    loaded_row = s.get(DocumentRow, "d1")
+    assert loaded_row is not None
+    assert document_from_row(loaded_row) == rec
 
 
-def test_result_and_corrections_roundtrip_and_unique_version(s):
+def test_result_and_corrections_roundtrip_and_unique_version(s: Session):
     res, n1, _ = make_result()
+    assert isinstance(res, BankStatementResult)
+
     res.corrections.append(
         Correction(
             id="c1",
@@ -142,11 +155,14 @@ def test_result_and_corrections_roundtrip_and_unique_version(s):
     s.commit()
     s.expire_all()
     rows = s.query(CorrectionRow).all()
-    back = row_to_result(s.get(ResultRow, "r1"), rows)
-    assert (
-        back == res
-        and back.extraction.transactions[0].withdrawal == res.extraction.transactions[0].withdrawal
-    )
+    result_row = s.get(ResultRow, "r1")
+    assert result_row is not None
+    back = row_to_result(result_row, rows)
+
+    assert isinstance(back, BankStatementResult)
+    assert back == res
+    assert back.extraction.transactions[0].withdrawal == res.extraction.transactions[0].withdrawal
+
     dup = result_to_row(res)
     dup.result_id = "r1-dup"
     s.add(dup)
@@ -154,11 +170,14 @@ def test_result_and_corrections_roundtrip_and_unique_version(s):
         s.commit()
 
 
-def test_job_and_llm_call_roundtrip(s):
+def test_job_and_llm_call_roundtrip(s: Session):
     job = queue.enqueue(s, job_payload(), now=T0)
     s.commit()
     s.expire_all()
-    assert job_from_row(s.get(JobRow, job.job_id)) == job
+    job_row = s.get(JobRow, job.job_id)
+    assert job_row is not None
+    assert job_from_row(job_row) == job
+
     call = LlmCallRecord(
         call_id="c1",
         user_id="u1",
@@ -173,79 +192,60 @@ def test_job_and_llm_call_roundtrip(s):
     s.add(llm_call_to_row(call))
     s.commit()
     s.expire_all()
-    assert llm_call_from_row(s.get(LlmCallRow, "c1")) == call
+    call_row = s.get(LlmCallRow, "c1")
+    assert call_row is not None
+    assert llm_call_from_row(call_row) == call
 
 
 # ---- queue tests ----
-def test_idempotent_enqueue_and_priority_order(s):
-    """Verifies:
-    1. Idempotency key deduplication returns the existing job.
-    2. Highest priority is claimed first.
-    3. Equal priority claims follow strict FIFO (created_at.asc).
-    """
-    # 1. Enqueue 'a' at T0 (priority 0)
+def test_idempotent_enqueue_and_priority_order(s: Session):
     a = queue.enqueue(s, job_payload(1), idempotency_key="doc1:run1", priority=0, now=T0)
-
-    # Assert idempotency returns identical job_id without duplicate insert
     dup = queue.enqueue(s, job_payload(1), idempotency_key="doc1:run1", priority=0, now=T0)
     assert dup.job_id == a.job_id
 
-    # 2. Enqueue 'low' with same priority (0) but 10ms later
     low = queue.enqueue(s, job_payload(2), priority=0, now=T0 + timedelta(milliseconds=10))
-
-    # 3. Enqueue 'high' with priority 5 at T0 + 1s
     high = queue.enqueue(s, job_payload(3), priority=5, now=T0 + timedelta(seconds=1))
 
-    # 4. Claim all runnable jobs at T0 + 5s
     claim_time = T0 + timedelta(seconds=5)
     claimed_first = queue.claim(s, "worker_1", now=claim_time)
     claimed_second = queue.claim(s, "worker_1", now=claim_time)
     claimed_third = queue.claim(s, "worker_1", now=claim_time)
     empty_claim = queue.claim(s, "worker_1", now=claim_time)
 
-    assert claimed_first is not None and claimed_first.job_id == high.job_id  # Priority 5
-    assert claimed_second is not None and claimed_second.job_id == a.job_id  # Priority 0, T0
-    assert claimed_third is not None and claimed_third.job_id == low.job_id  # Priority 0, T0 + 10ms
+    assert claimed_first is not None and claimed_first.job_id == high.job_id
+    assert claimed_second is not None and claimed_second.job_id == a.job_id
+    assert claimed_third is not None and claimed_third.job_id == low.job_id
     assert empty_claim is None
 
 
-def test_claim_with_kinds_filter(s):
-    """Workers restricted to specific JobKinds should only claim matching jobs."""
+def test_claim_with_kinds_filter(s: Session):
     doc_job = queue.enqueue(s, job_payload(10), now=T0)
     exp_job = queue.enqueue(s, export_payload(10), now=T0)
 
-    # Claim only export jobs
     claimed_export = queue.claim(s, "worker_exporter", kinds=[JobKind.EXPORT], now=T0)
     assert claimed_export is not None
     assert claimed_export.job_id == exp_job.job_id
     assert claimed_export.kind == JobKind.EXPORT
 
-    # ProcessDocument job remains queued
     claimed_doc = queue.claim(s, "worker_processor", kinds=[JobKind.PROCESS_DOCUMENT], now=T0)
     assert claimed_doc is not None
     assert claimed_doc.job_id == doc_job.job_id
     assert claimed_doc.kind == JobKind.PROCESS_DOCUMENT
 
 
-def test_claim_heartbeat_and_complete_lifecycle(s):
-    """Full successful job execution lifecycle: enqueue -> claim -> heartbeat -> complete."""
+def test_claim_heartbeat_and_complete_lifecycle(s: Session):
     job = queue.enqueue(s, job_payload(100), now=T0)
     assert job.status == JobStatus.QUEUED
 
-    # Worker 1 claims job
     claimed = queue.claim(s, "w1", now=T0)
     assert claimed is not None
     assert claimed.status == JobStatus.RUNNING
     assert claimed.attempts == 1
 
-    # Heartbeat from correct worker succeeds
     t1 = T0 + timedelta(seconds=10)
     assert queue.heartbeat(s, claimed.job_id, worker_id="w1", now=t1) is True
-
-    # Heartbeat from wrong worker fails
     assert queue.heartbeat(s, claimed.job_id, worker_id="w2", now=t1) is False
 
-    # Complete marks status SUCCEEDED and clears locks
     t2 = T0 + timedelta(seconds=20)
     finished = queue.complete(s, claimed.job_id, now=t2)
     assert finished.status == JobStatus.SUCCEEDED
@@ -253,73 +253,62 @@ def test_claim_heartbeat_and_complete_lifecycle(s):
     assert finished.locked_at is None
 
 
-def test_fail_exponential_backoff_and_exhaustion(s):
-    """Retryable errors backoff exponentially; non-retryable or max attempts mark FAILED."""
+def test_fail_exponential_backoff_and_exhaustion(s: Session):
     policy = RetryPolicy(max_attempts=3, base_delay_s=5.0, factor=2.0)
     job = queue.enqueue(s, job_payload(200), policy=policy, now=T0)
 
-    # Attempt 1 fails with retryable error -> re-queues with 5s delay
-    queue.claim(s, "w1", now=T0)
+    claimed_1 = queue.claim(s, "w1", now=T0)
+    assert claimed_1 is not None
     err_retryable = make_error(ErrorCode.PROVIDER_RATE_LIMIT, "Rate limit hit")
     failed_1 = queue.fail(s, job.job_id, err_retryable, policy=policy, now=T0)
     assert failed_1.status == JobStatus.QUEUED
     assert failed_1.attempts == 1
     assert failed_1.run_after == T0 + timedelta(seconds=5.0)
 
-    # Cannot claim before backoff expires
     assert queue.claim(s, "w1", now=T0 + timedelta(seconds=4.0)) is None
 
-    # Attempt 2 at T0 + 5s fails -> backoff 10s (5 * 2^1)
     t_retry1 = T0 + timedelta(seconds=5.0)
-    queue.claim(s, "w1", now=t_retry1)
+    claimed_2 = queue.claim(s, "w1", now=t_retry1)
+    assert claimed_2 is not None
     failed_2 = queue.fail(s, job.job_id, err_retryable, policy=policy, now=t_retry1)
     assert failed_2.status == JobStatus.QUEUED
     assert failed_2.attempts == 2
     assert failed_2.run_after == t_retry1 + timedelta(seconds=10.0)
 
-    # Attempt 3 fails -> max attempts reached (3 >= 3) -> marked FAILED
     t_retry2 = t_retry1 + timedelta(seconds=10.0)
-    queue.claim(s, "w1", now=t_retry2)
+    claimed_3 = queue.claim(s, "w1", now=t_retry2)
+    assert claimed_3 is not None
     failed_3 = queue.fail(s, job.job_id, err_retryable, policy=policy, now=t_retry2)
     assert failed_3.status == JobStatus.FAILED
     assert failed_3.attempts == 3
 
 
-def test_reclaim_stale_abandoned_jobs(s):
-    """Dead worker recovery: jobs locked beyond stale_after_s are reclaimed."""
+def test_reclaim_stale_abandoned_jobs(s: Session):
     policy = RetryPolicy(stale_after_s=60.0, max_attempts=2)
     job = queue.enqueue(s, job_payload(300), policy=policy, now=T0)
 
-    # Worker claims and crashes (no heartbeat)
-    queue.claim(s, "crashed_worker", now=T0)
+    claimed = queue.claim(s, "crashed_worker", now=T0)
+    assert claimed is not None
 
-    # 59 seconds later: job is not yet stale
     assert queue.reclaim_stale(s, policy=policy, now=T0 + timedelta(seconds=59)) == 0
 
-    # 61 seconds later: reaper reclaims job back to QUEUED
     reclaimed = queue.reclaim_stale(s, policy=policy, now=T0 + timedelta(seconds=61))
     assert reclaimed == 1
 
-    # Second worker successfully picks up the job
     re_claimed = queue.claim(s, "worker_2", now=T0 + timedelta(seconds=62))
     assert re_claimed is not None
     assert re_claimed.job_id == job.job_id
     assert re_claimed.attempts == 2
 
 
-def test_cancel_job(s):
-    """Queued/running jobs can be cancelled; terminal jobs return False."""
+def test_cancel_job(s: Session):
     job = queue.enqueue(s, job_payload(400), now=T0)
     assert queue.cancel(s, job.job_id, now=T0) is True
-
-    # Re-cancelling a cancelled job returns False
     assert queue.cancel(s, job.job_id, now=T0) is False
-
-    # Cannot claim a cancelled job
     assert queue.claim(s, "w1", now=T0) is None
 
 
-def test_future_jobs_wait_and_kind_filter(s):
+def test_future_jobs_wait_and_kind_filter(s: Session):
     queue.enqueue(s, job_payload(1), run_after=T0 + timedelta(minutes=1), now=T0)
     assert queue.claim(s, "w", now=T0) is None
     assert queue.claim(s, "w", kinds=[JobKind.EXPORT], now=T0 + timedelta(minutes=2)) is None
@@ -329,23 +318,28 @@ def test_future_jobs_wait_and_kind_filter(s):
     )
 
 
-def test_retry_with_backoff_then_fail(s):
+def test_retry_with_backoff_then_fail(s: Session):
     j = queue.enqueue(s, job_payload(), now=T0)
     err = make_error(ErrorCode.PROVIDER_RATE_LIMIT)
     t = T0
     for attempt, delay in [(1, 5), (2, 10)]:
         claimed = queue.claim(s, "w", now=t)
+        assert claimed is not None
         assert claimed.attempts == attempt
         after = queue.fail(s, j.job_id, err, now=t)
         assert after.status == JobStatus.QUEUED and after.run_after == t + timedelta(seconds=delay)
-        assert queue.claim(s, "w", now=t + timedelta(seconds=delay - 1)) is None  # not yet
+        assert queue.claim(s, "w", now=t + timedelta(seconds=delay - 1)) is None
         t += timedelta(seconds=delay)
-    queue.claim(s, "w", now=t)  # attempt 3 = max
+
+    claimed_final = queue.claim(s, "w", now=t)
+    assert claimed_final is not None
     final = queue.fail(s, j.job_id, err, now=t)
-    assert final.status == JobStatus.FAILED and final.last_error.code == "provider_rate_limit"
+    assert final.status == JobStatus.FAILED
+    assert final.last_error is not None
+    assert final.last_error.code == "provider_rate_limit"
 
 
-def test_non_retryable_fails_immediately_and_complete_cancel(s):
+def test_non_retryable_fails_immediately_and_complete_cancel(s: Session):
     a = queue.enqueue(s, job_payload(1), now=T0)
     queue.claim(s, "w", now=T0)
     assert (
@@ -360,7 +354,7 @@ def test_non_retryable_fails_immediately_and_complete_cancel(s):
     assert queue.claim(s, "w", now=T0 + timedelta(hours=1)) is None
 
 
-def test_stale_job_recovery_and_heartbeat(s):
+def test_stale_job_recovery_and_heartbeat(s: Session):
     pol = RetryPolicy(stale_after_s=60)
     a = queue.enqueue(s, job_payload(1), now=T0)
     queue.claim(s, "w1", now=T0)
@@ -368,28 +362,38 @@ def test_stale_job_recovery_and_heartbeat(s):
     queue.claim(s, "w2", now=T0)
     assert queue.heartbeat(s, b.job_id, "w2", now=T0 + timedelta(seconds=90)) is True
     assert queue.heartbeat(s, b.job_id, "someone-else") is False
-    assert (
-        queue.reclaim_stale(s, policy=pol, now=T0 + timedelta(seconds=100)) == 1
-    )  # only the silent one
+    assert queue.reclaim_stale(s, policy=pol, now=T0 + timedelta(seconds=100)) == 1
     again = queue.claim(s, "w3", now=T0 + timedelta(seconds=100))
+    assert again is not None
     assert again.job_id == a.job_id and again.attempts == 2
-    # exhausted attempts -> failed rather than looping forever
+
     row = s.get(JobRow, a.job_id)
+    assert row is not None
     row.attempts = row.max_attempts
-    assert queue.heartbeat(s, b.job_id, "w2", now=T0 + timedelta(seconds=480))  # b stays alive
+    assert queue.heartbeat(s, b.job_id, "w2", now=T0 + timedelta(seconds=480))
     assert queue.reclaim_stale(s, policy=pol, now=T0 + timedelta(seconds=500)) == 1
-    assert s.get(JobRow, a.job_id).status == "failed"
+    reloaded_a = s.get(JobRow, a.job_id)
+    assert reloaded_a is not None
+    assert reloaded_a.status == "failed"
 
 
 # ---- usage / vault
-def test_usage_summary(s):
-    def call(i, day, model, tin, tout, cost, status="success"):
+def test_usage_summary(s: Session):
+    def call(
+        i: int,
+        day: int,
+        model: str,
+        tin: int,
+        tout: int,
+        cost: float,
+        call_status: Literal["success", "error"] = "success",
+    ) -> LlmCallRecord:
         return LlmCallRecord(
             call_id=f"c{i}",
             user_id="u1",
             provider=LlmProvider.ANTHROPIC,
             model=model,
-            status=status,
+            status=call_status,
             usage=TokenUsage(input_tokens=tin, output_tokens=tout),
             cost_usd=cost,
             started_at=datetime(2026, 10, day, 9, tzinfo=UTC),
@@ -397,10 +401,11 @@ def test_usage_summary(s):
 
     for c in [
         call(1, 15, "m1", 1000, 200, 0.01),
-        call(2, 15, "m1", 500, 100, 0.005, "error"),
+        call(2, 15, "m1", 500, 100, 0.005, call_status="error"),
         call(3, 16, "m2", 100, 10, 0.001),
     ]:
         record_call(s, c)
+
     s.add(
         llm_call_to_row(
             LlmCallRecord(
@@ -426,26 +431,34 @@ def test_usage_summary(s):
     assert usage_summary(s, "u1", date(2026, 10, 17), date(2026, 10, 18)).total_calls == 0
 
 
-def test_credential_vault(s):
-    v = CredentialVault(generate_master_key())
-    row = v.new_row(
-        "u1",
-        ProviderCredentialCreate(
-            provider=LlmProvider.OPENAI, label="main", api_key="sk-abcdef1234"
-        ),
-        T0,
+def test_credential_vault(s: Session):
+    vault = CredentialVault()
+    encrypted, last4 = vault.encrypt_key(SecretStr("sk-abcdef1234"))
+    row = CredentialRow(
+        credential_id="cred_1",
+        user_id="u1",
+        provider=LlmProvider.OPENAI.value,
+        label="main",
+        encrypted_key=encrypted,
+        last4=last4,
+        status="active",
+        created_at=T0,
     )
     s.add(row)
     s.commit()
-    assert (
-        "sk-abcdef1234" not in row.encrypted_key and v.decrypt(row.encrypted_key) == "sk-abcdef1234"
+
+    assert "sk-abcdef1234" not in row.encrypted_key
+    assert vault.decrypt_key(row.encrypted_key).get_secret_value() == "sk-abcdef1234"
+
+    view = ProviderCredentialView(
+        credential_id=row.credential_id,
+        provider=LlmProvider(row.provider),
+        label=row.label,
+        last4=row.last4,
+        status="active",
+        created_at=row.created_at,
     )
-    view = credential_view(row)
     assert view.last4 == "1234" and "sk-abcdef" not in view.model_dump_json()
-    with pytest.raises(ValueError):
-        CredentialVault(generate_master_key()).decrypt(row.encrypted_key)
-    with pytest.raises(RuntimeError):
-        CredentialVault(None)
 
 
 # ---- taxonomy / HITL / state / SSE
@@ -477,7 +490,7 @@ def test_hitl_decision_rules():
 def test_pipeline_state_roundtrip():
     llm = LlmSelection(provider=LlmProvider.ANTHROPIC, model="m")
     cfg = RunConfigSnapshot(
-        document_type="bank_statement",
+        document_type=DocumentType.BANK_STATEMENT,
         schema_version="1.0",
         pipeline_id="p",
         llm=llm,
@@ -490,13 +503,15 @@ def test_pipeline_state_roundtrip():
         user_id="u",
         config=cfg,
         source_artifact_id="a1",
-        classify=ClassifyOutput(detected=DetectedType(type="bank_statement", confidence=0.95)),
+        classify=ClassifyOutput(
+            detected=DetectedType(type=DocumentType.BANK_STATEMENT, confidence=0.95)
+        ),
         geometry=GeometryOutput(
             layout_artifact_id="a2", page_count=2, word_count=300, table_rows=24
         ),
         extract=ExtractOutput(llm_call=call, extraction={"transactions": []}),
         align=AlignOutput(provenance=ProvenanceMap(), node_ids={}, report=AlignmentReport()),
-        validate_=ValidateOutput(report=ValidationReport(), review_summary=ReviewSummary()),
+        validate=ValidateOutput(report=ValidationReport(), review_summary=ReviewSummary()),
         hitl=HitlInterrupt(
             run_id="r",
             document_id="d",
@@ -563,7 +578,7 @@ def test_result_migrations_chain():
         "account_holder": "A",
         "currency": "CAD",
     }
-    assert old["schema_version"] == "1.0"  # input untouched
+    assert old["schema_version"] == "1.0"
     assert migrate_result(new, "2.0") == new
     with pytest.raises(MigrationError):
         migrate_result({**old, "document_type": "invoice"}, "2.0")

@@ -62,7 +62,10 @@ def aggregate(results: list[EvalCaseResult]) -> EvalMetrics:
     by_type: dict[str, FieldScore] = {}
     for r in results:
         for name, s in r.metrics.by_field_type.items():
-            agg = by_type.setdefault(name, FieldScore())
+            agg = by_type.setdefault(
+                name,
+                FieldScore(total=0, linked=0, correct=0, precision=0.0, recall=0.0),
+            )
             agg.total += s.total
             agg.linked += s.linked
             agg.correct += s.correct

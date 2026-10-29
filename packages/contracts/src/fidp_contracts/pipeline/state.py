@@ -97,7 +97,7 @@ class PipelineState(Contract):
     document_id: str
     user_id: str
     config: RunConfigSnapshot
-    source_artifact_id: str
+    source_artifact_id: str | None = None
     classify: ClassifyOutput | None = None
     geometry: GeometryOutput | None = None
     extract: ExtractOutput | None = None

@@ -3,7 +3,7 @@
 **Project:** Financial Intelligent Document Processing (FIDP)  
 **Release Target:** v1.0 (Open-Core Self-Hosted Edition)  
 **Status Date:** Late October 2026  
-**Current Phase:** Transitioning from Milestone 1 & 2 Completion to Milestone 3 (Backend Pipeline Execution)
+**Current Phase:** Transitioning from Milestone 1, 2, & 3 Completion to reviewing the progress.
 
 ---
 
@@ -12,10 +12,11 @@
 FIDP is an open-core, self-hosted web application that extracts structured, schema-validated JSON from native financial PDFs (starting with bank statements and invoices) and establishes deterministic, word-level bidirectional provenance links back to source PDF coordinates.
 
 Development has successfully completed:
-1. **Milestone 1 (Contracts, Scaffolding & Container Stack):** Pydantic v2 schemas, automated JSON Schema and TypeScript generation, strict type-checking, multi-stage Docker builds, and a healthy 4-container Docker Compose stack running PostgreSQL 17.
+1. **Milestone 1 (Contracts, Scaffolding & Container Stack):** Pydantic v2 schemas, automated JSON Schema and TypeScript generation, strict type-checking, multi-stage Docker builds, CI workflows, and a healthy 4-container Docker Compose stack running PostgreSQL 17.
 2. **Milestone 2 (Geometry Index & Alignment Engine):** Word/line/segment layout extraction via `pdfplumber`, dynamic column role clustering, DP-based sequence row alignment, pointer-keyed provenance mapping, and deterministic validation (bank statements and invoices).
+3. **Milestone 3: Backend Pipeline** | Asynchronous intake, queue worker, LangGraph pipeline, SSE streaming, HITL gate. | **READY FOR EXECUTION** | Execution plan detailed. Worker harness and entrypoint scaffolding created. Next: Alembic migrations, local storage, and graph runner.
 
-The project is currently focused on **Milestone 3 (Backend Pipeline)**, assembling the standalone domain modules into an automated background workflow orchestrated by LangGraph and backed by a PostgreSQL `FOR UPDATE SKIP LOCKED` work queue.
+The project is currently focused on reviewing the progress, making necessary corrections, alignment between modules and running the tests.
 
 ---
 

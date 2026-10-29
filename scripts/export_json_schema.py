@@ -97,6 +97,7 @@ def generic_instances() -> list[tuple[str, Any]]:
 
     # Dynamically register LlmExtractionEnvelope for every registered document type plugin
     # (adding a plugin requires zero script modifications)
+
     for model_cls in EXTRACTION_MODELS.values():
         instances.append(
             (

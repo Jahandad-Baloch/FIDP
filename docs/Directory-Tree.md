@@ -1,4 +1,25 @@
-## Project Directory Tree
+# Project Progress & Development Status Report
+
+**Project:** Financial Intelligent Document Processing (FIDP)  
+**Release Target:** v1.0 (Open-Core Self-Hosted Edition)  
+**Status Date:** Late October 2026  
+**Current Phase:** Transitioning from Milestone 1, 2, & 3 Completion to reviewing the progress.
+
+---
+
+### 1. Executive Summary
+
+FIDP is an open-core, self-hosted web application that extracts structured, schema-validated JSON from native financial PDFs (starting with bank statements and invoices) and establishes deterministic, word-level bidirectional provenance links back to source PDF coordinates.
+
+Development has successfully completed:
+1. **Milestone 1 (Contracts, Scaffolding & Container Stack):** Pydantic v2 schemas, automated JSON Schema and TypeScript generation, strict type-checking, multi-stage Docker builds, CI workflows, and a healthy 4-container Docker Compose stack running PostgreSQL 17.
+2. **Milestone 2 (Geometry Index & Alignment Engine):** Word/line/segment layout extraction via `pdfplumber`, dynamic column role clustering, DP-based sequence row alignment, pointer-keyed provenance mapping, and deterministic validation (bank statements and invoices).
+3. **Milestone 3: Backend Pipeline** | Asynchronous intake, queue worker, LangGraph pipeline, SSE streaming, HITL gate. | **READY FOR EXECUTION** | Execution plan detailed. Worker harness and entrypoint scaffolding created. Next: Alembic migrations, local storage, and graph runner.
+
+The project is currently focused on reviewing the progress, making necessary corrections, alignment between modules and running the tests.
+
+## Directory Tree
+```
 ├── README.md
 ├── apps
 │   ├── api
@@ -9,6 +30,7 @@
 │   │   │   ├── env.py
 │   │   │   ├── script.py.mako
 │   │   │   └── versions
+│   │   │       └── 0001_initial_schema.py
 │   │   ├── pyproject.toml
 │   │   ├── src/fidp_api
 │   │   │   ├── __init__.py
@@ -18,16 +40,42 @@
 │   │   │   │   ├── mapping.py
 │   │   │   │   ├── models.py
 │   │   │   │   ├── queue.py
+│   │   │   │   ├── repositories
+│   │   │   │   │   ├── __init__.py
+│   │   │   │   │   ├── artifacts.py
+│   │   │   │   │   ├── documents.py
+│   │   │   │   │   └── results.py
+│   │   │   │   ├── session.py
 │   │   │   │   └── usage.py
+│   │   │   ├── dependencies.py
 │   │   │   ├── main.py
+│   │   │   ├── pipeline
+│   │   │   │   ├── audit.py
+│   │   │   │   ├── context.py
+│   │   │   │   ├── nodes.py
+│   │   │   │   └── runner.py
 │   │   │   ├── providers
 │   │   │   │   ├── __init__.py
-│   │   │   │   └── base.py
+│   │   │   │   ├── base.py
+│   │   │   │   ├── fake.py
+│   │   │   │   ├── openai_compatible.py
+│   │   │   │   └── retry.py
+│   │   │   ├── routers
+│   │   │   │   ├── documents.py
+│   │   │   │   ├── events.py
+│   │   │   │   ├── results.py
+│   │   │   │   └── runs.py
 │   │   │   ├── security.py
 │   │   │   ├── settings.py
+│   │   │   ├── storage.py
 │   │   │   └── worker.py
 │   │   └── tests
-│   │       └── test_backend.py
+│   │       ├── test_backend.py
+│   │       ├── test_m3_e2e.py
+│   │       ├── test_pipeline.py
+│   │       ├── test_providers.py
+│   │       ├── test_queue_resilience.py
+│   │       └── test_storage_and_repositories.py
 │   └── web
 │       ├── Dockerfile
 │       ├── README.md
@@ -42,9 +90,6 @@
 │       │   ├── App.css
 │       │   ├── App.tsx
 │       │   ├── assets
-│       │   │   ├── hero.png
-│       │   │   ├── react.svg
-│       │   │   └── vite.svg
 │       │   ├── components
 │       │   ├── index.css
 │       │   ├── lib
@@ -61,17 +106,9 @@
 │       ├── tsconfig.json
 │       ├── tsconfig.node.json
 │       └── vite.config.ts
-├── build
-│   ├── all-models.schema.json
-│   └── contracts.schema.json
+├── data/artifacts
 ├── docker-compose.yml
 ├── docs
-│   ├── Context-And-Navigation-Guide.md
-│   ├── Directory-Tree.md
-│   ├── Milestone-3-Backend-Pipeline.md
-│   ├── PRD-FIDP.md
-│   ├── Progress-And-Development-Status.md
-│   └── model_catalog.md
 ├── eval
 │   ├── pyproject.toml
 │   ├── src/fidp_eval
@@ -92,25 +129,12 @@
 │   │   ├── fixtures
 │   │   │   ├── private
 │   │   │   │   ├── bank_statement
-│   │   │   │   │   ├── June_2023_Statement.pdf
-│   │   │   │   │   └── May_2023_e-Statement.pdf
 │   │   │   │   └── invoices
-│   │   │   │       ├── Invoice-3266786091.pdf
-│   │   │   │       └── vfsglobal_receipt_page1.pdf
 │   │   │   └── public
 │   │   │       ├── bank_statement/digital
-│   │   │       │   ├── 19.jpg
-│   │   │       │   ├── 43.jpg
-│   │   │       │   ├── 7.jpg
-│   │   │       │   └── 72.jpg
 │   │   │       └── invoices
 │   │   │           ├── digital
-│   │   │           │   ├── amazon_invoice_fr.pdf
-│   │   │           │   └── pdf-invoice-sample.pdf
 │   │   │           └── scanned
-│   │   │               ├── 00009.png
-│   │   │               ├── 00011.jpg
-│   │   │               └── tax invoice 2.jpg
 │   │   ├── generated
 │   │   ├── pyproject.toml
 │   │   ├── src/fidp_contracts
@@ -139,6 +163,7 @@
 │   │   │   │   ├── runs.py
 │   │   │   │   └── state.py
 │   │   │   ├── provenance.py
+│   │   │   ├── py.typed
 │   │   │   ├── results.py
 │   │   │   ├── settings.py
 │   │   │   ├── testing.py
@@ -170,6 +195,7 @@
 │       │   │   └── layout_adapter.py
 │       │   ├── pipeline_catalog.py
 │       │   ├── pointers.py
+│       │   ├── py.typed
 │       │   ├── result_migrations.py
 │       │   ├── review.py
 │       │   ├── validation
@@ -191,4 +217,60 @@
 │   └── export_json_schema.py
 └── uv.lock
 
-51 directories, 146 files
+56 directories, 173 files
+```
+
+## UV fidp-workspace
+```
+├── fidp-api
+│   ├── alembic
+│   ├── anthropic
+│   ├── cryptography
+│   ├── fastapi
+│   ├── fidp-contracts
+│   ├── fidp-core
+│   ├── langgraph16
+│   ├── openai
+│   ├── psycopg[binary]
+│   ├── pydantic
+│   ├── pydantic-settings
+│   ├── python-multipart
+│   ├── sqlalchemy5
+│   ├── sse-starlette
+│   └── uvicorn[standard]
+├── fidp-contracts
+│   └── pydantic
+├── fidp-core
+│   ├── fidp-contracts
+│   ├── pdfplumber
+│   ├── pydantic
+│   └── rapidfuzz
+├── fidp-eval
+│   ├── fidp-contracts
+│   ├── fidp-core
+│   ├── reportlab1
+│   └── types-reportlab0.20261008
+├── import-linter (group: dev)
+│   ├── click
+│   ├── grimp
+│   ├── rich
+│   └── typing-extensions
+├── mypy0 (group: dev)
+│   ├── ast-serialize
+│   ├── librt
+│   ├── mypy-extensions
+│   ├── pathspec1
+│   └── typing-extensions
+├── pytest1 (group: dev)
+│   ├── iniconfig
+│   ├── packaging
+│   ├── pluggy
+│   └── pygments
+├── pytest-asyncio0 (group: dev)
+│   └── pytest
+└── ruff (group: dev)
+fidp-eval
+fidp-core
+fidp-contracts
+fidp-api
+```

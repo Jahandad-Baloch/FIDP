@@ -3,17 +3,38 @@
 
 import logging
 import signal
+import threading
 import time
 from typing import Any
 
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
+from fidp_contracts.common import new_id, utcnow
+from fidp_contracts.doctypes.base import DocumentType
+from fidp_contracts.documents import DocumentStatus
+from fidp_contracts.errors import ErrorCode, make_error
+from fidp_contracts.pipeline.jobs import (
+    Job,
+    JobKind,
+    JobStatus,
+    ProcessDocumentJob,
+)
+from fidp_contracts.pipeline.kinds import NodeStatus
+from fidp_contracts.pipeline.runs import RunConfigSnapshot
+from fidp_contracts.pipeline.state import PipelineState
+from fidp_contracts.settings import HitlPolicy, LlmProvider, LlmSelection
+from sqlalchemy import create_engine, select
+from sqlalchemy.orm import Session, sessionmaker
+
+from fidp_api.pipeline.runner import PipelineRunner
+from fidp_api.providers import FakeProvider, OpenAICompatibleAdapter
+from fidp_api.providers.base import ProviderRegistry
+from fidp_api.storage import LocalStorage, Storage
 
 from .db import (
     models,  # noqa: F401
     queue,
 )
 from .db.base import Base
+from .db.models import DocumentRow, RunRow
 from .settings import get_settings
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(name)s: %(message)s")
@@ -24,6 +45,34 @@ engine = create_engine(settings.database_url, pool_pre_ping=True)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 
 _running = True
+
+# Lazy registry and runner components
+_registry: ProviderRegistry | None = None
+_runner: PipelineRunner | None = None
+_storage: Storage | None = None
+
+
+def get_worker_registry() -> ProviderRegistry:
+    global _registry
+    if _registry is None:
+        _registry = ProviderRegistry()
+        _registry.register(FakeProvider())
+        _registry.register(OpenAICompatibleAdapter())
+    return _registry
+
+
+def get_worker_runner() -> PipelineRunner:
+    global _runner
+    if _runner is None:
+        _runner = PipelineRunner()
+    return _runner
+
+
+def get_worker_storage() -> Storage:
+    global _storage
+    if _storage is None:
+        _storage = LocalStorage(settings.storage_dir)
+    return _storage
 
 
 def _handle_signal(signum: int, frame: Any) -> None:
@@ -36,36 +85,180 @@ signal.signal(signal.SIGINT, _handle_signal)
 signal.signal(signal.SIGTERM, _handle_signal)
 
 
-def run_worker() -> None:
-    logger.info("FIDP Worker daemon started.")
+class HeartbeatThread(threading.Thread):
+    """Periodically sends heartbeats to refresh job lock in PostgreSQL."""
 
-    # Wait for tables to exist if API hasn't finished startup
+    def __init__(
+        self,
+        session_factory: sessionmaker[Session],
+        job_id: str,
+        worker_id: str,
+        interval_s: float,
+    ) -> None:
+        super().__init__(daemon=True)
+        self.session_factory = session_factory
+        self.job_id = job_id
+        self.worker_id = worker_id
+        self.interval_s = interval_s
+        self.stop_event = threading.Event()
+
+    def run(self) -> None:
+        while not self.stop_event.wait(self.interval_s):
+            try:
+                with self.session_factory() as session:
+                    ok = queue.heartbeat(session, self.job_id, self.worker_id)
+                    session.commit()
+                    if not ok:
+                        logger.warning(f"Heartbeat failed for job {self.job_id} (lease lost)")
+                        break
+            except Exception as exc:
+                logger.error(f"Error executing heartbeat for job {self.job_id}: {exc}")
+
+    def stop(self) -> None:
+        self.stop_event.set()
+
+
+def execute_process_document(
+    session: Session,
+    job: Job,
+    payload: ProcessDocumentJob,
+    storage: Storage | None = None,
+) -> None:
+    logger.info(
+        f"Processing document {payload.document_id} for user {payload.user_id} (run_id={payload.run_id})"
+    )
+
+    doc = (
+        session.execute(select(DocumentRow).where(DocumentRow.document_id == payload.document_id))
+        .scalars()
+        .one()
+    )
+
+    run = session.execute(select(RunRow).where(RunRow.run_id == payload.run_id)).scalars().first()
+
+    config = (
+        RunConfigSnapshot.model_validate(run.config)
+        if run
+        else RunConfigSnapshot(
+            document_type=DocumentType(doc.requested_type)
+            if doc.requested_type != "auto"
+            else DocumentType.BANK_STATEMENT,
+            schema_version="1.0",
+            pipeline_id="bank_statement.default",
+            llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini"),
+            hitl=HitlPolicy(),
+        )
+    )
+
+    initial_state = PipelineState(
+        run_id=payload.run_id,
+        document_id=payload.document_id,
+        user_id=payload.user_id,
+        config=config,
+        source_artifact_id=doc.source_artifact_id or "",
+    )
+
+    runner = get_worker_runner()
+    registry = get_worker_registry()
+    storage_inst = storage or get_worker_storage()
+
+    final_state = runner.run(
+        state=initial_state,
+        session=session,
+        storage=storage_inst,
+        providers=registry,
+    )
+
+    if run:
+        if final_state.error:
+            run.status = NodeStatus.FAILED.value
+            run.error = final_state.error.model_dump(mode="json")
+        elif final_state.hitl:
+            run.status = NodeStatus.WAITING_HUMAN.value
+        else:
+            run.status = NodeStatus.SUCCEEDED.value
+        run.finished_at = utcnow()
+        session.flush()
+
+
+def dispatch_job(
+    session_factory: sessionmaker[Session],
+    job: Job,
+    worker_id: str,
+    storage: Storage | None = None,
+) -> None:
+    """Dispatches a job with an active heartbeat thread and error recording."""
+    hb = HeartbeatThread(
+        session_factory=session_factory,
+        job_id=job.job_id,
+        worker_id=worker_id,
+        interval_s=min(settings.worker_heartbeat_interval_s, 10.0),
+    )
+    hb.start()
+
+    try:
+        with session_factory() as session:
+            if job.kind == JobKind.PROCESS_DOCUMENT:
+                assert isinstance(job.payload, ProcessDocumentJob)
+                execute_process_document(session, job, job.payload, storage=storage)
+            else:
+                logger.warning(f"Unhandled job kind: {job.kind.value}")
+
+            queue.complete(session, job.job_id)
+            session.commit()
+            logger.info(f"Job {job.job_id} completed successfully")
+    except Exception as exc:
+        logger.exception(f"Job {job.job_id} encountered execution error: {exc}")
+        # Preserve original error if present in state
+        api_err = getattr(exc, "api_error", None) or make_error(
+            ErrorCode.INTERNAL, message=str(exc)
+        )
+        with session_factory() as session:
+            updated_job = queue.fail(session, job.job_id, api_err)
+            if updated_job.status == JobStatus.FAILED:
+                doc = session.get(DocumentRow, job.payload.document_id)
+                if doc:
+                    doc.status = DocumentStatus.FAILED.value
+                    doc.error = api_err.model_dump(mode="json")
+                    doc.updated_at = utcnow()
+            session.commit()
+    finally:
+        hb.stop()
+        hb.join(timeout=1.0)
+
+
+def run_worker(worker_id: str | None = None) -> None:
+    worker_id = worker_id or new_id("worker")
+    logger.info(f"FIDP Worker daemon started. ID: {worker_id}")
+
     with SessionLocal() as session:
         Base.metadata.create_all(bind=engine)
-
-    worker_id = "worker-1"
 
     while _running:
         try:
             with SessionLocal() as session:
-                # Reclaim abandoned stale jobs
-                queue.reclaim_stale(session)
+                stale_count = queue.reclaim_stale(
+                    session, lease_duration_s=settings.worker_heartbeat_interval_s * 2
+                )
+                if stale_count:
+                    logger.info(f"Reclaimed {stale_count} stale job(s)")
                 session.commit()
 
-                # Attempt to claim runnable work
-                job = queue.claim(session, worker_id=worker_id)
+                job = queue.claim(
+                    session,
+                    worker_id=worker_id,
+                    lease_duration_s=settings.worker_heartbeat_interval_s * 2,
+                )
                 session.commit()
 
-                if job:
-                    logger.info(f"Claimed job {job.job_id} of kind {job.kind.value}")
-                    # Job execution will be connected in Milestone 3
-                    queue.complete(session, job_id=job.job_id)
-                    session.commit()
-                else:
-                    time.sleep(settings.worker_poll_interval_s)
+            if job:
+                logger.info(f"Claimed job {job.job_id} of kind {job.kind.value}")
+                dispatch_job(SessionLocal, job, worker_id)
+            else:
+                time.sleep(settings.worker_poll_interval_s)
         except Exception as exc:
             logger.error(f"Worker iteration error: {exc}")
-            time.sleep(2.0)
+            time.sleep(settings.worker_poll_interval_s)
 
     logger.info("Worker daemon stopped.")
 

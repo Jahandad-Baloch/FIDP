@@ -63,7 +63,7 @@ class FieldScore(Contract):
 class EvalFailure(Contract):
     pointer: JsonPointer
     kind: Literal["wrong_link", "missed_link", "wrong_value", "spurious_link"]
-    iou: float | None = Field(None, ge=0.0, le=1.0)
+    iou: float | None = Field(default=None, ge=0.0, le=1.0)
     detail: str | None = None
 
 
@@ -75,7 +75,7 @@ class EvalMetrics(Contract):
         None, ge=0.0, le=1.0
     )  # None when the oracle extraction was used
     mean_iou: float = Field(0.0, ge=0.0, le=1.0)
-    row_match_rate: float | None = Field(None, ge=0.0, le=1.0)
+    row_match_rate: float | None = Field(default=None, ge=0.0, le=1.0)
     by_field_type: dict[str, FieldScore] = {}
 
 

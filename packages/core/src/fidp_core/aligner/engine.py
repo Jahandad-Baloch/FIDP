@@ -6,9 +6,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from fidp_contracts.alignment import AlignerConfig, AlignmentReport, FieldTypeStats, LayoutProfile
-from fidp_contracts.common import new_node_id
+from fidp_contracts.common import NodeId, new_node_id
 from fidp_contracts.layout import LayoutIndex
-from fidp_contracts.provenance import Link, LinkStatus, ProvenanceMap, Span
+from fidp_contracts.provenance import Candidate, Link, LinkStatus, ProvenanceMap, Span
 from fidp_contracts.results import FieldMeta, FieldSource
 
 from ..pointers import get_ptr, iter_leaves
@@ -126,7 +126,7 @@ def align_document(
             )
             continue
         r = align_scalar(view, s, v, cfg, _evidence_for(evidence, s.pointer))
-        links[s.pointer] = scalar_link(view, nid(s.pointer), r, evidence, s.pointer)
+        links[s.pointer] = scalar_link(view, nid(s.pointer), r, evidence, s.pointer, cfg)
     timings["scalars"] = (time.perf_counter() - t2) * 1000
 
     prov = ProvenanceMap(links=links).recompute_stats()
@@ -139,20 +139,41 @@ def align_document(
     return AlignmentOutput(prov, {p: node_ids[p] for p in links}, report)
 
 
-def scalar_link(view, node_id, r, evidence, pointer) -> Link:
-    kw = dict(
-        node_id=node_id,
-        confidence=r.confidence,
-        note=r.note,
-        evidence_line_ids=sorted(_evidence_for(evidence, pointer)),
-    )
+def scalar_link(
+    view,
+    node_id: NodeId,
+    r,
+    evidence,
+    pointer: str,
+    cfg: AlignerConfig,
+) -> Link:
+    evidence_line_ids = sorted(_evidence_for(evidence, pointer))
+
     if r.status == LinkStatus.AMBIGUOUS:
-        cands = [sp for wids in r.candidates for sp in view.spans_for(wids)[:1]]
+        cands = [Candidate(spans=view.spans_for(wids)) for wids in r.candidates]
         if len(cands) >= 2:
-            return Link(status=LinkStatus.AMBIGUOUS, candidates=cands, **kw)
-        r.status = LinkStatus.FUZZY
-        r.word_ids = r.candidates[0]
-    return Link(status=r.status, spans=_spans(view, r.word_ids), **kw)
+            return Link(
+                node_id=node_id,
+                status=LinkStatus.AMBIGUOUS,
+                confidence=r.confidence,
+                note=r.note,
+                evidence_line_ids=evidence_line_ids,
+                candidates=cands[: cfg.max_ambiguous_candidates],
+            )
+        if r.candidates:
+            r.status = LinkStatus.FUZZY
+            r.word_ids = r.candidates[0]
+        else:
+            r.status = LinkStatus.UNLINKED
+
+    return Link(
+        node_id=node_id,
+        status=r.status,
+        confidence=r.confidence,
+        spans=_spans(view, r.word_ids),
+        note=r.note,
+        evidence_line_ids=evidence_line_ids,
+    )
 
 
 def _report(

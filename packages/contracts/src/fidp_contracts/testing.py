@@ -4,8 +4,10 @@
 from datetime import UTC, date, datetime
 from decimal import Decimal
 
+from fidp_contracts.doctypes.registry import AnyResult
+
 from .common import new_node_id
-from .doctypes.bank_statement import BankStatementExtraction, BankStatementResult, Transaction
+from .doctypes.bank_statement import BankStatementExtraction, Transaction
 from .documents import DocumentRecord
 from .provenance import Link, LinkStatus, ProvenanceMap, Span
 from .results import DocumentInfo, FieldMeta
@@ -22,7 +24,7 @@ def make_llm_selection(**over) -> LlmSelection:
 
 def make_document_record(**over) -> DocumentRecord:
     """A minimal queued-document record; override any field."""
-    base = {
+    base: dict[str, object] = {
         "document_id": "d1",
         "user_id": "u1",
         "filename": "a.pdf",
@@ -31,17 +33,19 @@ def make_document_record(**over) -> DocumentRecord:
         "uploaded_at": NOW,
         "updated_at": NOW,
     }
-    return DocumentRecord(**(base | over))
+    return DocumentRecord.model_validate(base | over)
 
 
-def make_result(**over) -> tuple[BankStatementResult, str, str]:
+def make_result(**over) -> tuple[AnyResult, str, str]:
     """A one-transaction bank-statement result; returns (result, node_id_1, node_id_2).
 
     n1 is the linked, low-confidence withdrawal; n2 is the unlinked, high-confidence balance.
     """
+    from .doctypes.bank_statement import BankStatementResult
+
     n1, n2 = new_node_id(), new_node_id()
     span = Span(page=1, word_ids=["p1w1"], rects=[(10, 10, 50, 20)])
-    base = {
+    base: dict[str, object] = {
         "result_id": "r1",
         "document_id": "d1",
         "run_id": "run1",
@@ -74,4 +78,5 @@ def make_result(**over) -> tuple[BankStatementResult, str, str]:
             }
         ),
     }
-    return BankStatementResult(**(base | over)), n1, n2
+    result = BankStatementResult.model_validate(base | over)
+    return result, n1, n2

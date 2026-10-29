@@ -3,11 +3,13 @@
 
 from datetime import datetime
 from enum import StrEnum
-from typing import Annotated, Any, Literal
+from typing import Annotated, Any, Literal, TypeVar
 
 from pydantic import Field
 
 from ..common import ApiError, Contract
+
+PayloadT = TypeVar("PayloadT", bound="JobPayload", default="JobPayload")
 
 
 class JobStatus(StrEnum):
@@ -65,12 +67,12 @@ JobPayload = Annotated[
 ]
 
 
-class Job(Contract):
+class Job[PayloadT: JobPayload](Contract):
     job_id: str
     kind: JobKind
     status: JobStatus = JobStatus.QUEUED
     priority: int = 0
-    payload: JobPayload
+    payload: PayloadT
     idempotency_key: str | None = None
     attempts: int = 0
     max_attempts: int = 3

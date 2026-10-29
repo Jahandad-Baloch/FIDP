@@ -33,8 +33,11 @@ def compute_review_items(result: ExtractionResult, policy: HitlPolicy) -> list[R
         for check in result.validation.checks:
             if check.status == CheckStatus.FAILED:
                 for ptr in check.pointers:
-                    meta = result.field_meta.get(ptr)
-                    if meta and meta.review_state in (ReviewState.CONFIRMED, ReviewState.EDITED):
+                    meta_check = result.field_meta.get(ptr)
+                    if meta_check and meta_check.review_state in (
+                        ReviewState.CONFIRMED,
+                        ReviewState.EDITED,
+                    ):
                         continue
                     add(ptr, ReviewReason.FAILED_CHECK)
 

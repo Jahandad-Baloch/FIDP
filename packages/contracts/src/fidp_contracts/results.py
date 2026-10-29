@@ -3,16 +3,11 @@
 
 from datetime import date, datetime
 from enum import StrEnum
-from typing import Generic, TypeVar
 
 from pydantic import BaseModel, model_validator
 
 from .common import Confidence, Contract, CurrencyCode, JsonPointer, NodeId
-from .doctypes import DocumentType
 from .provenance import ProvenanceMap
-
-DocTypeT = TypeVar("DocTypeT", bound=DocumentType, default=DocumentType)
-PayloadT = TypeVar("PayloadT", bound=BaseModel)
 
 
 class DocumentInfo(Contract):
@@ -114,16 +109,16 @@ class Approval(Contract):
     at: datetime | None = None
 
 
-class ExtractionResult(Contract, Generic[PayloadT, DocTypeT]):
+class ExtractionResult[PayloadT: BaseModel, DocTypeT](Contract):
     result_id: str
     document_id: str
     run_id: str
-    version: int  # optimistic-concurrency token
+    version: int
     parent_version: int | None = None
     document_type: DocTypeT
     schema_version: str
     created_at: datetime
-    created_by: str  # user_id or "system"
+    created_by: str
 
     document_info: DocumentInfo
     extraction: PayloadT

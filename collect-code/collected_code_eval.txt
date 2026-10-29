@@ -1,0 +1,1114 @@
+
+
+# FILE: eval/tests/test_geometry_index.py
+"""Geometry index against the synthetic statement's known ground truth.
+
+Lives in eval (not core) because it needs the PDF generator, and core must not import eval.
+"""
+
+from decimal import Decimal
+
+import pytest
+from fidp_core.geometry.geometry_index import GeometryIndex
+from fidp_eval.synthetic.statement import expected_rows, make_pdf
+
+
+@pytest.fixture(scope="module")
+def ix(tmp_path_factory) -> GeometryIndex:
+    pdf = tmp_path_factory.mktemp("pdf") / "synthetic_statement.pdf"
+    make_pdf(str(pdf))
+    return GeometryIndex.build(str(pdf))
+
+
+def test_rows_match_ground_truth(ix):
+    truth = expected_rows()
+    assert len(ix.rows) == len(truth)
+    for r, (kind, w, d, b) in zip(ix.rows, truth, strict=True):
+        assert r.kind == kind, r.id
+        assert r.values.get("withdrawn") == w, (r.id, "withdrawn")
+        assert r.values.get("deposited") == d, (r.id, "deposited")
+        assert Decimal(r.values["balance"]) == Decimal(b), (r.id, "balance")
+
+
+def test_checks_pass(ix):
+    assert ix.checks["balance_chain_failures"] == []
+    assert ix.checks["summary_withdrawals_match"]
+    assert ix.checks["summary_deposits_match"]
+
+
+def test_multiline_description_has_one_rect_per_line(ix):
+    assert len(ix.rows[1].cells["desc"].rects) == 2
+
+
+def test_duplicate_amounts_map_to_distinct_rows(ix):
+    ones = [
+        r.id
+        for r in ix.rows
+        if r.values.get("withdrawn") == "1.00" or r.values.get("deposited") == "1.00"
+    ]
+    assert len(set(ones)) == len(ones) == 6
+
+
+def test_side_by_side_blocks_stay_separate_segments(ix):
+    acct = [s for s in ix.segments if s.text == "Your account number:"]
+    line_ids = [ln.id for ln in ix.lines]
+    assert acct
+    assert len(ix.lines[line_ids.index(acct[0].line)].seg_ids) == 2
+
+
+def test_pdf_to_data_hit_test(ix):
+    wid = ix.rows[3].cells["withdrawn"].word_ids[0]  # May 1 Withdrawal, 1,300.00
+    wd = ix.word(wid)
+    hit = ix.hit_test(wd.page, (wd.x0 + wd.x1) / 2, (wd.top + wd.bottom) / 2)
+    assert hit is not None
+    assert hit.id == wid
+    assert hit.ref == ix.rows[3].id  # Updated from hit.row to hit.ref
+    assert hit.role == "withdrawn"
+    assert ix.row_at(wd.page, wd.top + 1).id == ix.rows[3].id
+
+
+def test_data_to_pdf_spans(ix):
+    spans = ix.spans_for(ix.rows[1].cells["desc"].word_ids)
+    assert spans
+    assert "word_ids" in spans[0]  # Verifies snake_case word_ids (Issue A)
+    assert "wordIds" not in spans[0]
+
+
+def test_word_region_taxonomy(ix):
+    valid_regions = {"other", "furniture", "table_header", "table", "label", "value"}
+    regions_found = {w.region for w in ix.words}
+    assert regions_found.issubset(valid_regions)
+    assert "header" not in regions_found  # Verifies Issue B
+
+
+def test_label_values_have_ref_and_id(ix):
+    assert len(ix.label_values) > 0
+    kv = ix.label_values[0]
+    assert "id" in kv
+    val_word = ix.word(kv["value_word_ids"][0])
+    assert val_word.ref == kv["id"]  # Verifies Issue C
+    assert val_word.region == "value"
+
+
+
+
+# FILE: eval/tests/test_aligner_e2e.py
+import random
+import time
+from datetime import UTC, datetime
+
+import pytest
+from fidp_contracts.alignment import ManualLinkRequest, RealignRequest
+from fidp_contracts.doctypes.bank_statement import BankStatementExtraction, BankStatementResult
+from fidp_contracts.provenance import LinkStatus
+from fidp_contracts.results import DocumentInfo
+from fidp_core.aligner import align_document, build_field_meta, make_manual_link, realign
+from fidp_core.aligner.rows import monotone_match
+from fidp_core.doctypes import BANK_STATEMENT_PROFILE as PROFILE
+from fidp_core.geometry.geometry_index import GeometryIndex
+from fidp_core.geometry.layout_adapter import layout_from_geometry_dict
+from fidp_eval.synthetic.statement import P1, P2, make_pdf
+
+MONTH = {"Apr": 4, "May": 5}
+
+
+def _dec(s):
+    return s.replace(",", "") if s else None
+
+
+def build_extraction():
+    txns = []
+    for d, desc, cont, w, dep, bal in P1 + P2:
+        mon, day = d.split()
+        txns.append(
+            {
+                "date": f"2023-{MONTH[mon]:02d}-{int(day):02d}",
+                "description": " ".join([desc, *cont]),
+                "withdrawal": _dec(w),
+                "deposit": _dec(dep),
+                "balance": _dec(bal),
+            }
+        )
+    return {
+        "institution": "Scotiabank",
+        "account_holder": "MR JAHANDAD JAHANDAD",
+        "account_number_masked": "90266 03346 85",
+        "currency": "CAD",
+        "period_start": "2023-04-18",
+        "period_end": "2023-05-17",
+        "opening_balance": "2620.34",
+        "closing_balance": "965.17",
+        "total_withdrawals": "3028.27",
+        "total_deposits": "1373.10",
+        "transactions": txns,
+    }
+
+
+@pytest.fixture(scope="module")
+def layout(tmp_path_factory):
+    d = tmp_path_factory.mktemp("pdf")
+    make_pdf(str(d / "s.pdf"))
+    return layout_from_geometry_dict(GeometryIndex.build(str(d / "s.pdf")).to_dict())
+
+
+@pytest.fixture(scope="module")
+def base(layout):
+    return align_document(layout, build_extraction(), PROFILE)
+
+
+def txn_rows(layout):
+    return [r for r in layout.tables[0].rows if r.kind == "txn"]
+
+
+def st(out, p):
+    return out.provenance.links[p].status
+
+
+# ---- happy path
+def test_perfect_extraction_links_every_transaction_field(layout, base):
+    links = base.provenance.links
+    rows = txn_rows(layout)
+    assert len(rows) == 22
+    # duplicate amounts (many 1.00 / 20.00) each map to their own row, in order
+    assert [links[f"/transactions/{i}"].anchor_id for i in range(22)] == [r.id for r in rows]
+    for i, t in enumerate(build_extraction()["transactions"]):
+        for f, v in t.items():
+            if v is not None:
+                assert st(base, f"/transactions/{i}/{f}") == LinkStatus.EXACT, (i, f)
+    assert base.report.unmatched_items == [] and base.report.missing_rows == []
+    assert base.report.rows_matched == 22 and base.report.json_items == 22
+
+
+def test_field_links_point_at_the_right_cells(layout, base):
+    rows = txn_rows(layout)
+    link = base.provenance.links["/transactions/2/withdrawal"]  # May 1, 1,300.00
+    cell_words = rows[2].cells["withdrawn"].word_ids
+    assert link.spans[0].word_ids == cell_words and link.anchor_id == rows[2].id
+    desc = base.provenance.links["/transactions/1/description"]  # wrapped, two lines
+    assert len(desc.spans[0].rects) == 2
+
+
+def test_twin_rows_are_flagged_and_capped(base):
+    for i in (17, 19, 18, 20):  # identical May 16 rows
+        link = base.provenance.links[f"/transactions/{i}"]
+        assert "identical rows" in (link.note or "")
+        assert base.provenance.links[f"/transactions/{i}/balance"].confidence <= 0.9
+    assert base.provenance.links["/transactions/3/balance"].confidence > 0.97
+
+
+def test_scalars(layout, base):
+    L = base.provenance.links
+    assert (
+        st(base, "/opening_balance") == LinkStatus.EXACT
+        and st(base, "/closing_balance") == LinkStatus.EXACT
+    )
+    # closing balance resolves to the summary block, not the table's running balance or closing row
+    w = layout.words[[x.id for x in layout.words].index(L["/closing_balance"].spans[0].word_ids[0])]
+    assert w.region == "value" and w.page == 1
+    assert w.ref is not None and w.ref.startswith("p1kv")  # Verifies key-value word association
+    assert (
+        st(base, "/total_withdrawals") == LinkStatus.EXACT
+        and st(base, "/total_deposits") == LinkStatus.EXACT
+    )
+    assert (
+        st(base, "/account_holder") == LinkStatus.EXACT and L["/account_holder"].spans[0].page == 1
+    )
+    assert st(base, "/account_number_masked") == LinkStatus.EXACT
+    assert (
+        st(base, "/period_start") == LinkStatus.EXACT
+        and st(base, "/period_end") == LinkStatus.EXACT
+    )
+    assert st(base, "/currency") == LinkStatus.DERIVED
+    assert st(base, "/institution") == LinkStatus.FUZZY  # only "www.scotiabank.com" printed
+
+
+def test_report_and_contract_integration(base):
+    r = base.report
+    assert r.total_nodes == len(base.provenance.links) and r.coverage == 1.0
+    assert r.untracked_pointers == []
+    assert r.by_field_type["amount"].exact > 0 and r.by_field_type["object"].total == 22
+    # provenance + node ids + field meta satisfy the ExtractionResult cross-checks
+    res = BankStatementResult(
+        result_id="r",
+        document_id="d",
+        run_id="x",
+        version=1,
+        schema_version="1.0",
+        created_at=datetime.now(UTC),
+        created_by="system",
+        document_info=DocumentInfo(),
+        extraction=BankStatementExtraction.model_validate(build_extraction()),
+        node_ids=base.node_ids,
+        provenance=base.provenance,
+        field_meta=build_field_meta(base),
+    )
+    assert BankStatementResult.model_validate_json(res.model_dump_json()) == res
+
+
+def test_node_ids_are_stable_on_realignment(layout, base):
+    again = align_document(layout, build_extraction(), PROFILE, existing_node_ids=base.node_ids)
+    assert again.node_ids == base.node_ids
+
+
+# ---- LLM mistakes
+def test_hallucinated_balance_is_flagged_not_hidden(layout):
+    ex = build_extraction()
+    ex["transactions"][5]["balance"] = "9999.99"
+    out = align_document(layout, ex, PROFILE)
+    link = out.provenance.links["/transactions/5/balance"]
+    assert (
+        link.status == LinkStatus.FUZZY and link.confidence < 0.5 and "pdf='1,154.04'" in link.note
+    )
+    assert st(out, "/transactions/5/withdrawal") == LinkStatus.EXACT  # rest of the row still linked
+    assert st(out, "/transactions/6/balance") == LinkStatus.EXACT
+
+
+def test_closing_balance_mismatch_points_at_summary_value(layout):
+    ex = build_extraction()
+    ex["closing_balance"] = "111.11"
+    out = align_document(layout, ex, PROFILE)
+    link = out.provenance.links["/closing_balance"]
+    assert link.status == LinkStatus.FUZZY and "pdf=965.17" in link.note and link.spans
+
+
+def test_omitted_transaction_shows_as_missing_row(layout):
+    ex = build_extraction()
+    del ex["transactions"][4]
+    out = align_document(layout, ex, PROFILE)
+    assert out.report.missing_rows == [txn_rows(layout)[4].id]
+    assert out.report.unmatched_items == []
+    rows = txn_rows(layout)
+    assert out.provenance.links["/transactions/4"].anchor_id == rows[5].id  # sequence realigned
+
+
+def test_fabricated_transaction_is_unlinked(layout):
+    ex = build_extraction()
+    ex["transactions"].insert(
+        7,
+        {
+            "date": "2023-05-02",
+            "description": "Totally Invented Co",
+            "withdrawal": "77.77",
+            "deposit": None,
+            "balance": "1000.00",
+        },
+    )
+    out = align_document(layout, ex, PROFILE)
+    assert out.report.unmatched_items == ["/transactions/7"]
+    assert (
+        st(out, "/transactions/7") == LinkStatus.UNLINKED
+        and st(out, "/transactions/7/withdrawal") == LinkStatus.UNLINKED
+    )
+    rows = txn_rows(layout)
+    assert out.provenance.links["/transactions/8"].anchor_id == rows[7].id
+
+
+def test_withdrawal_deposit_swap_is_detected(layout):
+    ex = build_extraction()
+    t = ex["transactions"][0]
+    t["withdrawal"], t["deposit"] = None, "344.22"
+    out = align_document(layout, ex, PROFILE)
+    link = out.provenance.links["/transactions/0/deposit"]
+    assert link.status == LinkStatus.FUZZY and "column swap" in link.note and link.spans
+    assert out.provenance.links["/transactions/0"].anchor_id == txn_rows(layout)[0].id
+
+
+def test_reordered_items_still_find_their_rows(layout):
+    ex = build_extraction()
+    ex["transactions"][2], ex["transactions"][3] = ex["transactions"][3], ex["transactions"][2]
+    out = align_document(layout, ex, PROFILE)
+    rows = txn_rows(layout)
+    assert out.provenance.links["/transactions/2"].anchor_id == rows[3].id
+    assert out.provenance.links["/transactions/3"].anchor_id == rows[2].id
+    notes = [out.provenance.links[f"/transactions/{i}"].note or "" for i in (2, 3)]
+    assert any("out of order" in n for n in notes)
+
+
+def test_evidence_prior_does_not_override_the_data(layout):
+    ex = build_extraction()
+    rows = txn_rows(layout)
+    bad = {"/transactions/0": [rows[10].line_ids[0]]}  # wrong hint
+    out = align_document(layout, ex, PROFILE, evidence=bad)
+    assert out.provenance.links["/transactions/0"].anchor_id == rows[0].id
+
+
+# ---- realign / manual
+def test_realign_edit_moves_link_to_matching_cell(layout, base):
+    prev = base.provenance.links["/transactions/0/withdrawal"]
+    r = realign(
+        layout,
+        PROFILE,
+        RealignRequest(pointer="/transactions/0/withdrawal", value="500.00", prev_link=prev),
+        prev.node_id,
+    )
+    assert r.link.status == LinkStatus.EXACT and r.scope == "page"
+    assert r.link.anchor_id == txn_rows(layout)[3].id
+
+
+def test_realign_unchanged_value_stays_on_row(layout, base):
+    prev = base.provenance.links["/transactions/0/withdrawal"]
+    r = realign(
+        layout,
+        PROFILE,
+        RealignRequest(pointer="/transactions/0/withdrawal", value="344.22", prev_link=prev),
+        prev.node_id,
+    )
+    assert r.scope == "row" and r.link.status == LinkStatus.EXACT
+
+
+def test_realign_value_not_in_document_keeps_old_cell_for_comparison(layout, base):
+    prev = base.provenance.links["/transactions/0/withdrawal"]
+    r = realign(
+        layout,
+        PROFILE,
+        RealignRequest(pointer="/transactions/0/withdrawal", value="123.45", prev_link=prev),
+        prev.node_id,
+    )
+    assert r.link.status == LinkStatus.FUZZY and "differs" in r.link.note and r.link.spans
+
+
+def test_realign_scalar_and_manual_link(layout, base):
+    r = realign(
+        layout, PROFILE, RealignRequest(pointer="/closing_balance", value="2620.34"), "n_00000000aa"
+    )
+    assert r.link.status in (LinkStatus.EXACT, LinkStatus.FUZZY, LinkStatus.AMBIGUOUS)
+    cell = txn_rows(layout)[1].cells["desc"]
+    link = make_manual_link(
+        layout,
+        ManualLinkRequest(pointer="/transactions/1/description", word_ids=cell.word_ids),
+        "n_00000000bb",
+    )
+    assert (
+        link.status == LinkStatus.MANUAL
+        and link.method == "manual"
+        and len(link.spans[0].rects) == 2
+    )
+    with pytest.raises(ValueError):
+        make_manual_link(layout, ManualLinkRequest(pointer="/x", word_ids=["nope"]), "n_00000000cc")
+
+
+# ---- scale
+def test_dp_scales_to_large_statements():
+    n = 600
+    random.seed(1)
+    S = [[random.random() * 0.5 for _ in range(n)] for _ in range(n)]
+    for i in range(n):
+        S[i][i] = 1.0
+    t = time.perf_counter()
+    pairs = monotone_match(S, 0.55)
+    assert pairs == {i: i for i in range(n)} and time.perf_counter() - t < 5
+
+
+
+
+# FILE: eval/src/fidp_eval/report.py
+"""Markdown report for an evaluation run."""
+
+from fidp_contracts.evaluation import EvalRun
+
+
+def render_markdown(run: EvalRun) -> str:
+    """Summary line, aggregate metrics and a per-field-type table."""
+    a = run.aggregate
+    lines = [
+        f"### Evaluation `{run.run_id}` on `{run.dataset_id}` "
+        f"({len(run.cases)} documents, IoU >= {run.iou_threshold})",
+        "",
+        f"Link precision **{a.link_precision:.1%}** · recall **{a.link_recall:.1%}** · "
+        f"coverage **{a.coverage:.1%}** · mean IoU **{a.mean_iou:.2f}**",
+    ]
+    if a.extraction_accuracy is not None:
+        lines.append(f"Extraction accuracy **{a.extraction_accuracy:.1%}**")
+    lines += [
+        "",
+        "| Field type | Links | Linked | Correct | Precision | Recall |",
+        "|---|---|---|---|---|---|",
+    ]
+    for name, s in sorted(a.by_field_type.items()):
+        cells = [name, s.total, s.linked, s.correct, f"{s.precision:.1%}", f"{s.recall:.1%}"]
+        lines.append("| " + " | ".join(map(str, cells)) + " |")
+    return "\n".join(lines) + "\n"
+
+
+
+
+# FILE: eval/src/fidp_eval/score.py
+"""Scoring for the evaluation harness: does each JSON value link to the right place in the PDF?"""
+
+from fidp_contracts.alignment import LayoutProfile
+from fidp_contracts.common import Rect
+from fidp_contracts.evaluation import EvalFailure, EvalMetrics, FieldScore, GroundTruth
+from fidp_contracts.provenance import LinkStatus, ProvenanceMap
+from fidp_core.pointers import get_ptr, iter_leaves
+
+USABLE = {LinkStatus.EXACT, LinkStatus.FUZZY, LinkStatus.MANUAL}
+
+
+def rect_inter(a: Rect, b: Rect) -> float:
+    """Overlap area of two rects."""
+    return max(0.0, min(a[2], b[2]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[1], b[1]))
+
+
+def area(r: Rect) -> float:
+    """Area of a rect."""
+    return max(0.0, r[2] - r[0]) * max(0.0, r[3] - r[1])
+
+
+def rects_iou(a: list[Rect], b: list[Rect]) -> float:
+    """IoU of two sets of (non-overlapping, per-line) rects on the same page."""
+    inter = sum(rect_inter(x, y) for x in a for y in b)
+    union = sum(map(area, a)) + sum(map(area, b)) - inter
+    return inter / union if union > 0 else 0.0
+
+
+def pointer_types(profile: LayoutProfile, extraction: dict) -> dict[str, str]:
+    out: dict[str, str] = {s.pointer: str(s.type) for s in profile.scalars}
+    for b in profile.arrays:
+        for i, _ in enumerate(get_ptr(extraction, b.pointer) or []):
+            out[f"{b.pointer}/{i}"] = "object"
+            for f, fb in b.fields.items():
+                out[f"{b.pointer}/{i}/{f}"] = str(fb.type)
+    return out
+
+
+def score_alignment(
+    prov: ProvenanceMap,
+    truth: GroundTruth,
+    ptypes: dict[str, str],
+    *,
+    extraction: dict | None = None,
+    iou_threshold: float = 0.5,
+) -> tuple[EvalMetrics, list[EvalFailure]]:
+    """Compare links to ground truth: link precision/recall/coverage, IoU and per-field failures."""
+    stats: dict[str, dict[str, int]] = {}
+    ious: list[float] = []
+    failures: list[EvalFailure] = []
+    truth_ptrs = {t.pointer for t in truth.links}
+    for t in truth.links:
+        st = stats.setdefault(
+            ptypes.get(t.pointer, "unknown"), {"total": 0, "linked": 0, "correct": 0}
+        )
+        st["total"] += 1
+        link = prov.links.get(t.pointer)
+        spans = [s for s in (link.spans if link else []) if s.page == t.page]
+        if link is None or link.status not in USABLE or not link.spans:
+            failures.append(
+                EvalFailure(
+                    pointer=t.pointer,
+                    kind="missed_link",
+                    detail=link.status.value if link else "no link",
+                )
+            )
+            continue
+        st["linked"] += 1
+        iou = rects_iou([r for s in spans for r in s.rects], list(t.rects)) if spans else 0.0
+        ious.append(iou)
+        if iou >= iou_threshold:
+            st["correct"] += 1
+        else:
+            failures.append(EvalFailure(pointer=t.pointer, kind="wrong_link", iou=round(iou, 3)))
+    for ptr, link in prov.links.items():
+        if ptr not in truth_ptrs and link.status in USABLE and ptypes.get(ptr) != "object":
+            failures.append(EvalFailure(pointer=ptr, kind="spurious_link"))
+
+    by_type = {
+        k: FieldScore(
+            **v,
+            precision=round(v["correct"] / v["linked"], 4) if v["linked"] else 0.0,
+            recall=round(v["correct"] / v["total"], 4) if v["total"] else 0.0,
+        )
+        for k, v in stats.items()
+    }
+    tot = sum(v["total"] for v in stats.values())
+    lnk = sum(v["linked"] for v in stats.values())
+    cor = sum(v["correct"] for v in stats.values())
+
+    acc: float | None = None
+    if extraction is not None:
+        leaves = list(iter_leaves(truth.expected_extraction))
+        wrong = [
+            p
+            for p in leaves
+            if str(get_ptr(extraction, p)) != str(get_ptr(truth.expected_extraction, p))
+        ]
+        failures += [EvalFailure(pointer=p, kind="wrong_value") for p in wrong]
+        acc = round(1 - len(wrong) / len(leaves), 4) if leaves else None
+
+    return EvalMetrics(
+        link_precision=round(cor / lnk, 4) if lnk else 0.0,
+        link_recall=round(cor / tot, 4) if tot else 0.0,
+        coverage=round(lnk / tot, 4) if tot else 0.0,
+        extraction_accuracy=acc,
+        mean_iou=round(sum(ious) / len(ious), 4) if ious else 0.0,
+        by_field_type=by_type,
+    ), failures
+
+
+
+
+# FILE: eval/src/fidp_eval/__init__.py
+"""FIDP evaluation harness."""
+
+
+
+
+# FILE: eval/src/fidp_eval/runner.py
+"""Benchmark runner and CLI: PDF -> geometry -> alignment -> score, over a dataset."""
+
+import argparse
+import subprocess
+from collections.abc import Callable
+from pathlib import Path
+from statistics import fmean
+from typing import Any
+
+from fidp_contracts.alignment import AlignerConfig
+from fidp_contracts.common import new_id, utcnow
+from fidp_contracts.evaluation import (
+    EvalCase,
+    EvalCaseResult,
+    EvalDataset,
+    EvalMetrics,
+    EvalRun,
+    FieldScore,
+)
+from fidp_core.aligner import align_document
+from fidp_core.doctypes import get_profile
+from fidp_core.geometry.geometry_index import GeometryIndex
+from fidp_core.geometry.layout_adapter import layout_from_geometry_dict
+
+from .report import render_markdown
+from .score import pointer_types, score_alignment
+
+# Supplies the extraction for a case. None = feed the aligner the ground-truth extraction.
+Extractor = Callable[[EvalCase, Path], dict[str, Any]]
+
+
+def run_case(
+    case: EvalCase,
+    pdf: Path,
+    cfg: AlignerConfig,
+    *,
+    extractor: Extractor | None = None,
+    iou_threshold: float = 0.5,
+) -> EvalCaseResult:
+    """Align one document and score its links against the case's ground truth."""
+    layout = layout_from_geometry_dict(GeometryIndex.build(str(pdf)).to_dict())
+    profile = get_profile(case.spec.document_type)
+    extraction = extractor(case, pdf) if extractor else case.truth.expected_extraction
+    out = align_document(layout, extraction, profile, cfg)
+    metrics, failures = score_alignment(
+        out.provenance,
+        case.truth,
+        pointer_types(profile, extraction),
+        extraction=None if extractor is None else extraction,
+        iou_threshold=iou_threshold,
+    )
+    if out.report.json_items:
+        metrics.row_match_rate = round(out.report.rows_matched / out.report.json_items, 4)
+    return EvalCaseResult(
+        case_id=case.case_id, metrics=metrics, report=out.report, failures=failures
+    )
+
+
+def aggregate(results: list[EvalCaseResult]) -> EvalMetrics:
+    """Micro-average over links: counts are summed across cases before ratios are taken."""
+    by_type: dict[str, FieldScore] = {}
+    for r in results:
+        for name, s in r.metrics.by_field_type.items():
+            agg = by_type.setdefault(
+                name,
+                FieldScore(total=0, linked=0, correct=0, precision=0.0, recall=0.0),
+            )
+            agg.total += s.total
+            agg.linked += s.linked
+            agg.correct += s.correct
+    for s in by_type.values():
+        s.precision = round(s.correct / s.linked, 4) if s.linked else 0.0
+        s.recall = round(s.correct / s.total, 4) if s.total else 0.0
+    tot = sum(s.total for s in by_type.values())
+    lnk = sum(s.linked for s in by_type.values())
+    cor = sum(s.correct for s in by_type.values())
+    metrics = [r.metrics for r in results]
+    accs = [m.extraction_accuracy for m in metrics if m.extraction_accuracy is not None]
+    rates = [m.row_match_rate for m in metrics if m.row_match_rate is not None]
+    return EvalMetrics(
+        link_precision=round(cor / lnk, 4) if lnk else 0.0,
+        link_recall=round(cor / tot, 4) if tot else 0.0,
+        coverage=round(lnk / tot, 4) if tot else 0.0,
+        extraction_accuracy=round(fmean(accs), 4) if accs else None,
+        mean_iou=round(fmean(m.mean_iou for m in metrics), 4) if metrics else 0.0,
+        row_match_rate=round(fmean(rates), 4) if rates else None,
+        by_field_type=by_type,
+    )
+
+
+def run_benchmark(
+    dataset: EvalDataset,
+    root: Path,
+    *,
+    cfg: AlignerConfig | None = None,
+    extractor: Extractor | None = None,
+    iou_threshold: float = 0.5,
+    git_sha: str | None = None,
+) -> EvalRun:
+    """Run every case; `root` is the directory that case `pdf_path`s are relative to."""
+    cfg = cfg or AlignerConfig()
+    started = utcnow()
+    cases = [
+        run_case(c, root / c.pdf_path, cfg, extractor=extractor, iou_threshold=iou_threshold)
+        for c in dataset.cases
+    ]
+    return EvalRun(
+        run_id=new_id("eval"),
+        dataset_id=dataset.dataset_id,
+        started_at=started,
+        finished_at=utcnow(),
+        git_sha=git_sha,
+        aligner=cfg,
+        iou_threshold=iou_threshold,
+        aggregate=aggregate(cases),
+        cases=cases,
+    )
+
+
+def _git_sha() -> str | None:
+    try:
+        return subprocess.run(
+            ["git", "rev-parse", "HEAD"], capture_output=True, text=True, check=True
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return None
+
+
+def main(argv: list[str] | None = None) -> int:
+    """CLI: `python -m fidp_eval dataset.json [--out report.md] [--iou 0.5]`."""
+    ap = argparse.ArgumentParser(prog="fidp-eval", description="Run the FIDP alignment benchmark.")
+    ap.add_argument("dataset", type=Path, help="EvalDataset JSON file")
+    ap.add_argument("--out", type=Path, help="write the Markdown report here (default: stdout)")
+    ap.add_argument("--json", type=Path, help="also write the full EvalRun as JSON")
+    ap.add_argument("--iou", type=float, default=0.5, help="IoU threshold for a correct link")
+    args = ap.parse_args(argv)
+
+    dataset = EvalDataset.model_validate_json(args.dataset.read_text(encoding="utf-8"))
+    run = run_benchmark(dataset, args.dataset.parent, iou_threshold=args.iou, git_sha=_git_sha())
+    report = render_markdown(run)
+    if args.out:
+        args.out.write_text(report, encoding="utf-8")
+    else:
+        print(report)
+    if args.json:
+        args.json.write_text(run.model_dump_json(indent=2), encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+
+
+
+# FILE: eval/src/fidp_eval/__main__.py
+"""`python -m fidp_eval` entry point."""
+
+from .runner import main
+
+raise SystemExit(main())
+
+
+
+
+# FILE: eval/src/fidp_eval/synthetic/statement.py
+"""Synthetic bank-statement PDF that mimics a real Scotiabank layout, plus its ground truth.
+
+The layout reproduces the hard cases seen in real statements: side-by-side blocks, right-aligned
+amount columns whose headers are NOT aligned with the numbers, wrapped descriptions, a blank
+gap between rows, a repeated page-2 header and a footer.
+
+CLI (writes the PDF and the geometry-index JSON used as a fixture by the core tests):
+
+    uv run python -m fidp_eval.synthetic.statement packages/core/tests/fixtures
+"""
+
+import sys
+from decimal import Decimal
+from pathlib import Path
+
+from fidp_core.geometry.geometry_index import GeometryIndex
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
+
+H = letter[1]
+X_DATE, X_DESC = 72, 104
+R_WD, R_DEP, R_BAL = 300, 360, 430  # right edges of the three numeric columns
+
+# (date, description line 1, detail line(s), withdrawn, deposited, balance)
+Row = tuple[str, str, list[str], str | None, str | None, str]
+P1: list[Row] = [
+    ("Apr 24", "MB-Transfer to", ["Credit Card"], "344.22", None, "2,276.12"),
+    ("Apr 28", "Payroll dep.", ["University of Ottawa"], None, "680.92", "2,957.04"),
+    ("May 1", "Withdrawal", ["27972792 Free Interac E-Transfer"], "1,300.00", None, "1,657.04"),
+    ("May 1", "MB-Transfer to", ["Credit Card"], "500.00", None, "1,157.04"),
+    ("May 1", "Point of sale purchase", ["Opos Microsoft*Store 425-7038358ONCA"], "2.00", None, "1,155.04"),
+    ("May 1", "Point of sale purchase", ["Opos Microsoft*Store Mississaugaonca"], "1.00", None, "1,154.04"),
+    ("May 1", "Error correction", ["Opos Microsoft*Store Mississaugaonca"], None, "1.00", "1,155.04"),
+    ("May 1", "Error correction", ["Opos Microsoft msbill.inf425-7038358 CA"], None, "2.00", "1,157.04"),
+    ("May 1", "Insurance", ["Westland Express Insurance"], "20.12", None, "1,136.92"),
+    ("May 4", "Point of sale purchase", ["Fpos Oct-Confederation- Lyottawa ONCA"], "20.00", None, "1,116.92"),
+    ("May 8", "Point of sale purchase", ["Fpos Thana Markets Ottawa ONCA"], "32.45", None, "1,084.47"),
+]  # fmt: skip
+P2: list[Row] = [
+    ("May 10", "Point of sale purchase", ["Opos 22.60 Chatgpt Subscr+1415879968CAUS"], "31.06", None, "1,053.41"),
+    ("May 13", "Point of sale purchase", ["Fpos Old Fashioned Fudge Perth ONCA"], "10.00", None, "1,043.41"),
+    ("May 13", "MB-Transfer to", ["Credit Card"], "632.44", None, "410.97"),
+    ("May 13", "MB-Transfer to", ["Credit Card"], "100.00", None, "310.97"),
+    ("May 15", "Point of sale purchase", ["Fpos Baskin-Robbins 35847Ottawa ONCA"], "12.98", None, "297.99"),
+    ("May 15", "Payroll dep.", ["University of Ottawa"], None, "687.18", "985.17"),
+    ("May 16", "Point of sale purchase", ["Opos Microsoft*Store Mississaugaonca"], "1.00", None, "984.17"),
+    ("May 16", "Error correction", ["Opos Microsoft*Store Mississaugaonca"], None, "1.00", "985.17"),
+    ("May 16", "Point of sale purchase", ["Opos Microsoft*Store Mississaugaonca"], "1.00", None, "984.17"),
+    ("May 16", "Error correction", ["Opos Microsoft*Store Mississaugaonca"], None, "1.00", "985.17"),
+    ("May 17", "Point of sale purchase", ["Opos Presto Webl Toronto ONCA"], "20.00", None, "965.17"),
+]  # fmt: skip
+
+
+def _dec(s: str | None) -> str | None:
+    return str(Decimal(s.replace(",", ""))) if s else None
+
+
+def expected_rows() -> list[tuple[str, str | None, str | None, str]]:
+    """Geometry ground truth per table row: (kind, withdrawn, deposited, balance), in order."""
+    rows: list[tuple[str, str | None, str | None, str]] = [
+        ("opening_balance", None, None, "2620.34")
+    ]
+    rows += [("txn", _dec(w), _dec(d), str(Decimal(b.replace(",", "")))) for *_, w, d, b in P1 + P2]
+    rows.append(("closing_balance", None, None, "965.17"))
+    return rows
+
+
+def _draw_header(c: canvas.Canvas, y: float) -> None:
+    c.setFont("Helvetica", 8)
+    c.drawString(R_WD - 40, y + 11, "Amounts")
+    c.drawString(R_DEP - 40, y + 11, "Amounts")
+    c.drawString(X_DATE, y, "Date")
+    c.drawString(X_DESC, y, "Transactions")
+    c.drawString(R_WD - 38, y, "withdrawn ($)")  # deliberately not aligned with the numbers
+    c.drawString(R_DEP - 36, y, "deposited ($)")
+    c.drawString(R_BAL - 24, y, "Balance ($)")
+
+
+def _draw_rows(c: canvas.Canvas, rows: list[Row], y: float, gap_after: int | None = None) -> float:
+    c.setFont("Helvetica", 8)
+    for i, (d, desc, cont, w, dep, bal) in enumerate(rows):
+        c.drawString(X_DATE, y, d)
+        c.drawString(X_DESC, y, desc)
+        if w:
+            c.drawRightString(R_WD, y, w)
+        if dep:
+            c.drawRightString(R_DEP, y, dep)
+        c.drawRightString(R_BAL, y, bal)
+        for line in cont:
+            y -= 10
+            c.drawString(X_DESC, y, line)
+        y -= 14
+        if gap_after == i:
+            y -= 12  # stray blank gap (seen on page 2)
+    return y
+
+
+def make_pdf(path: str) -> None:
+    """Write the two-page synthetic statement to `path`."""
+    c = canvas.Canvas(path, pagesize=letter)
+    # ---- page 1
+    c.setFont("Helvetica", 8)
+    c.drawString(20, H - 40, "*000000V11*")
+    c.drawString(20, H - 50, "758501")
+    c.drawString(60, H - 120, "MR JAHANDAD JAHANDAD")
+    c.drawString(60, H - 132, "170 LEES AVENUE UNIT 2016")
+    c.drawString(380, H - 132, "Your account number:")  # same y-band, different block
+    c.drawString(60, H - 144, "OTTAWA ON")
+    c.drawString(380, H - 144, "90266 03346 85")
+    c.drawString(60, H - 190, "Your Student Banking Advantage Plan account")
+    c.drawString(400, H - 190, "www.scotiabank.com")
+    c.drawString(60, H - 200, "summary")
+    summary = [
+        ("Opening Balance on April 18, 2023", "$2,620.34"),
+        ("  Minus total withdrawals", "$3,028.27"),
+        ("  Plus total deposits", "$1,373.10"),
+        ("Closing Balance on May 17, 2023", "$965.17"),
+    ]
+    for i, (lab, val) in enumerate(summary):
+        c.drawString(X_DATE, H - 216 - 11 * i, lab)
+        c.drawRightString(R_WD, H - 216 - 11 * i, val)
+    c.drawString(X_DATE, H - 270, "Here's what happened in your account this statement period")
+    _draw_header(c, H - 292)
+    c.drawString(X_DATE, H - 306, "Apr 18")
+    c.drawString(X_DESC, H - 306, "Opening Balance")
+    c.drawRightString(R_BAL, H - 306, "2,620.34")
+    _draw_rows(c, P1, H - 320)
+    c.drawString(250, 60, "continued on next page")
+    c.drawRightString(560, 40, "Page 1 of 2")
+    c.showPage()
+    # ---- page 2
+    c.setFont("Helvetica", 8)
+    c.drawString(X_DATE + 20, H - 80, "MR JAHANDAD JAHANDAD")
+    c.drawString(X_DATE + 20, H - 92, "April 18 to May 17, 2023")
+    c.drawString(X_DATE + 200, H - 92, "90266 03346 85")
+    c.drawString(X_DATE, H - 130, "Here's what happened in your account (continued)")
+    _draw_header(c, H - 152)
+    y = _draw_rows(c, P2, H - 166, gap_after=1)
+    c.setFont("Helvetica", 8)
+    c.drawString(X_DATE, y, "May 17")
+    c.drawString(X_DESC, y, "Closing Balance")
+    c.drawRightString(R_BAL, y, "$965.17")
+    c.drawRightString(560, 40, "Page 2 of 2")
+    c.save()
+
+
+def main(out_dir: str = "packages/core/tests/fixtures") -> None:
+    """Write synthetic_statement.pdf and synthetic_index.json into `out_dir`."""
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    pdf = out / "synthetic_statement.pdf"
+    make_pdf(str(pdf))
+    GeometryIndex.build(str(pdf)).save(str(out / "synthetic_index.json"))
+    print(f"wrote {pdf} and synthetic_index.json")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:2])
+
+
+
+
+# FILE: eval/src/fidp_eval/synthetic/statement.py
+"""Synthetic bank-statement PDF that mimics a real Scotiabank layout, plus its ground truth.
+
+The layout reproduces the hard cases seen in real statements: side-by-side blocks, right-aligned
+amount columns whose headers are NOT aligned with the numbers, wrapped descriptions, a blank
+gap between rows, a repeated page-2 header and a footer.
+
+CLI (writes the PDF, the geometry-index JSON, and the wire layout-index JSON):
+
+    uv run python -m fidp_eval.synthetic.statement packages/core/tests/fixtures
+"""
+
+from __future__ import annotations
+
+import sys
+from decimal import Decimal
+from pathlib import Path
+from typing import Any
+
+from fidp_contracts.layout import LayoutIndex
+from fidp_core.geometry.geometry_index import GeometryIndex
+from fidp_core.geometry.layout_adapter import layout_from_geometry_dict
+from reportlab.lib.pagesizes import letter
+from reportlab.pdfgen import canvas
+
+H = letter[1]
+X_DATE, X_DESC = 72, 104
+R_WD, R_DEP, R_BAL = 300, 360, 430  # right edges of the three numeric columns
+
+# (date, description line 1, detail line(s), withdrawn, deposited, balance)
+Row = tuple[str, str, list[str], str | None, str | None, str]
+P1: list[Row] = [
+    ("Apr 24", "MB-Transfer to", ["Credit Card"], "344.22", None, "2,276.12"),
+    ("Apr 28", "Payroll dep.", ["University of Ottawa"], None, "680.92", "2,957.04"),
+    ("May 1", "Withdrawal", ["27972792 Free Interac E-Transfer"], "1,300.00", None, "1,657.04"),
+    ("May 1", "MB-Transfer to", ["Credit Card"], "500.00", None, "1,157.04"),
+    ("May 1", "Point of sale purchase", ["Opos Microsoft*Store 425-7038358ONCA"], "2.00", None, "1,155.04"),
+    ("May 1", "Point of sale purchase", ["Opos Microsoft*Store Mississaugaonca"], "1.00", None, "1,154.04"),
+    ("May 1", "Error correction", ["Opos Microsoft*Store Mississaugaonca"], None, "1.00", "1,155.04"),
+    ("May 1", "Error correction", ["Opos Microsoft msbill.inf425-7038358 CA"], None, "2.00", "1,157.04"),
+    ("May 1", "Insurance", ["Westland Express Insurance"], "20.12", None, "1,136.92"),
+    ("May 4", "Point of sale purchase", ["Fpos Oct-Confederation- Lyottawa ONCA"], "20.00", None, "1,116.92"),
+    ("May 8", "Point of sale purchase", ["Fpos Thana Markets Ottawa ONCA"], "32.45", None, "1,084.47"),
+]  # fmt: skip
+P2: list[Row] = [
+    ("May 10", "Point of sale purchase", ["Opos 22.60 Chatgpt Subscr+1415879968CAUS"], "31.06", None, "1,053.41"),
+    ("May 13", "Point of sale purchase", ["Fpos Old Fashioned Fudge Perth ONCA"], "10.00", None, "1,043.41"),
+    ("May 13", "MB-Transfer to", ["Credit Card"], "632.44", None, "410.97"),
+    ("May 13", "MB-Transfer to", ["Credit Card"], "100.00", None, "310.97"),
+    ("May 15", "Point of sale purchase", ["Fpos Baskin-Robbins 35847Ottawa ONCA"], "12.98", None, "297.99"),
+    ("May 15", "Payroll dep.", ["University of Ottawa"], None, "687.18", "985.17"),
+    ("May 16", "Point of sale purchase", ["Opos Microsoft*Store Mississaugaonca"], "1.00", None, "984.17"),
+    ("May 16", "Error correction", ["Opos Microsoft*Store Mississaugaonca"], None, "1.00", "985.17"),
+    ("May 16", "Point of sale purchase", ["Opos Microsoft*Store Mississaugaonca"], "1.00", None, "984.17"),
+    ("May 16", "Error correction", ["Opos Microsoft*Store Mississaugaonca"], None, "1.00", "985.17"),
+    ("May 17", "Point of sale purchase", ["Opos Presto Webl Toronto ONCA"], "20.00", None, "965.17"),
+]  # fmt: skip
+
+MONTH = {"Apr": 4, "May": 5}
+
+
+def _dec(s: str | None) -> str | None:
+    return str(Decimal(s.replace(",", ""))) if s else None
+
+
+def expected_rows() -> list[tuple[str, str | None, str | None, str]]:
+    """Geometry ground truth per table row: (kind, withdrawn, deposited, balance), in order."""
+    rows: list[tuple[str, str | None, str | None, str]] = [
+        ("opening_balance", None, None, "2620.34")
+    ]
+    rows += [("txn", _dec(w), _dec(d), str(Decimal(b.replace(",", "")))) for *_, w, d, b in P1 + P2]
+    rows.append(("closing_balance", None, None, "965.17"))
+    return rows
+
+
+def expected_key_values() -> list[tuple[str, str, str]]:
+    """Geometry ground truth for non-table summary pairs: (id, label_norm, value)."""
+    return [
+        ("p1kv0", "opening balance on april 18 2023", "2620.34"),
+        ("p1kv1", "minus total withdrawals", "3028.27"),
+        ("p1kv2", "plus total deposits", "1373.10"),
+        ("p1kv3", "closing balance on may 17 2023", "965.17"),
+    ]
+
+
+def expected_extraction() -> dict[str, Any]:
+    """Target JSON extraction corresponding to the synthetic statement."""
+    txns = []
+    for d, desc, cont, w, dep, bal in P1 + P2:
+        mon, day = d.split()
+        txns.append(
+            {
+                "date": f"2023-{MONTH[mon]:02d}-{int(day):02d}",
+                "description": " ".join([desc, *cont]),
+                "withdrawal": _dec(w),
+                "deposit": _dec(dep),
+                "balance": _dec(bal),
+            }
+        )
+    return {
+        "institution": "Scotiabank",
+        "account_holder": "MR JAHANDAD JAHANDAD",
+        "account_number_masked": "90266 03346 85",
+        "account_type": "Student Banking Advantage Plan",
+        "currency": "CAD",
+        "period_start": "2023-04-18",
+        "period_end": "2023-05-17",
+        "opening_balance": "2620.34",
+        "closing_balance": "965.17",
+        "total_withdrawals": "3028.27",
+        "total_deposits": "1373.10",
+        "transactions": txns,
+    }
+
+
+def _draw_header(c: canvas.Canvas, y: float) -> None:
+    c.setFont("Helvetica", 8)
+    c.drawString(R_WD - 40, y + 11, "Amounts")
+    c.drawString(R_DEP - 40, y + 11, "Amounts")
+    c.drawString(X_DATE, y, "Date")
+    c.drawString(X_DESC, y, "Transactions")
+    c.drawString(R_WD - 38, y, "withdrawn ($)")  # deliberately not aligned with the numbers
+    c.drawString(R_DEP - 36, y, "deposited ($)")
+    c.drawString(R_BAL - 24, y, "Balance ($)")
+
+
+def _draw_rows(c: canvas.Canvas, rows: list[Row], y: float, gap_after: int | None = None) -> float:
+    c.setFont("Helvetica", 8)
+    for i, (d, desc, cont, w, dep, bal) in enumerate(rows):
+        c.drawString(X_DATE, y, d)
+        c.drawString(X_DESC, y, desc)
+        if w:
+            c.drawRightString(R_WD, y, w)
+        if dep:
+            c.drawRightString(R_DEP, y, dep)
+        c.drawRightString(R_BAL, y, bal)
+        for line in cont:
+            y -= 10
+            c.drawString(X_DESC, y, line)
+        y -= 14
+        if gap_after == i:
+            y -= 12  # stray blank gap (seen on page 2)
+    return y
+
+
+def make_pdf(path: str) -> None:
+    """Write the two-page synthetic statement to `path`."""
+    c = canvas.Canvas(path, pagesize=letter)
+    # ---- page 1
+    c.setFont("Helvetica", 8)
+    c.drawString(20, H - 40, "*000000V11*")
+    c.drawString(20, H - 50, "758501")
+    c.drawString(60, H - 120, "MR JAHANDAD JAHANDAD")
+    c.drawString(60, H - 132, "170 LEES AVENUE UNIT 2016")
+    c.drawString(380, H - 132, "Your account number:")  # same y-band, different block
+    c.drawString(60, H - 144, "OTTAWA ON")
+    c.drawString(380, H - 144, "90266 03346 85")
+    c.drawString(60, H - 190, "Your Student Banking Advantage Plan account")
+    c.drawString(400, H - 190, "www.scotiabank.com")
+    c.drawString(60, H - 200, "summary")
+    summary = [
+        ("Opening Balance on April 18, 2023", "$2,620.34"),
+        ("  Minus total withdrawals", "$3,028.27"),
+        ("  Plus total deposits", "$1,373.10"),
+        ("Closing Balance on May 17, 2023", "$965.17"),
+    ]
+    for i, (lab, val) in enumerate(summary):
+        c.drawString(X_DATE, H - 216 - 11 * i, lab)
+        c.drawRightString(R_WD, H - 216 - 11 * i, val)
+    c.drawString(X_DATE, H - 270, "Here's what happened in your account this statement period")
+    _draw_header(c, H - 292)
+    c.drawString(X_DATE, H - 306, "Apr 18")
+    c.drawString(X_DESC, H - 306, "Opening Balance")
+    c.drawRightString(R_BAL, H - 306, "2,620.34")
+    _draw_rows(c, P1, H - 320)
+    c.drawString(250, 60, "continued on next page")
+    c.drawRightString(560, 40, "Page 1 of 2")
+    c.showPage()
+    # ---- page 2
+    c.setFont("Helvetica", 8)
+    c.drawString(X_DATE + 20, H - 80, "MR JAHANDAD JAHANDAD")
+    c.drawString(X_DATE + 20, H - 92, "April 18 to May 17, 2023")
+    c.drawString(X_DATE + 200, H - 92, "90266 03346 85")
+    c.drawString(X_DATE, H - 130, "Here's what happened in your account (continued)")
+    _draw_header(c, H - 152)
+    y = _draw_rows(c, P2, H - 166, gap_after=1)
+    c.setFont("Helvetica", 8)
+    c.drawString(X_DATE, y, "May 17")
+    c.drawString(X_DESC, y, "Closing Balance")
+    c.drawRightString(R_BAL, y, "$965.17")
+    c.drawRightString(560, 40, "Page 2 of 2")
+    c.save()
+
+
+def build_geometry_index(pdf_path: str | Path) -> GeometryIndex:
+    """Build and return a GeometryIndex for the given PDF path."""
+    return GeometryIndex.build(str(pdf_path))
+
+
+def build_layout_index(pdf_path: str | Path, table_kind: str = "transactions") -> LayoutIndex:
+    """Build a GeometryIndex and convert it into a wire LayoutIndex."""
+    gi = GeometryIndex.build(str(pdf_path))
+    return layout_from_geometry_dict(gi.to_dict(), table_kind=table_kind)
+
+
+def main(out_dir: str = "packages/core/tests/fixtures") -> None:
+    """Write synthetic_statement.pdf, synthetic_index.json, and synthetic_layout.json into `out_dir`."""
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    pdf = out / "synthetic_statement.pdf"
+    make_pdf(str(pdf))
+
+    # 1. GeometryIndex (internal format with ref, snake_case word_ids, and typed containers)
+    gi = GeometryIndex.build(str(pdf))
+    gi.save(str(out / "synthetic_index.json"))
+
+    # 2. LayoutIndex (public wire contract format with LayoutWord.ref and KeyValue.id)
+    layout = layout_from_geometry_dict(gi.to_dict())
+    (out / "synthetic_layout.json").write_text(layout.model_dump_json(indent=1), encoding="utf-8")
+
+    print(f"wrote {pdf}, synthetic_index.json, and synthetic_layout.json")
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:2])
+
+
+
+
+
+

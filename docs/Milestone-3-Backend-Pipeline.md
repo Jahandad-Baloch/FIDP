@@ -1,6 +1,6 @@
 ### 1. Strategic Context & Current Position
 
-Your verification confirms that **Milestone 1 (Scaffolding & Infrastructure)** and **Milestone 2 (Geometry & Alignment)** are officially closed:
+**Milestone 1 (Scaffolding & Infrastructure)** and **Milestone 2 (Geometry & Alignment)** are officially closed:
 * The 4-container stack (`postgres` [PG 17], `api`, `worker`, `web`) builds, passes health checks, and mounts persistent volumes.
 * Contract drift prevention is automated (`json-schema-to-typescript` $\leftrightarrow$ Pydantic contracts).
 * Core alignment and geometry algorithms operate purely with zero framework coupling.
@@ -240,7 +240,7 @@ To begin Milestone 3 now, proceed in this exact sequence:
 
 | Step | Action | Deliverable |
 | :--- | :--- | :--- |
-| **1** | Run `alembic init` in `apps/api` and generate migration `0001_initial_schema.py` | Versioned database schema replacing `create_all()` |
+| **1** | In `apps/api` generate migration `0001_initial_schema.py` | Versioned database schema replacing `create_all()` |
 | **2** | Create `apps/api/src/fidp_api/storage.py` with `LocalStorage` | Local-volume content-addressed artifact writer |
 | **3** | Create `apps/api/src/fidp_api/providers/fake.py` | Deterministic `FakeProvider` for testing the graph with zero API costs |
 | **4** | Build `apps/api/src/fidp_api/pipeline/runner.py` with LangGraph | Graph engine executing `ingest` $\rightarrow$ `hitl_gate` |

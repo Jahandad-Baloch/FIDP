@@ -53,9 +53,9 @@ def invoice_totals(x: InvoiceExtraction) -> ValidationCheck:
             first_actual = _fmt(actual)
 
     # 1. Line items sum vs Subtotal
-    items_with_amount = [it for it in x.line_items if it.amount is not None]
-    if items_with_amount:
-        items_sum = sum((it.amount for it in items_with_amount), ZERO)
+    amounts: list[Decimal] = [it.amount for it in x.line_items if it.amount is not None]
+    if amounts:
+        items_sum: Decimal = sum(amounts, ZERO)
         if x.subtotal is not None:
             compared += 1
             if items_sum != x.subtotal:
@@ -85,7 +85,6 @@ def invoice_totals(x: InvoiceExtraction) -> ValidationCheck:
                     x.total,
                 )
         else:
-            # When tax is omitted, subtotal must equal grand total
             if x.subtotal != x.total:
                 record_mismatch(
                     f"Subtotal ({_fmt(x.subtotal)}) does not equal total ({_fmt(x.total)}) and tax is missing",
@@ -93,11 +92,10 @@ def invoice_totals(x: InvoiceExtraction) -> ValidationCheck:
                     x.subtotal,
                     x.total,
                 )
-    elif x.subtotal is None and items_with_amount and x.total is not None:
-        # Fallback: if subtotal is missing, reconcile line items sum directly against total
+    elif x.subtotal is None and amounts and x.total is not None:
         compared += 1
-        items_sum = sum((it.amount for it in items_with_amount), ZERO)
-        tax = x.tax_total or ZERO
+        items_sum = sum(amounts, ZERO)
+        tax: Decimal = x.tax_total if x.tax_total is not None else ZERO
         expected_total = items_sum + tax
         if expected_total != x.total:
             record_mismatch(

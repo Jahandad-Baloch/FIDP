@@ -1,4 +1,4 @@
-# FILE: apps/api/src/fidp_api/db/queue.py
+# File: apps/api/src/fidp_api/db/queue.py
 """Postgres-backed job queue: SELECT ... FOR UPDATE SKIP LOCKED,
 retries with backoff, stale-lock recovery.
 Synchronous Session API (workers are plain processes; FastAPI calls it from a threadpool)."""
@@ -8,12 +8,14 @@ from datetime import datetime, timedelta
 from fidp_contracts.common import ApiError, new_id, utcnow
 from fidp_contracts.errors import ErrorCode, make_error
 from fidp_contracts.pipeline.jobs import Job, JobKind, JobPayload, JobStatus, RetryPolicy
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from .mapping import job_from_row, job_to_row
 from .models import JobRow
+
+DEFAULT_LEASE_DURATION_S = 60.0
 
 
 def enqueue(
@@ -60,13 +62,32 @@ def enqueue(
 
 
 def claim(
-    s: Session, worker_id: str, *, kinds: list[JobKind] | None = None, now: datetime | None = None
+    s: Session,
+    worker_id: str,
+    *,
+    kinds: list[JobKind] | None = None,
+    lease_duration_s: float = DEFAULT_LEASE_DURATION_S,
+    now: datetime | None = None,
 ) -> Job | None:
-    """Atomically take the highest-priority runnable job. Concurrent workers skip rows others hold."""
+    """Atomically take the highest-priority runnable job. Concurrent workers skip rows others hold.
+
+    Also claims abandoned RUNNING jobs whose lease has expired.
+    """
     now = now or utcnow()
+    stale_cutoff = now - timedelta(seconds=lease_duration_s)
+
+    runnable_condition = or_(
+        JobRow.status == JobStatus.QUEUED.value,
+        (
+            (JobRow.status == JobStatus.RUNNING.value)
+            & (JobRow.locked_at < stale_cutoff)
+            & (JobRow.attempts < JobRow.max_attempts)
+        ),
+    )
+
     q = (
         select(JobRow)
-        .where(JobRow.status == JobStatus.QUEUED.value, JobRow.run_after <= now)
+        .where(runnable_condition, JobRow.run_after <= now)
         .order_by(
             JobRow.priority.desc(),
             JobRow.run_after.asc(),
@@ -78,16 +99,17 @@ def claim(
     )
     if kinds:
         q = q.where(JobRow.kind.in_([k.value for k in kinds]))
+
     row = s.execute(q).scalars().first()
     if row is None:
         return None
-    row.status, row.attempts, row.locked_by, row.locked_at, row.updated_at = (
-        JobStatus.RUNNING.value,
-        row.attempts + 1,
-        worker_id,
-        now,
-        now,
-    )
+
+    row.status = JobStatus.RUNNING.value
+    row.attempts = row.attempts + 1
+    row.locked_by = worker_id
+    row.locked_at = now
+    row.updated_at = now
+
     s.flush()
     return job_from_row(row)
 
@@ -99,21 +121,25 @@ def _get(s: Session, job_id: str) -> JobRow:
 
 
 def heartbeat(s: Session, job_id: str, worker_id: str, now: datetime | None = None) -> bool:
-    row = _get(s, job_id)
-    if row.status != JobStatus.RUNNING.value or row.locked_by != worker_id:
+    """Updates locked_at on the claimed job to extend the worker lease."""
+    row = (
+        s.execute(select(JobRow).where(JobRow.job_id == job_id).with_for_update()).scalars().first()
+    )
+    if not row or row.status != JobStatus.RUNNING.value or row.locked_by != worker_id:
         return False
     row.locked_at = now or utcnow()
+    row.updated_at = now or utcnow()
+    s.flush()
     return True
 
 
 def complete(s: Session, job_id: str, now: datetime | None = None) -> Job:
     row = _get(s, job_id)
-    row.status, row.locked_by, row.locked_at, row.updated_at = (
-        JobStatus.SUCCEEDED.value,
-        None,
-        None,
-        now or utcnow(),
-    )
+    row.status = JobStatus.SUCCEEDED.value
+    row.locked_by = None
+    row.locked_at = None
+    row.updated_at = now or utcnow()
+    s.flush()
     return job_from_row(row)
 
 
@@ -128,19 +154,18 @@ def fail(
     """Retry with exponential backoff when the error is retryable and attempts remain; otherwise fail."""
     now, policy = now or utcnow(), policy or RetryPolicy()
     row = _get(s, job_id)
-    row.last_error, row.locked_by, row.locked_at, row.updated_at = (
-        error.model_dump(mode="json"),
-        None,
-        None,
-        now,
-    )
+    row.last_error = error.model_dump(mode="json")
+    row.locked_by = None
+    row.locked_at = None
+    row.updated_at = now
+
     if error.retryable and row.attempts < row.max_attempts:
-        row.status, row.run_after = (
-            JobStatus.QUEUED.value,
-            now + timedelta(seconds=policy.delay_for(row.attempts)),
-        )
+        row.status = JobStatus.QUEUED.value
+        row.run_after = now + timedelta(seconds=policy.delay_for(row.attempts))
     else:
         row.status = JobStatus.FAILED.value
+
+    s.flush()
     return job_from_row(row)
 
 
@@ -148,37 +173,65 @@ def cancel(s: Session, job_id: str, now: datetime | None = None) -> bool:
     row = _get(s, job_id)
     if row.status in (JobStatus.SUCCEEDED.value, JobStatus.FAILED.value, JobStatus.CANCELLED.value):
         return False
-    row.status, row.locked_by, row.locked_at, row.updated_at = (
-        JobStatus.CANCELLED.value,
-        None,
-        None,
-        now or utcnow(),
-    )
+    row.status = JobStatus.CANCELLED.value
+    row.locked_by = None
+    row.locked_at = None
+    row.updated_at = now or utcnow()
+    s.flush()
     return True
 
 
+# In apps/api/src/fidp_api/db/queue.py
+
+
 def reclaim_stale(
-    s: Session, *, policy: RetryPolicy | None = None, now: datetime | None = None
+    s: Session,
+    *,
+    policy: RetryPolicy | None = None,
+    lease_duration_s: float | None = None,
+    now: datetime | None = None,
 ) -> int:
-    """Recover jobs whose worker died (no heartbeat). Re-queue, or fail if attempts are exhausted."""
-    now, policy = now or utcnow(), policy or RetryPolicy()
-    cutoff = now - timedelta(seconds=policy.stale_after_s)
+    """Recover jobs whose worker died (no heartbeat within lease duration).
+
+    Re-queues the job immediately or marks it failed if max attempts were reached.
+    """
+    now = now or utcnow()
+    # pol = policy or RetryPolicy() # pol is not accessed
+
+    # If lease_duration_s is explicitly supplied, use it; otherwise fallback to policy.stale_after_s
+    stale_s = (
+        lease_duration_s
+        if lease_duration_s is not None
+        else (policy.stale_after_s if policy else DEFAULT_LEASE_DURATION_S)
+    )
+    stale_cutoff = now - timedelta(seconds=stale_s)
+
     rows = (
         s.execute(
             select(JobRow)
-            .where(JobRow.status == JobStatus.RUNNING.value, JobRow.locked_at < cutoff)
+            .where(JobRow.status == JobStatus.RUNNING.value, JobRow.locked_at < stale_cutoff)
             .with_for_update(skip_locked=True)
         )
         .scalars()
         .all()
     )
+
     for row in rows:
-        row.locked_by, row.locked_at, row.updated_at = None, None, now
+        row.locked_by = None
+        row.locked_at = None
+        row.updated_at = now
+
         if row.attempts >= row.max_attempts:
             row.status = JobStatus.FAILED.value
-            row.last_error = make_error(ErrorCode.INTERNAL, "worker stopped responding").model_dump(
-                mode="json"
+            timeout_error = make_error(
+                ErrorCode.INTERNAL,
+                message=f"Job lease expired; worker unresponsive after {row.attempts} attempts",
+                details={"reason": "worker_timeout", "attempts": row.attempts},
             )
+            row.last_error = timeout_error.model_dump(mode="json")
         else:
-            row.status, row.run_after = JobStatus.QUEUED.value, now
+            row.status = JobStatus.QUEUED.value
+            row.run_after = now
+
+    s.flush()
     return len(rows)

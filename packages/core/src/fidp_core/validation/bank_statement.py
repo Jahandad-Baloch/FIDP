@@ -90,7 +90,11 @@ def summary_totals(x: BankStatementExtraction) -> ValidationCheck:
         last = next((t.balance for t in reversed(x.transactions) if t.balance is not None), None)
         if last is not None and x.closing_balance is not None:
             compare("Closing balance vs last balance", "/closing_balance", last, x.closing_balance)
-    if None not in (x.opening_balance, x.total_withdrawals, x.total_deposits):
+    if (
+        x.opening_balance is not None
+        and x.total_withdrawals is not None
+        and x.total_deposits is not None
+    ):
         implied = x.opening_balance - x.total_withdrawals + x.total_deposits
         compare("Opening - withdrawals + deposits", "/closing_balance", implied, x.closing_balance)
 
