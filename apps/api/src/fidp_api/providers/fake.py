@@ -1,3 +1,4 @@
+# File: apps/api/src/fidp_api/providers/fake.py
 """Deterministic fake LLM provider for fast, cost-free, zero-network tests."""
 
 import json

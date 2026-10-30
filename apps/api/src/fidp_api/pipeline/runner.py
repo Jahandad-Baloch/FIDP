@@ -1,3 +1,4 @@
+# File: apps/api/src/fidp_api/pipeline/runner.py
 """LangGraph Pipeline Runner with checkpointing and HITL gating."""
 
 from typing import Any, LiteralString

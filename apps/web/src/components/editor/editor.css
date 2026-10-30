@@ -1,0 +1,45 @@
+/* apps/web/src/components/editor/editor.css */
+
+.monaco-pane-container {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  background-color: #1e1e1e;
+}
+
+/* Active Line Highlight from PDF sync */
+.selected-json-line {
+  background-color: rgba(59, 130, 246, 0.25) !important;
+  border-left: 3px solid #3b82f6;
+}
+
+.selected-json-glyph {
+  background: #3b82f6;
+  width: 8px !important;
+  margin-left: 3px;
+  border-radius: 2px;
+}
+
+/* Review Badge in Editor Gutter */
+.review-gutter-badge {
+  background: #f59e0b;
+  width: 8px !important;
+  height: 8px !important;
+  border-radius: 50%;
+  margin-top: 6px;
+  margin-left: 4px;
+}
+
+/* Validation Check Failures */
+.validation-error-inline {
+  text-decoration: underline wavy #ef4444;
+}
+
+.validation-error-glyph {
+  background: #ef4444;
+  width: 8px !important;
+  height: 8px !important;
+  border-radius: 2px;
+  margin-top: 6px;
+  margin-left: 4px;
+}

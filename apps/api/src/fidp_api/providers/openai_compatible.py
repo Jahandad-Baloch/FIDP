@@ -1,3 +1,4 @@
+# File: apps/api/src/fidp_api/providers/openai_compatible.py
 """Adapter for OpenAI and OpenAI-compatible endpoints (Ollama, vLLM, LM Studio)."""
 
 import json

@@ -1,0 +1,139 @@
+/* apps/web/src/components/viewer/viewer.css */
+
+.pdf-viewport-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  background-color: #1e1e24;
+  overflow: hidden;
+}
+
+.pdf-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 8px 16px;
+  background-color: #2b2b36;
+  border-bottom: 1px solid #3c3c4a;
+  color: #e2e8f0;
+  font-size: 13px;
+}
+
+.pdf-toolbar button {
+  background: #3b82f6;
+  color: white;
+  border: none;
+  border-radius: 4px;
+  padding: 4px 10px;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.pdf-toolbar button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pdf-viewport {
+  position: relative;
+  flex: 1;
+  overflow: auto;
+  display: flex;
+  justify-content: center;
+  padding: 24px;
+}
+
+.canvas-wrapper {
+  position: relative;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.45);
+}
+
+.pdf-canvas {
+  display: block;
+}
+
+/* SVG Highlight Overlay */
+.pdf-highlight {
+  transition: fill 0.15s ease, stroke 0.15s ease;
+}
+
+.pdf-highlight.status-exact {
+  fill: rgba(34, 197, 94, 0.35);
+  stroke: rgb(34, 197, 94);
+  stroke-width: 1.5;
+}
+
+.pdf-highlight.status-fuzzy {
+  fill: rgba(245, 158, 11, 0.35);
+  stroke: rgb(245, 158, 11);
+  stroke-width: 1.5;
+}
+
+.pdf-highlight.status-ambiguous {
+  fill: rgba(168, 85, 247, 0.35);
+  stroke: rgb(168, 85, 247);
+  stroke-width: 1.5;
+}
+
+.pdf-highlight.status-manual {
+  fill: rgba(59, 130, 246, 0.35);
+  stroke: rgb(59, 130, 246);
+  stroke-width: 1.5;
+}
+
+.pdf-highlight.highlight-row {
+  fill: rgba(148, 163, 184, 0.12);
+  stroke: none;
+}
+
+.pdf-highlight.highlight-context {
+  fill: rgba(59, 130, 246, 0.15);
+  stroke: rgba(59, 130, 246, 0.5);
+  stroke-width: 1;
+}
+
+.pdf-highlight.highlight-candidate {
+  fill: rgba(168, 85, 247, 0.15);
+  stroke: rgb(168, 85, 247);
+  stroke-dasharray: 4, 3;
+  stroke-width: 1.5;
+}
+
+.pdf-highlight.highlight-hover {
+  fill: rgba(255, 255, 255, 0.25);
+  stroke: #ffffff;
+  stroke-width: 1;
+}
+
+/* Cross-pane selection pulse animation */
+@keyframes highlight-pulse {
+  0% {
+    fill-opacity: 0.85;
+    stroke-width: 3.5;
+  }
+  50% {
+    fill-opacity: 0.2;
+    stroke-width: 1.5;
+  }
+  100% {
+    fill-opacity: 0.45;
+    stroke-width: 2;
+  }
+}
+
+.pdf-highlight.pulse {
+  animation: highlight-pulse 0.9s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Word Hitbox Interaction Layer */
+.word-hitbox {
+  cursor: pointer;
+  background: transparent;
+  user-select: none;
+}
+
+.word-hitbox:hover {
+  background: rgba(59, 130, 246, 0.2);
+}

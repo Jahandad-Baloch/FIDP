@@ -1,3 +1,4 @@
+# File: apps/api/src/fidp_api/db/repositories/artifacts.py
 """Artifact metadata repository with user-level authorization checks."""
 
 from fidp_contracts.artifacts import Artifact

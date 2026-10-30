@@ -7,18 +7,6 @@ Two files are written:
 * ``build/all-models.schema.json`` - everything: wire contracts + ``fidp_core`` / ``fidp_eval`` /
   ``fidp_api`` models + the SQLAlchemy tables. For documentation and tooling, not for the frontend.
 
-Why the old export missed models
---------------------------------
-* ``models_json_schema()`` only sees what it is handed, so models must be *discovered*. This script
-  walks every submodule of each package instead of relying on hand-maintained import lists.
-* Database tables are SQLAlchemy ORM classes, not Pydantic models. They have no JSON Schema, so they
-  are described here by reflecting ``Base.metadata`` (columns, nullability, keys, indexes).
-* ``fidp_core`` models are stdlib dataclasses, and ``models_json_schema()`` only takes Pydantic
-  classes, so dataclasses, enums and union aliases (``AnyResult``, ``PipelineEvent``,
-  ``JobPayload``,
-  ``DocumentTypeChoice``) go through ``TypeAdapter`` and are merged into the same ``$defs``.
-* Generic models (``Paged[T]``) are only schematizable once parametrized; see ``GENERIC_INSTANCES``.
-
 Usage (from the repo root)::
 
     uv run python scripts/export_json_schema.py                       # write both files

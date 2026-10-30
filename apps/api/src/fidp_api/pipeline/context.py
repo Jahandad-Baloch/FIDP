@@ -1,3 +1,4 @@
+# File: apps/api/src/fidp_api/pipeline/context.py
 """Execution context for pipeline nodes."""
 
 from contextvars import ContextVar

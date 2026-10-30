@@ -4,17 +4,25 @@
 import gzip
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Response
+from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from fidp_contracts.artifacts import ArtifactKind
+from fidp_contracts.common import new_id, utcnow
+from fidp_contracts.doctypes import DocumentType
+from fidp_contracts.doctypes.bank_statement import BankStatementExtraction, BankStatementResult
+from fidp_contracts.doctypes.invoice import InvoiceExtraction, InvoiceResult
 from fidp_contracts.doctypes.registry import AnyResult
+from fidp_contracts.documents import DocumentStatus
 from fidp_contracts.layout import LayoutIndex
+from fidp_contracts.settings import HitlPolicy
 from fidp_contracts.views import LayoutPageSlice, SaveResultRequest
+from fidp_core.review import compute_review_items, summarize
+from fidp_core.validation import validate_bank_statement, validate_invoice
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from ..db.mapping import row_to_result
 from ..db.models import ArtifactRow, CorrectionRow, DocumentRow, ResultRow
-from ..db.repositories import ArtifactRepository, ResultRepository
+from ..db.repositories import ArtifactRepository, DocumentRepository, ResultRepository
 from ..dependencies import get_current_user_id, get_db, get_storage
 from ..storage import Storage
 
@@ -142,9 +150,80 @@ def save_document_result(
     user_id: Annotated[str, Depends(get_current_user_id)],
 ) -> Any:
     repo = ResultRepository(db)
+    doc_repo = DocumentRepository(db)
+
     curr = repo.get_current(user_id, document_id)
     if not curr or curr.version != req.base_version:
-        raise HTTPException(status_code=409, detail="Version conflict. Please reload.")
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Version conflict. The document was modified by another user or run.",
+        )
 
-    # TODO Construct new version with incremented version counter and append corrections
-    # ...
+    new_version = curr.version + 1
+    new_res_id = new_id("res")
+    now = utcnow()
+
+    # Create new result envelope preserving document type
+    if curr.document_type == DocumentType.BANK_STATEMENT:
+        parsed_extraction = BankStatementExtraction.model_validate(req.extraction)
+        val_report = validate_bank_statement(parsed_extraction)
+        new_result: AnyResult = BankStatementResult(
+            result_id=new_res_id,
+            document_id=document_id,
+            run_id=curr.run_id,
+            version=new_version,
+            parent_version=curr.version,
+            schema_version=curr.schema_version,
+            created_at=now,
+            created_by=user_id,
+            document_info=curr.document_info,
+            extraction=parsed_extraction,
+            validation=val_report,
+            field_meta=req.field_meta or curr.field_meta,
+            node_ids=req.node_ids or curr.node_ids,
+            provenance=req.provenance or curr.provenance,
+            corrections=req.corrections,
+            approval=curr.approval,
+        )
+    else:
+        parsed_inv = InvoiceExtraction.model_validate(req.extraction)
+        val_report = validate_invoice(parsed_inv)
+        new_result = InvoiceResult(
+            result_id=new_res_id,
+            document_id=document_id,
+            run_id=curr.run_id,
+            version=new_version,
+            parent_version=curr.version,
+            schema_version=curr.schema_version,
+            created_at=now,
+            created_by=user_id,
+            document_info=curr.document_info,
+            extraction=parsed_inv,
+            validation=val_report,
+            field_meta=req.field_meta or curr.field_meta,
+            node_ids=req.node_ids or curr.node_ids,
+            provenance=req.provenance or curr.provenance,
+            corrections=req.corrections,
+            approval=curr.approval,
+        )
+
+    # Persist through repository
+    saved = repo.create_version(user_id, new_result)
+
+    # Recompute review summary and update document pointer
+    review_items = compute_review_items(saved, HitlPolicy())
+    review_summary = summarize(review_items)
+
+    doc_repo.update_status(
+        user_id=user_id,
+        document_id=document_id,
+        new_status=DocumentStatus.NEEDS_REVIEW
+        if review_summary.pending > 0
+        else DocumentStatus.IN_REVIEW,
+        result_id=saved.result_id,
+        result_version=saved.version,
+        review_summary=review_summary,
+        now=now,
+    )
+    db.commit()
+    return saved

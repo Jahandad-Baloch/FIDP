@@ -1,0 +1,246 @@
+```
+├── README.md
+├── apps
+│   ├── api
+│   │   ├── Dockerfile
+│   │   ├── alembic.ini
+│   │   ├── migrations
+│   │   │   ├── README
+│   │   │   ├── env.py
+│   │   │   ├── script.py.mako
+│   │   │   └── versions
+│   │   │       └── 0001_initial_schema.py
+│   │   ├── pyproject.toml
+│   │   ├── src/fidp_api
+│   │   │   ├── __init__.py
+│   │   │   ├── db
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── base.py
+│   │   │   │   ├── mapping.py
+│   │   │   │   ├── models.py
+│   │   │   │   ├── queue.py
+│   │   │   │   ├── repositories
+│   │   │   │   │   ├── __init__.py
+│   │   │   │   │   ├── artifacts.py
+│   │   │   │   │   ├── documents.py
+│   │   │   │   │   └── results.py
+│   │   │   │   ├── session.py
+│   │   │   │   └── usage.py
+│   │   │   ├── dependencies.py
+│   │   │   ├── main.py
+│   │   │   ├── pipeline
+│   │   │   │   ├── audit.py
+│   │   │   │   ├── context.py
+│   │   │   │   ├── nodes.py
+│   │   │   │   └── runner.py
+│   │   │   ├── providers
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── base.py
+│   │   │   │   ├── fake.py
+│   │   │   │   ├── openai_compatible.py
+│   │   │   │   └── retry.py
+│   │   │   ├── routers
+│   │   │   │   ├── documents.py
+│   │   │   │   ├── events.py
+│   │   │   │   ├── results.py
+│   │   │   │   └── runs.py
+│   │   │   ├── security.py
+│   │   │   ├── settings.py
+│   │   │   ├── storage.py
+│   │   │   └── worker.py
+│   │   └── tests
+│   │       ├── test_backend.py
+│   │       ├── test_m3_e2e.py
+│   │       ├── test_pipeline.py
+│   │       ├── test_providers.py
+│   │       ├── test_queue_resilience.py
+│   │       └── test_storage_and_repositories.py
+│   └── web
+│       ├── Dockerfile
+│       ├── README.md
+│       ├── e2e
+│       │   └── workspace.spec.ts
+│       ├── index.html
+│       ├── nginx.conf
+│       ├── package-lock.json
+│       ├── package.json
+│       ├── playwright.config.ts
+│       ├── public
+│       │   ├── favicon.svg
+│       │   └── icons.svg
+│       ├── src
+│       │   ├── App.css
+│       │   ├── App.tsx
+│       │   ├── assets
+│       │   │   ├── hero.png
+│       │   │   ├── react.svg
+│       │   │   └── vite.svg
+│       │   ├── components
+│       │   │   ├── dialogs
+│       │   │   │   └── ConflictModal.tsx
+│       │   │   ├── editor
+│       │   │   │   ├── MonacoJsonEditor.tsx
+│       │   │   │   └── editor.css
+│       │   │   ├── review
+│       │   │   │   ├── HitlToolbar.tsx
+│       │   │   │   ├── ReviewQueueSidebar.tsx
+│       │   │   │   └── review.css
+│       │   │   └── viewer
+│       │   │       ├── HighlightLayer.tsx
+│       │   │       ├── InteractionLayer.tsx
+│       │   │       ├── ManualLinkDialog.tsx
+│       │   │       ├── PdfViewport.tsx
+│       │   │       └── viewer.css
+│       │   ├── index.css
+│       │   ├── lib
+│       │   │   ├── api.ts
+│       │   │   ├── contracts.d.ts
+│       │   │   ├── flowGraph.ts
+│       │   │   ├── jsonPointerMap.ts
+│       │   │   ├── provenance.ts
+│       │   │   ├── rekey.ts
+│       │   │   ├── review.ts
+│       │   │   ├── schemas.ts
+│       │   │   ├── selection.ts
+│       │   │   ├── stores
+│       │   │   │   ├── draftStore.ts
+│       │   │   │   └── selectionStore.ts
+│       │   │   └── types.ts
+│       │   └── main.tsx
+│       ├── tsconfig.app.json
+│       ├── tsconfig.json
+│       ├── tsconfig.node.json
+│       └── vite.config.ts
+├── data/artifacts
+├── docker-compose.yml
+├── docs
+│   ├── Context-And-Navigation-Guide.md
+│   ├── Milestone-3-Backend-Pipeline.md
+│   ├── Milestone-4-Frontend-Core-Workspace.md
+│   ├── PRD-FIDP.md
+│   ├── Progress-And-Development-Status_M2.md
+│   ├── Progress-And-Development-Status_M3.md
+│   ├── Project-Directory-Tree.txt
+│   └── Status-Summary.md
+├── eval
+│   ├── pyproject.toml
+│   ├── src/fidp_eval
+│   │   ├── __init__.py
+│   │   ├── __main__.py
+│   │   ├── report.py
+│   │   ├── runner.py
+│   │   ├── score.py
+│   │   └── synthetic
+│   │       ├── __init__.py
+│   │       └── statement.py
+│   └── tests
+│       ├── test_aligner_e2e.py
+│       └── test_geometry_index.py
+├── packages
+│   ├── contracts
+│   │   ├── fixtures
+│   │   │   ├── private
+│   │   │   │   ├── bank_statement
+│   │   │   │   │   ├── June_2023_Statement.pdf
+│   │   │   │   │   └── May_2023_e-Statement.pdf
+│   │   │   │   └── invoices
+│   │   │   │       ├── Invoice-3266786091.pdf
+│   │   │   │       └── vfsglobal_receipt_page1.pdf
+│   │   │   └── public
+│   │   │       ├── bank_statement/digital
+│   │   │       │   ├── 19.jpg
+│   │   │       │   ├── 43.jpg
+│   │   │       │   ├── 7.jpg
+│   │   │       │   └── 72.jpg
+│   │   │       └── invoices
+│   │   │           ├── digital
+│   │   │           │   ├── amazon_invoice_fr.pdf
+│   │   │           │   └── pdf-invoice-sample.pdf
+│   │   │           └── scanned
+│   │   │               ├── 00009.png
+│   │   │               ├── 00011.jpg
+│   │   │               └── tax invoice 2.jpg
+│   │   ├── generated
+│   │   ├── pyproject.toml
+│   │   ├── src/fidp_contracts
+│   │   │   ├── __init__.py
+│   │   │   ├── alignment.py
+│   │   │   ├── artifacts.py
+│   │   │   ├── audit.py
+│   │   │   ├── catalog.py
+│   │   │   ├── common.py
+│   │   │   ├── doctypes
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── bank_statement.py
+│   │   │   │   ├── base.py
+│   │   │   │   ├── export.py
+│   │   │   │   ├── invoice.py
+│   │   │   │   └── registry.py
+│   │   │   ├── documents.py
+│   │   │   ├── errors.py
+│   │   │   ├── evaluation.py
+│   │   │   ├── layout.py
+│   │   │   ├── llm.py
+│   │   │   ├── pipeline
+│   │   │   │   ├── __init__.py
+│   │   │   │   ├── jobs.py
+│   │   │   │   ├── kinds.py
+│   │   │   │   ├── runs.py
+│   │   │   │   └── state.py
+│   │   │   ├── provenance.py
+│   │   │   ├── py.typed
+│   │   │   ├── results.py
+│   │   │   ├── settings.py
+│   │   │   ├── testing.py
+│   │   │   ├── views.py
+│   │   │   └── webhooks.py
+│   │   └── tests
+│   │       └── test_contracts.py
+│   └── core
+│       ├── pyproject.toml
+│       ├── src/fidp_core
+│       │   ├── __init__.py
+│       │   ├── aligner
+│       │   │   ├── __init__.py
+│       │   │   ├── engine.py
+│       │   │   ├── forms.py
+│       │   │   ├── realign.py
+│       │   │   ├── rows.py
+│       │   │   ├── scalars.py
+│       │   │   └── view.py
+│       │   ├── cost.py
+│       │   ├── doctypes
+│       │   │   ├── __init__.py
+│       │   │   ├── bank_statement.py
+│       │   │   ├── exports.py
+│       │   │   └── invoice.py
+│       │   ├── geometry
+│       │   │   ├── __init__.py
+│       │   │   ├── geometry_index.py
+│       │   │   └── layout_adapter.py
+│       │   ├── pipeline_catalog.py
+│       │   ├── pointers.py
+│       │   ├── py.typed
+│       │   ├── result_migrations.py
+│       │   ├── review.py
+│       │   ├── validation
+│       │   │   ├── __init__.py
+│       │   │   ├── bank_statement.py
+│       │   │   └── invoice.py
+│       │   └── webhook_signing.py
+│       └── tests
+│           ├── fixtures
+│           │   ├── synthetic_index.json
+│           │   ├── synthetic_layout.json
+│           │   └── synthetic_statement.pdf
+│           ├── test_layout_adapter.py
+│           ├── test_review.py
+│           ├── test_validation_bank_statement.py
+│           └── test_validation_invoice.py
+├── pyproject.toml
+├── scripts
+│   └── export_json_schema.py
+└── uv.lock
+
+61 directories, 188 files
+```

@@ -59,7 +59,7 @@ Before writing pipeline code, preserve these established architectural decisions
 *Objective: Replace dynamic table creation with versioned migrations and establish content-addressed artifact storage.*
 
 1. **Task 1.1: Alembic Migration Setup**
-   * Alembic is initalized in `apps/api`
+   * Initialize alembic in `apps/api`
    ```bash
    cd apps/api && uv run alembic init migrations
    ```
