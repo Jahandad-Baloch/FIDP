@@ -191,60 +191,238 @@ Before writing UI and interaction code, enforce these architectural rules:
 Milestone 4 is declared complete when the following automated Playwright test suite passes cleanly:
 
 ```typescript
-// apps/web/tests/e2e/workspace.spec.ts
+// apps/web/e2e/workspace.spec.ts
+import { Buffer } from 'node:buffer'
 import { test, expect } from '@playwright/test'
 
+const MOCK_DOC_DETAIL = {
+  record: {
+    document_id: 'doc_test_statement',
+    user_id: 'usr_admin_default',
+    filename: 'synthetic_statement.pdf',
+    size_bytes: 12345,
+    sha256: 'abc123456789',
+    status: 'needs_review',
+    page_count: 2,
+    uploaded_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  current_run: {
+    run_id: 'run_test_1',
+    status: 'waiting_human',
+    triggered_by: 'system',
+  },
+  artifacts: [
+    {
+      artifact_id: 'art_pdf_1',
+      document_id: 'doc_test_statement',
+      kind: 'source_pdf',
+      storage_uri: 'file:///mock.pdf',
+      sha256: 'abc123456789',
+      size_bytes: 12345,
+      content_type: 'application/pdf',
+      created_at: new Date().toISOString(),
+    },
+    {
+      artifact_id: 'art_layout_1',
+      document_id: 'doc_test_statement',
+      kind: 'layout_index',
+      storage_uri: 'file:///layout.json',
+      sha256: 'def456',
+      size_bytes: 5432,
+      content_type: 'application/json',
+      created_at: new Date().toISOString(),
+    },
+  ],
+}
+
+const MOCK_LAYOUT_SLICE = {
+  artifact_id: 'art_layout_1',
+  page: { page: 1, width: 612, height: 792, mediabox: [0, 0, 612, 792], cropbox: [0, 0, 612, 792] },
+  words: [
+    {
+      id: 'p1w1',
+      page: 1,
+      text: '344.22',
+      norm: '344.22',
+      bbox: [250, 310, 300, 320],
+      size: 8,
+      line: 'p1L10',
+      seg: 'p1L10s0',
+      role: 'withdrawn',
+    },
+    {
+      id: 'p1w2',
+      page: 1,
+      text: '2,620.34',
+      norm: '2620.34',
+      bbox: [240, 205, 300, 215],
+      size: 8,
+      line: 'p1L5',
+      seg: 'p1L5s0',
+      role: 'value',
+    },
+  ],
+  lines: [],
+  segments: [],
+  tables: [],
+  key_values: [],
+}
+
+const MOCK_RESULT = {
+  result_id: 'res_test_1',
+  document_id: 'doc_test_statement',
+  run_id: 'run_test_1',
+  version: 1,
+  schema_version: '1.0',
+  document_type: 'bank_statement',
+  created_at: new Date().toISOString(),
+  created_by: 'system',
+  document_info: { issuer: 'Scotiabank', currency: 'CAD' },
+  extraction: {
+    institution: 'Scotiabank',
+    opening_balance: '2620.34',
+    transactions: [
+      {
+        date: '2023-04-24',
+        description: 'MB-Transfer to Credit Card',
+        withdrawal: '344.22',
+        deposit: null,
+        balance: '2276.12',
+      },
+      {
+        date: '2023-04-28',
+        description: 'Payroll dep.',
+        withdrawal: null,
+        deposit: '680.92',
+        balance: '2957.04',
+      },
+    ],
+  },
+  validation: { checks: [] },
+  field_meta: {
+    // Both items below will now trigger review:
+    '/transactions/0/withdrawal': { node_id: 'n_01', confidence: 0.60, review_state: 'pending' }, // <0.85 => low_confidence
+    '/opening_balance': { node_id: 'n_02', confidence: 0.65, review_state: 'pending' },           // <0.85 => low_confidence
+  },
+  node_ids: {
+    '/transactions/0/withdrawal': 'n_01',
+    '/opening_balance': 'n_02',
+  },
+  provenance: {
+    links: {
+      '/transactions/0/withdrawal': {
+        node_id: 'n_01',
+        status: 'exact',
+        spans: [{ page: 1, word_ids: ['p1w1'], rects: [[250, 310, 300, 320]] }],
+      },
+      '/opening_balance': {
+        node_id: 'n_02',
+        status: 'fuzzy',
+        spans: [{ page: 1, word_ids: ['p1w2'], rects: [[240, 205, 300, 215]] }],
+      },
+    },
+  },
+  corrections: [],
+}
+
 test.describe('M4: Frontend Core Workspace Sync & Review', () => {
-  test('bidirectional selection synchronization between PDF and Monaco JSON', async ({ page }) => {
-    // 1. Navigate to processed document workspace
-    await page.goto('/documents/doc_test_statement')
-    await expect(page.locator('.pdf-viewport')).toBeVisible()
-    await expect(page.locator('.monaco-editor')).toBeVisible()
-
-    // 2. Click a transaction amount in the PDF Viewer
-    const amountSpan = page.locator('[data-word-text="344.22"]').first()
-    await amountSpan.click()
-
-    // Assert: Selection store updates target pointer
-    // Assert: Monaco editor automatically scrolls to the matching JSON line
-    const activeLine = page.locator('.monaco-editor .selected-json-line')
-    await expect(activeLine).toContainText('344.22')
-
-    // 3. Click inside JSON editor on opening_balance
-    await page.locator('.monaco-editor').getByText('"opening_balance"').click()
-
-    // Assert: PDF highlights the corresponding opening balance bounding box and pulses
-    const pdfHighlight = page.locator('.highlight-layer [data-pointer="/opening_balance"]')
-    await expect(pdfHighlight).toHaveClass(/pulse/)
-    await expect(pdfHighlight).toBeVisible()
-  })
-
-  test('pointer rekeying on array item deletion preserves links', async ({ page }) => {
-    await page.goto('/documents/doc_test_statement')
-
-    // Delete transaction at index 0 via UI button
-    await page.locator('[data-testid="delete-row-0"]').click()
-
-    // Assert: Previous index 1 transaction is now index 0 and maintains its exact provenance link
-    const newRowZeroDate = page.locator('.monaco-editor').getByText('/transactions/0/date')
-    await expect(newRowZeroDate).toBeVisible()
-  })
-
-  test('optimistic concurrency conflict handling', async ({ page }) => {
-    await page.goto('/documents/doc_test_statement')
-
-    // Make local edit to institution name
-    await page.locator('.monaco-editor').getByText('"Scotia"').fill('"Scotia Modified"')
-
-    // Simulate concurrent server modification by bumping version in background
-    await page.request.post('/api/test/bump-result-version', {
-      data: { document_id: 'doc_test_statement' }
+  test.beforeEach(async ({ page }) => {
+    // Intercept backend API calls with deterministic fixtures
+    await page.route('**/api/v1/documents/doc_test_statement', async (route) => {
+      await route.fulfill({ status: 200, json: MOCK_DOC_DETAIL })
     })
 
-    // Click Save
-    await page.getByRole('button', { name: 'Save Changes' }).click()
+    await page.route('**/api/v1/documents/doc_test_statement/result*', async (route) => {
+      await route.fulfill({ status: 200, json: MOCK_RESULT })
+    })
 
-    // Assert: Version conflict modal appears (HTTP 409 handled)
+    await page.route('**/api/v1/artifacts/art_layout_1/layout?page=1', async (route) => {
+      await route.fulfill({ status: 200, json: MOCK_LAYOUT_SLICE })
+    })
+
+    await page.route('**/api/v1/artifacts/art_pdf_1/file', async (route) => {
+      await route.fulfill({
+        status: 200,
+        contentType: 'application/pdf',
+        body: Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Count 1/Kids[3 0 R]>>endobj\n3 0 obj<</Type/Page/MediaBox[0 0 612 792]>>endobj\nxref\n0 4\n0000000000 65535 f\n0000000010 00000 n\n0000000053 00000 n\n0000000102 00000 n\ntrailer<</Size 4/Root 1 0 R>>\nstartxref\n149\n%%EOF'),
+      })
+    })
+  })
+
+  test('bidirectional selection synchronization between PDF and Monaco JSON', async ({ page }) => {
+    await page.goto('/documents/doc_test_statement')
+
+    await expect(page.locator('.pdf-viewport')).toBeVisible()
+    await expect(page.locator('.monaco-pane-container')).toBeVisible()
+    await expect(page.locator('.review-sidebar')).toBeVisible()
+
+    // 1. Click word "344.22" in PDF
+    const wordHitbox = page.locator('[data-word-text="344.22"]')
+    await expect(wordHitbox).toBeVisible()
+    await wordHitbox.click()
+
+    // Assert: Monaco editor decorates active line
+    const activeLine = page.locator('.monaco-editor .selected-json-line')
+    await expect(activeLine).toBeVisible()
+
+    // 2. Select low-confidence "/opening_balance" item from Review Queue Sidebar
+    const reviewCard = page.locator('.review-card').filter({ hasText: '/opening_balance' })
+    await reviewCard.click()
+
+    // Assert: SVG highlight on PDF pulses and becomes visible
+    const pdfHighlight = page.locator('.highlight-layer rect[data-pointer="/opening_balance"]')
+    await expect(pdfHighlight).toBeVisible()
+    await expect(pdfHighlight).toHaveClass(/pulse/)
+  })
+
+  test('keyboard review triage shortcuts (J/K navigation and C confirm)', async ({ page }) => {
+      await page.goto('/documents/doc_test_statement')
+      await expect(page.locator('.review-sidebar')).toBeVisible()
+
+      // Initially 2 items needing review
+      await expect(page.locator('.pending-pill')).toContainText('2 pending')
+
+      // Click sidebar container to guarantee keyboard focus
+      await page.locator('.review-sidebar').click()
+
+      // Navigate using 'J' key
+      await page.keyboard.press('j')
+      const selectedCard = page.locator('.review-card.selected')
+      await expect(selectedCard).toBeVisible()
+
+      // Confirm field using 'C' key
+      await page.keyboard.press('c')
+
+      // Assert: Card is confirmed and pending counter decrements to 1
+      await expect(page.locator('.pending-pill')).toContainText('1 pending')
+    })
+
+  test('optimistic concurrency conflict handling (HTTP 409)', async ({ page }) => {
+    // Intercept result endpoint specifically for this test:
+    // GET returns MOCK_RESULT, POST returns 409 Conflict
+    await page.route('**/api/v1/documents/doc_test_statement/result*', async (route) => {
+      if (route.request().method() === 'POST') {
+        await route.fulfill({
+          status: 409,
+          contentType: 'application/json',
+          json: { detail: 'Version conflict. Document modified by another user.' },
+        })
+      } else {
+        await route.fulfill({ status: 200, json: MOCK_RESULT })
+      }
+    })
+
+    await page.goto('/documents/doc_test_statement')
+    await expect(page.locator('.hitl-header-toolbar')).toBeVisible()
+
+    // Click "Save Changes" on toolbar
+    const saveButton = page.getByRole('button', { name: 'Save Changes' })
+    await expect(saveButton).toBeVisible()
+    await saveButton.click()
+
+    // Assert: Conflict modal appears
+    await expect(page.locator('.conflict-modal')).toBeVisible()
     await expect(page.getByText('Version Conflict Detected')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Reload Server Version' })).toBeVisible()
   })

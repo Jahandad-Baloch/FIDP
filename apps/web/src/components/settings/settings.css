@@ -1,0 +1,188 @@
+.settings-container {
+  display: flex;
+  flex-direction: column;
+  padding: 1.5rem 2rem;
+  gap: 2rem;
+  color: #f3f4f6;
+  background-color: #111827;
+  max-width: 960px;
+  margin: 0 auto;
+}
+
+.settings-header {
+  border-bottom: 1px solid #374151;
+  padding-bottom: 1rem;
+}
+
+.settings-header h1 {
+  font-size: 1.75rem;
+  font-weight: 700;
+  margin: 0;
+  color: #ffffff;
+}
+
+.settings-header p {
+  margin: 0.25rem 0 0;
+  font-size: 0.875rem;
+  color: #9ca3af;
+}
+
+.settings-section {
+  background: #1f2937;
+  border: 1px solid #374151;
+  border-radius: 8px;
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.section-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #374151;
+  padding-bottom: 0.75rem;
+}
+
+.section-title h3 {
+  font-size: 1.15rem;
+  margin: 0;
+  color: #ffffff;
+}
+
+/* Credentials Table */
+.credentials-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.credentials-table th {
+  background: #111827;
+  color: #9ca3af;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.6rem 0.75rem;
+  text-align: left;
+}
+
+.credentials-table td {
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid #374151;
+  font-size: 0.85rem;
+}
+
+.credential-row {
+  transition: background 0.15s;
+}
+
+.credential-row:hover {
+  background: #263342;
+}
+
+.credential-mask {
+  font-family: monospace;
+  background: #111827;
+  padding: 0.2rem 0.4rem;
+  border-radius: 4px;
+  border: 1px solid #374151;
+}
+
+.btn-danger-outline {
+  background: transparent;
+  border: 1px solid #ef4444;
+  color: #f87171;
+  padding: 0.25rem 0.6rem;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.btn-danger-outline:hover {
+  background: #ef4444;
+  color: #ffffff;
+}
+
+/* Form Groups */
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.form-group.full-width {
+  grid-column: 1 / -1;
+}
+
+.form-group label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #d1d5db;
+}
+
+.form-group input, .form-group select {
+  background: #111827;
+  border: 1px solid #4b5563;
+  color: #f3f4f6;
+  padding: 0.5rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+}
+
+.form-group input:focus, .form-group select:focus {
+  outline: none;
+  border-color: #3b82f6;
+}
+
+.form-hint {
+  font-size: 0.75rem;
+  color: #9ca3af;
+}
+
+/* Toggle Switch Group */
+.toggle-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem 0;
+  border-bottom: 1px solid #2d3748;
+}
+
+.toggle-group label {
+  font-size: 0.875rem;
+  color: #f3f4f6;
+  cursor: pointer;
+}
+
+.toggle-input {
+  width: 1.2rem;
+  height: 1.2rem;
+  cursor: pointer;
+}
+
+/* Per Field Thresholds Table */
+.threshold-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.threshold-table th, .threshold-table td {
+  padding: 0.5rem;
+  border-bottom: 1px solid #374151;
+  font-size: 0.85rem;
+}
+
+.threshold-table input {
+  background: #111827;
+  border: 1px solid #4b5563;
+  color: #f3f4f6;
+  padding: 0.35rem;
+  border-radius: 4px;
+  width: 100%;
+}

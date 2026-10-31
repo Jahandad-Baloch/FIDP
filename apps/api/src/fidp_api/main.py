@@ -13,13 +13,13 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from .db import SessionLocal, engine, models  # noqa: F401 - registers tables on Base.metadata
 from .db.base import Base
-from .routers import documents, events, results, runs
+from .routers import bootstrap, documents, events, results, runs, settings
 from .settings import get_settings
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("fidp_api")
 
-settings = get_settings()
+app_settings = get_settings()
 
 
 @asynccontextmanager
@@ -33,7 +33,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         logger.error(f"Failed to initialize database tables: {exc}")
 
     # Ensure storage directory exists
-    settings.storage_dir.mkdir(parents=True, exist_ok=True)
+    app_settings.storage_dir.mkdir(parents=True, exist_ok=True)
     yield
     engine.dispose()
 
@@ -47,13 +47,19 @@ app = FastAPI(
 # CORS configuration
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins,
+    allow_origins=app_settings.cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
 # Router registration
+app.include_router(documents.router)
+app.include_router(results.router)
+app.include_router(events.router)
+app.include_router(runs.router)
+app.include_router(bootstrap.router)
+app.include_router(settings.router)
 app.include_router(documents.router)
 app.include_router(results.router)
 app.include_router(events.router)

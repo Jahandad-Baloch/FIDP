@@ -1,3 +1,4 @@
+## Project Directory Tree
 ```
 ├── README.md
 ├── apps
@@ -108,6 +109,7 @@
 │       │   │   └── types.ts
 │       │   └── main.tsx
 │       ├── tsconfig.app.json
+│       ├── tsconfig.e2e.json
 │       ├── tsconfig.json
 │       ├── tsconfig.node.json
 │       └── vite.config.ts
@@ -136,6 +138,8 @@
 │   └── tests
 │       ├── test_aligner_e2e.py
 │       └── test_geometry_index.py
+├── package-lock.json
+├── package.json
 ├── packages
 │   ├── contracts
 │   │   ├── fixtures
@@ -242,5 +246,60 @@
 │   └── export_json_schema.py
 └── uv.lock
 
-61 directories, 188 files
+61 directories, 191 files
+```
+
+## UV fidp-workspace
+```
+├── fidp-api
+│   ├── alembic
+│   ├── anthropic
+│   ├── cryptography
+│   ├── fastapi
+│   ├── fidp-contracts
+│   ├── fidp-core
+│   ├── langgraph16
+│   ├── openai
+│   ├── psycopg[binary]
+│   ├── pydantic
+│   ├── pydantic-settings
+│   ├── python-multipart
+│   ├── sqlalchemy5
+│   ├── sse-starlette
+│   └── uvicorn[standard]
+├── fidp-contracts
+│   └── pydantic
+├── fidp-core
+│   ├── fidp-contracts
+│   ├── pdfplumber
+│   ├── pydantic
+│   └── rapidfuzz
+├── fidp-eval
+│   ├── fidp-contracts
+│   ├── fidp-core
+│   ├── reportlab1
+│   └── types-reportlab0.20261008
+├── import-linter (group: dev)
+│   ├── click
+│   ├── grimp
+│   ├── rich
+│   └── typing-extensions
+├── mypy0 (group: dev)
+│   ├── ast-serialize
+│   ├── librt
+│   ├── mypy-extensions
+│   ├── pathspec1
+│   └── typing-extensions
+├── pytest1 (group: dev)
+│   ├── iniconfig
+│   ├── packaging
+│   ├── pluggy
+│   └── pygments
+├── pytest-asyncio0 (group: dev)
+│   └── pytest
+└── ruff (group: dev)
+fidp-eval
+fidp-core
+fidp-contracts
+fidp-api
 ```

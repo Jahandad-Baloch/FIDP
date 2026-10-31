@@ -1,5 +1,5 @@
 // apps/web/src/components/editor/MonacoJsonEditor.tsx
-import React, { useEffect, useRef, useMemo } from 'react'
+import React, { useEffect, useRef, useState, useMemo } from 'react'
 import Editor, { type OnMount } from '@monaco-editor/react'
 import type * as monacoEditor from 'monaco-editor'
 import type { AnyResult } from '../../lib/contracts'
@@ -24,11 +24,11 @@ export const MonacoJsonEditor: React.FC<MonacoJsonEditorProps> = ({
   const editorRef = useRef<monacoEditor.editor.IStandaloneCodeEditor | null>(null)
   const decorationsCollectionRef = useRef<monacoEditor.editor.IEditorDecorationsCollection | null>(null)
   const isInternalUpdateRef = useRef(false)
+  const [editorReady, setEditorReady] = useState(false)
 
   const selection = useSelectionStore()
   const dispatch = useSelectionStore((s) => s.dispatch)
 
-  // Parse and build the JSON pointer map
   const pointerMap = useMemo(() => {
     return new JsonPointerMap(value)
   }, [value])
@@ -36,6 +36,7 @@ export const MonacoJsonEditor: React.FC<MonacoJsonEditorProps> = ({
   const handleEditorMount: OnMount = (editor: monacoEditor.editor.IStandaloneCodeEditor) => {
     editorRef.current = editor
     decorationsCollectionRef.current = editor.createDecorationsCollection()
+    setEditorReady(true) // Signal that editor instance is mounted and ready
 
     // 1. Editor Cursor / Selection Change -> Dispatch to Selection Bus
     editor.onDidChangeCursorPosition((e: monacoEditor.editor.ICursorPositionChangedEvent) => {
@@ -52,7 +53,7 @@ export const MonacoJsonEditor: React.FC<MonacoJsonEditorProps> = ({
           pointer,
           nodeId,
           wordIds,
-          origin: 'json', // Guard to prevent loopback
+          origin: 'json',
         })
       }
     })
@@ -73,7 +74,7 @@ export const MonacoJsonEditor: React.FC<MonacoJsonEditorProps> = ({
     isInternalUpdateRef.current = true
     editor.revealLineInCenter(targetLine, 0 /* Smooth scroll */)
 
-    // Apply temporary line highlight
+    // Apply line highlight
     if (decorationsCollectionRef.current) {
       decorationsCollectionRef.current.set([
         {
@@ -97,7 +98,7 @@ export const MonacoJsonEditor: React.FC<MonacoJsonEditorProps> = ({
     }, 50)
 
     return () => clearTimeout(timer)
-  }, [selection, pointerMap])
+  }, [selection, pointerMap, editorReady])
 
   // 3. Review Item Gutter Badges & Validation Markers
   useEffect(() => {

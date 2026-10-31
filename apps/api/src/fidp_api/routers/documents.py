@@ -9,10 +9,16 @@ from fidp_contracts.artifacts import Artifact, ArtifactKind
 from fidp_contracts.common import Paged, new_id, utcnow
 from fidp_contracts.doctypes import DocumentType, DocumentTypeChoice
 from fidp_contracts.documents import DocumentRecord, DocumentStatus, ReviewSummary
+from fidp_contracts.errors import ErrorCode, make_error
 from fidp_contracts.pipeline.jobs import ProcessDocumentJob
+from fidp_contracts.pipeline.kinds import NodeStatus
 from fidp_contracts.pipeline.runs import RunConfigSnapshot
 from fidp_contracts.settings import HitlPolicy, LlmProvider, LlmSelection
 from fidp_contracts.views import (
+    BulkAction,
+    BulkActionRequest,
+    BulkActionResponse,
+    BulkItemResult,
     DocumentDetail,
     ResultSummary,
     RunSummary,
@@ -257,3 +263,100 @@ def get_document_detail(
         current_result=result_summary,
         artifacts=artifacts,
     )
+
+
+@router.post("/bulk", response_model=BulkActionResponse)
+def execute_bulk_action(
+    req: BulkActionRequest,
+    db: Annotated[Session, Depends(get_db)],
+    user_id: Annotated[str, Depends(get_current_user_id)],
+) -> BulkActionResponse:
+    results: list[BulkItemResult] = []
+    now = utcnow()
+
+    for doc_id in req.document_ids:
+        doc = (
+            db.execute(
+                select(DocumentRow).where(
+                    DocumentRow.document_id == doc_id,
+                    DocumentRow.user_id == user_id,
+                    DocumentRow.deleted_at.is_(None),
+                )
+            )
+            .scalars()
+            .first()
+        )
+        if not doc:
+            results.append(
+                BulkItemResult(
+                    document_id=doc_id,
+                    ok=False,
+                    error=make_error(ErrorCode.NOT_FOUND, "Document not found or inaccessible"),
+                )
+            )
+            continue
+
+        try:
+            if req.action == BulkAction.CANCEL:
+                if doc.status in (DocumentStatus.QUEUED.value, DocumentStatus.PROCESSING.value):
+                    doc.status = DocumentStatus.CANCELLED.value
+                    doc.updated_at = now
+                results.append(BulkItemResult(document_id=doc_id, ok=True))
+
+            elif req.action == BulkAction.RETRY or req.action == BulkAction.RERUN:
+                new_run_id = new_id("run")
+                effective_type = (
+                    DocumentType(doc.requested_type)
+                    if doc.requested_type != "auto"
+                    else DocumentType.BANK_STATEMENT
+                )
+                run_cfg = RunConfigSnapshot(
+                    document_type=effective_type,
+                    schema_version="1.0",
+                    pipeline_id=f"{effective_type.value}.default",
+                    llm=req.rerun_llm
+                    or LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini"),
+                    hitl=HitlPolicy(auto_approve_when_clean=False),
+                )
+                run_row = RunRow(
+                    run_id=new_run_id,
+                    document_id=doc_id,
+                    config=run_cfg.model_dump(mode="json"),
+                    status=NodeStatus.PENDING.value,
+                    started_at=now,
+                    triggered_by=user_id,
+                )
+                db.add(run_row)
+                doc.status = DocumentStatus.QUEUED.value
+                doc.current_run_id = new_run_id
+                doc.updated_at = now
+
+                job_payload = ProcessDocumentJob(
+                    document_id=doc_id,
+                    run_id=new_run_id,
+                    user_id=user_id,
+                )
+                queue.enqueue(db, payload=job_payload, priority=doc.priority, now=now)
+                results.append(BulkItemResult(document_id=doc_id, ok=True))
+
+            elif req.action == BulkAction.DELETE:
+                doc.deleted_at = now
+                doc.updated_at = now
+                results.append(BulkItemResult(document_id=doc_id, ok=True))
+
+            elif req.action == BulkAction.APPROVE:
+                doc.status = DocumentStatus.APPROVED.value
+                doc.updated_at = now
+                results.append(BulkItemResult(document_id=doc_id, ok=True))
+
+        except Exception as exc:
+            results.append(
+                BulkItemResult(
+                    document_id=doc_id,
+                    ok=False,
+                    error=make_error(ErrorCode.INTERNAL, str(exc)),
+                )
+            )
+
+    db.commit()
+    return BulkActionResponse(results=results)

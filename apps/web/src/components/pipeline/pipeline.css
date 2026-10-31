@@ -1,0 +1,269 @@
+.pipeline-visualizer-container {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100vh;
+  background-color: #0f172a;
+  color: #f8fafc;
+  position: relative;
+  overflow: hidden;
+}
+
+.pipeline-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0.75rem 1.5rem;
+  background-color: #1e293b;
+  border-bottom: 1px solid #334155;
+  z-index: 10;
+}
+
+.pipeline-header-title h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #ffffff;
+}
+
+.pipeline-header-meta {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  font-size: 0.8rem;
+  color: #94a3b8;
+}
+
+.live-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.5rem;
+  border-radius: 9999px;
+  background: rgba(16, 185, 129, 0.15);
+  color: #34d399;
+  font-weight: 500;
+}
+
+.live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background-color: #10b981;
+  animation: pulse 1.5s infinite;
+}
+
+.graph-canvas-area {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  position: relative;
+}
+
+/* React Flow Canvas Customization */
+.react-flow {
+  background-color: #0b0f19 !important;
+}
+
+/* Pipeline Node Component */
+.pipeline-node-wrapper {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 0.75rem;
+  width: 220px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.4);
+  transition: all 0.15s ease-in-out;
+}
+
+.pipeline-node-wrapper:hover {
+  border-color: #60a5fa;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.6);
+}
+
+.pipeline-node-wrapper.status-running {
+  border-color: #3b82f6;
+  box-shadow: 0 0 12px rgba(59, 130, 246, 0.5);
+}
+
+.pipeline-node-wrapper.status-waiting_human {
+  border-color: #f59e0b;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.5);
+}
+
+.pipeline-node-wrapper.status-failed {
+  border-color: #ef4444;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.5);
+}
+
+.node-top-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.5rem;
+}
+
+.node-title {
+  font-weight: 600;
+  font-size: 0.875rem;
+  color: #f1f5f9;
+}
+
+.status-badge {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.15rem 0.45rem;
+  border-radius: 4px;
+  text-transform: uppercase;
+  letter-spacing: 0.025em;
+}
+
+.status-badge.pending { background: #334155; color: #94a3b8; }
+.status-badge.running { background: #1d4ed8; color: #bfdbfe; animation: pulse 1.5s infinite; }
+.status-badge.succeeded { background: #065f46; color: #a7f3d0; }
+.status-badge.failed { background: #991b1b; color: #fecaca; }
+.status-badge.waiting_human { background: #b45309; color: #fef3c7; }
+.status-badge.skipped { background: #334155; color: #64748b; }
+
+.node-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.72rem;
+  color: #94a3b8;
+}
+
+.node-latency {
+  font-family: monospace;
+  background: #0f172a;
+  padding: 0.1rem 0.3rem;
+  border-radius: 3px;
+  border: 1px solid #334155;
+}
+
+.node-error-banner {
+  margin-top: 0.5rem;
+  background: #450a0a;
+  border: 1px solid #991b1b;
+  border-radius: 4px;
+  padding: 0.35rem 0.5rem;
+  font-size: 0.72rem;
+  color: #fca5a5;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+/* React Flow Handles */
+.react-flow__handle {
+  width: 8px !important;
+  height: 8px !important;
+  background: #60a5fa !important;
+  border: 2px solid #0f172a !important;
+}
+
+/* Animated Dash-Marching Edges */
+.react-flow__edge-path {
+  stroke-width: 2 !important;
+  stroke: #475569 !important;
+}
+
+.react-flow__edge.animated .react-flow__edge-path {
+  stroke: #3b82f6 !important;
+  stroke-dasharray: 5;
+  animation: dashdraw 0.5s linear infinite;
+}
+
+@keyframes dashdraw {
+  from {
+    stroke-dashoffset: 10;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Execution Metrics Panel Overlay */
+.run-metrics-panel {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 290px;
+  background: rgba(30, 41, 59, 0.95);
+  backdrop-filter: blur(8px);
+  border: 1px solid #334155;
+  border-radius: 8px;
+  padding: 1rem;
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.5);
+  z-index: 5;
+}
+
+.metrics-panel-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.5rem;
+  border-bottom: 1px solid #334155;
+}
+
+.metrics-panel-header h4 {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #f8fafc;
+}
+
+.metrics-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin-bottom: 1rem;
+}
+
+.metric-card {
+  background: #0f172a;
+  border: 1px solid #334155;
+  border-radius: 6px;
+  padding: 0.5rem;
+  display: flex;
+  flex-direction: column;
+}
+
+.metric-label {
+  font-size: 0.7rem;
+  color: #94a3b8;
+}
+
+.metric-val {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #38bdf8;
+  font-family: monospace;
+}
+
+.node-timings-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  font-size: 0.75rem;
+}
+
+.node-timing-item {
+  display: flex;
+  justify-content: space-between;
+  color: #cbd5e1;
+}
+
+.node-timing-item .latency-bar-container {
+  flex: 1;
+  margin: 0 0.5rem;
+  background: #0f172a;
+  height: 6px;
+  border-radius: 3px;
+  align-self: center;
+  overflow: hidden;
+}
+
+.node-timing-item .latency-bar {
+  height: 100%;
+  background: #3b82f6;
+}

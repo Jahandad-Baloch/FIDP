@@ -1,5 +1,19 @@
 // apps/web/src/lib/api.ts
-import type { AnyResult, DocumentDetail, HitlDecision, SaveResultRequest } from './contracts'
+import type {
+  AnyResult,
+  BootstrapResponse,
+  BulkActionRequest,
+  BulkActionResponse,
+  DocumentDetail,
+  DocumentRecord,
+  HitlDecision,
+  PagedDocumentRecord,
+  ProviderCredentialCreate,
+  ProviderCredentialView,
+  SaveResultRequest,
+  UserSettings,
+  UserSettingsPatch,
+} from './contracts'
 
 export class VersionConflictError extends Error {
   public serverVersion: number
@@ -9,6 +23,62 @@ export class VersionConflictError extends Error {
     this.name = 'VersionConflictError'
     this.serverVersion = serverVersion
   }
+}
+
+export async function getBootstrap(): Promise<BootstrapResponse> {
+  const res = await fetch('/api/v1/bootstrap')
+  if (!res.ok) throw new Error(`Bootstrap failed: ${res.statusText}`)
+  return res.json()
+}
+
+export async function listDocuments(query: {
+  status?: string[]
+  document_type?: string
+  limit?: number
+  offset?: number
+} = {}): Promise<PagedDocumentRecord> {
+  const params = new URLSearchParams()
+  if (query.status && query.status.length > 0) {
+    for (const s of query.status) params.append('status', s)
+  }
+  if (query.document_type) params.append('document_type', query.document_type)
+  if (query.limit) params.append('limit', String(query.limit))
+  if (query.offset) params.append('offset', String(query.offset))
+
+  const res = await fetch(`/api/v1/documents?${params.toString()}`)
+  if (!res.ok) throw new Error(`Failed to list documents: ${res.statusText}`)
+  return res.json()
+}
+
+export async function uploadDocument(
+  file: File,
+  requestedType: string = 'auto',
+  priority: number = 0
+): Promise<DocumentRecord> {
+  const formData = new FormData()
+  formData.append('file', file)
+  formData.append('requested_type', requestedType)
+  formData.append('priority', String(priority))
+
+  const res = await fetch('/api/v1/documents', {
+    method: 'POST',
+    body: formData,
+  })
+  if (!res.ok) {
+    const errText = await res.text()
+    throw new Error(`Upload failed: ${errText || res.statusText}`)
+  }
+  return res.json()
+}
+
+export async function executeBulkAction(req: BulkActionRequest): Promise<BulkActionResponse> {
+  const res = await fetch('/api/v1/documents/bulk', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  })
+  if (!res.ok) throw new Error(`Bulk action failed: ${res.statusText}`)
+  return res.json()
 }
 
 export async function getDocumentDetail(documentId: string): Promise<DocumentDetail> {
@@ -53,4 +123,46 @@ export async function resumeRun(runId: string, decision: HitlDecision): Promise<
   })
   if (!res.ok) throw new Error(`Failed to resume run: ${res.statusText}`)
   return res.json()
+}
+
+export async function getUserSettings(): Promise<UserSettings> {
+  const res = await fetch('/api/v1/settings')
+  if (!res.ok) throw new Error(`Failed to fetch settings: ${res.statusText}`)
+  return res.json()
+}
+
+export async function patchUserSettings(patch: UserSettingsPatch): Promise<UserSettings> {
+  const res = await fetch('/api/v1/settings', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(patch),
+  })
+  if (!res.ok) throw new Error(`Failed to update settings: ${res.statusText}`)
+  return res.json()
+}
+
+export async function listCredentials(): Promise<ProviderCredentialView[]> {
+  const res = await fetch('/api/v1/settings/credentials')
+  if (!res.ok) throw new Error(`Failed to fetch credentials: ${res.statusText}`)
+  return res.json()
+}
+
+export async function createCredential(cred: ProviderCredentialCreate): Promise<ProviderCredentialView> {
+  const res = await fetch('/api/v1/settings/credentials', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(cred),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    throw new Error(err.detail || `Failed to create credential: ${res.statusText}`)
+  }
+  return res.json()
+}
+
+export async function deleteCredential(credentialId: string): Promise<void> {
+  const res = await fetch(`/api/v1/settings/credentials/${credentialId}`, {
+    method: 'DELETE',
+  })
+  if (!res.ok) throw new Error(`Failed to delete credential: ${res.statusText}`)
 }
