@@ -1,19 +1,8 @@
-# FILE: packages/core/src/fidp_core/geometry/geometry_index.py
-"""
-geometry_index.py - build a persistent geometry index for native (digital) bank-statement PDFs.
+# packages/core/src/fidp_core/geometry/geometry_index.py
+"""Persistent geometry index for native (digital) financial PDFs.
 
-The index is the foundation for the JSON <-> PDF linking layer. It does NOT try to
-understand the schema. It provides, per document:
-
-  words      every word with a stable id, bbox, reading order, region and column role
-  lines      words grouped by y-band
-  segments   sub-spans of a line separated by wide gaps (separates side-by-side blocks that
-             extract_text(layout=False) glues together, e.g. an address next to
-             "Your account number:")
-  rows       transaction rows rebuilt from geometry: date / description (multi-line) /
-             withdrawn / deposited / balance cells, each with word ids and per-line rects
-  label_values  "label ... $amount" pairs outside the table (summary block, totals)
-  checks     arithmetic cross-checks (running-balance chain, summary totals)
+Extracts words, lines, segments, tables (bank statements or invoice line-items),
+and non-table key-value summary blocks.
 """
 
 from __future__ import annotations
@@ -40,13 +29,39 @@ class Params:
     seg_gap_factor: float = 1.6
     date_x_tol: float = 3.0
     col_cluster_gap: float = 15.0
-    col_assign_tol: float = 12.0
+    col_assign_tol: float = 14.0
     month_re: str = r"(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Sept|Oct|Nov|Dec)[a-z]*\.?"
-    table_header_keywords: list[str] = field(
+    # Bank statement table headers
+    statement_header_keywords: list[str] = field(
         default_factory=lambda: ["date", "transactions", "withdrawn", "balance"]
     )
-    header_prefix_keywords: list[str] = field(default_factory=lambda: ["amounts"])
-    table_end_patterns: list[str] = field(default_factory=lambda: [r"closing balance"])
+    # Invoice line item table headers
+    invoice_header_keywords: list[str] = field(
+        default_factory=lambda: [
+            "description",
+            "qty",
+            "quantity",
+            "unit price",
+            "price",
+            "rate",
+            "amount",
+            "total",
+            "item",
+            "details",
+        ]
+    )
+    header_prefix_keywords: list[str] = field(
+        default_factory=lambda: ["amounts", "item details", "description of goods"]
+    )
+    table_end_patterns: list[str] = field(
+        default_factory=lambda: [
+            r"closing balance",
+            r"sub\s*total",
+            r"total\s*(?:due|amount|cad|usd|eur|gbp)?\b",
+            r"payment\s*details",
+            r"thank\s*you",
+        ]
+    )
 
     @classmethod
     def from_geometry_rules(cls, rules: Any = None) -> Params:
@@ -59,7 +74,8 @@ class Params:
         if getattr(rules, "col_cluster_gap", None) is not None:
             kw["col_cluster_gap"] = rules.col_cluster_gap
         if getattr(rules, "table_header_keywords", None):
-            kw["table_header_keywords"] = list(rules.table_header_keywords)
+            kw["statement_header_keywords"] = list(rules.table_header_keywords)
+            kw["invoice_header_keywords"] = list(rules.table_header_keywords)
         if getattr(rules, "row_start_pattern", None):
             kw["month_re"] = rules.row_start_pattern
         if getattr(rules, "table_end_patterns", None):
@@ -67,8 +83,9 @@ class Params:
         return cls(**kw)
 
 
-MONEY_RE = re.compile(r"^[\$\(\-]*\d[\d,]*\.\d{2}[\)\-]*$")
-FOOTER_RE = re.compile(r"^(continued on next page|page \d+ of \d+)$", re.I)
+MONEY_RE = re.compile(r"^[\$\€\£\¥\(\-]*\d[\d,]*\.\d{2}[\)\-]*$")
+NUMERIC_QTY_RE = re.compile(r"^\d+(?:\.\d{1,4})?$")
+FOOTER_RE = re.compile(r"^(continued on next page|page \d+ of \d+|page \d+|\d+ of \d+)$", re.I)
 
 
 def norm(text: str) -> str:
@@ -78,10 +95,11 @@ def norm(text: str) -> str:
 
 
 def parse_money(text: str) -> Decimal | None:
-    if not MONEY_RE.match(text):
+    t = text.strip()
+    if not MONEY_RE.match(t) and not re.match(r"^-?\d+(?:\.\d{2})$", t):
         return None
-    neg = "(" in text or text.endswith("-") or text.lstrip("$").startswith("-")
-    digits = re.sub(r"[^\d.]", "", text)
+    neg = "(" in t or t.endswith("-") or t.lstrip("$€£¥").startswith("-")
+    digits = re.sub(r"[^\d.]", "", t)
     try:
         v = Decimal(digits)
     except InvalidOperation:
@@ -138,6 +156,14 @@ class Line:
     seg_ids: list[str]
     region: str = "other"
 
+    @property
+    def bbox(self) -> list[float]:
+        return [self.x0, self.top, self.x1, self.bottom]
+
+    @property
+    def box(self) -> list[float]:
+        return [self.x0, self.top, self.x1, self.bottom]
+
 
 @dataclass
 class Segment:
@@ -180,6 +206,7 @@ class GeometryIndex:
         self.label_values: list[dict[str, Any]] = []
         self.checks: dict[str, Any] = {}
         self.columns: dict[str, Any] = {}
+        self.table_kind: str = "transactions"
         self._w: dict[str, Word] = {}
         self._l: dict[str, Line] = {}
         self._tmp: dict[str, Word] = {}
@@ -189,6 +216,8 @@ class GeometryIndex:
     def build(cls, pdf_path: str, params: Params | None = None) -> GeometryIndex:
         ix = cls(params)
         pending: list[tuple[int, list[dict[str, Any]]]] = []
+        detected_kinds: list[str] = []
+
         with pdfplumber.open(pdf_path) as pdf:
             for page in pdf.pages:
                 pno = page.page_number
@@ -203,10 +232,16 @@ class GeometryIndex:
                     }
                 )
                 lines = ix._extract_lines(page, pno)
-                pending.append((pno, ix._find_rows(lines, pno)))
-        ix.columns = ix._cluster_columns(pending)
+                raw_rows, kind = ix._find_rows(lines, pno)
+                detected_kinds.append(kind)
+                pending.append((pno, raw_rows))
+
+        # Table kind determination
+        ix.table_kind = "line_items" if "line_items" in detected_kinds else "transactions"
+
+        ix.columns = ix._cluster_columns(pending, ix.table_kind)
         for pno, raw_rows in pending:
-            ix._build_rows(pno, raw_rows)
+            ix._build_rows(pno, raw_rows, ix.table_kind)
         ix._build_label_values()
         ix._validate()
         ix._w = {w.id: w for w in ix.words}
@@ -257,7 +292,7 @@ class GeometryIndex:
                 )
                 objs.append(wo)
                 ids.append(wid)
-            size = median(o.size for o in objs)
+            size = median(o.size for o in objs) if objs else 10.0
             seg_ids: list[str] = []
             cur: list[Word] = [objs[0]]
             segs_objs: list[list[Word]] = []
@@ -302,26 +337,47 @@ class GeometryIndex:
             lines.append(ln)
         return lines
 
-    def _is_row_start(self, ws: list[Word]) -> bool:
+    def _is_statement_row_start(self, ws: list[Word]) -> bool:
         return (
             len(ws) >= 2
             and re.fullmatch(self.p.month_re, ws[0].text) is not None
             and re.fullmatch(r"\d{1,2}", ws[1].text) is not None
         )
 
-    def _find_rows(self, lines: list[Line], pno: int) -> list[dict[str, Any]]:
+    def _find_rows(self, lines: list[Line], pno: int) -> tuple[list[dict[str, Any]], str]:
         wmap = {w.id: w for w in self.words if w.page == pno}
-        header_i: int | None = None
-        req_keywords = [norm(kw) for kw in self.p.table_header_keywords]
 
+        # 1. Check for statement table header
+        stmt_keywords = [norm(kw) for kw in self.p.statement_header_keywords]
+        stmt_header_i: int | None = None
         for i, ln in enumerate(lines):
             t = norm(ln.text)
-            if req_keywords and all(kw in t for kw in req_keywords):
-                header_i = i
+            if stmt_keywords and all(kw in t for kw in stmt_keywords):
+                stmt_header_i = i
                 break
-        if header_i is None:
-            return []
 
+        if stmt_header_i is not None:
+            return self._find_statement_rows(lines, pno, stmt_header_i, wmap), "transactions"
+
+        # 2. Check for invoice table header
+        inv_header_i: int | None = None
+        inv_matches: list[tuple[int, int]] = []
+        for i, ln in enumerate(lines):
+            t = norm(ln.text)
+            matched = sum(1 for kw in self.p.invoice_header_keywords if kw in t)
+            if matched >= 2:
+                inv_matches.append((i, matched))
+
+        if inv_matches:
+            inv_matches.sort(key=lambda x: x[1], reverse=True)
+            inv_header_i = inv_matches[0][0]
+            return self._find_invoice_rows(lines, pno, inv_header_i, wmap), "line_items"
+
+        return [], "transactions"
+
+    def _find_statement_rows(
+        self, lines: list[Line], pno: int, header_i: int, wmap: dict[str, Word]
+    ) -> list[dict[str, Any]]:
         prefix_keywords = [norm(kw) for kw in self.p.header_prefix_keywords]
         for j in (header_i - 1, header_i):
             if j >= 0:
@@ -338,7 +394,7 @@ class GeometryIndex:
                 break
             cand.append(ln)
 
-        starts = [ln for ln in cand if self._is_row_start([wmap[i] for i in ln.word_ids])]
+        starts = [ln for ln in cand if self._is_statement_row_start([wmap[i] for i in ln.word_ids])]
         if not starts:
             return []
         date_x0 = Counter(round(ln.x0) for ln in starts).most_common()
@@ -349,7 +405,7 @@ class GeometryIndex:
         cur: dict[str, Any] | None = None
         for ln in cand:
             ws = [wmap[i] for i in ln.word_ids]
-            if self._is_row_start(ws) and abs(ln.x0 - date_x) <= self.p.date_x_tol:
+            if self._is_statement_row_start(ws) and abs(ln.x0 - date_x) <= self.p.date_x_tol:
                 cur = {"first": ln, "cont": []}
                 rows.append(cur)
                 tail_text = norm(" ".join(w.text for w in ws[2:])) or ""
@@ -359,13 +415,52 @@ class GeometryIndex:
                 cur["cont"].append(ln)
         return rows
 
-    def _cluster_columns(self, pending: list[tuple[int, list[dict[str, Any]]]]) -> dict[str, Any]:
+    def _find_invoice_rows(
+        self, lines: list[Line], pno: int, header_i: int, wmap: dict[str, Word]
+    ) -> list[dict[str, Any]]:
+        lines[header_i].region = "table_header"
+        for wid in lines[header_i].word_ids:
+            wmap[wid].region = "table_header"
+
+        cand: list[Line] = []
+        for ln in lines[header_i + 1 :]:
+            if ln.region == "furniture":
+                break
+            cand.append(ln)
+
+        rows: list[dict[str, Any]] = []
+        cur: dict[str, Any] | None = None
+
+        for ln in cand:
+            t = norm(ln.text)
+            # Break if reaching end pattern (e.g. Subtotal, Total, Payment Details)
+            if any(re.search(pat, t) for pat in self.p.table_end_patterns):
+                break
+
+            ws = [wmap[i] for i in ln.word_ids]
+            # An invoice line item typically ends or contains an amount
+            has_money = any(MONEY_RE.match(w.text) for w in ws)
+
+            if has_money:
+                cur = {"first": ln, "cont": []}
+                rows.append(cur)
+            elif cur is not None:
+                # Continuation line of previous row description
+                cur["cont"].append(ln)
+
+        return rows
+
+    def _cluster_columns(
+        self, pending: list[tuple[int, list[dict[str, Any]]]], table_kind: str
+    ) -> dict[str, Any]:
         xs: list[float] = []
         for _pno, rows in pending:
             for r in rows:
                 for wid in r["first"].word_ids:
                     w = self._word_tmp(wid)
-                    if MONEY_RE.match(w.text):
+                    if MONEY_RE.match(w.text) or (
+                        table_kind == "line_items" and NUMERIC_QTY_RE.match(w.text)
+                    ):
                         xs.append(w.x1)
         if not xs:
             return {}
@@ -378,8 +473,9 @@ class GeometryIndex:
                 cur = []
             cur.append(b)
         clusters.append(cur)
+        max_cols = 3 if table_kind == "transactions" else 4
         clusters = sorted(
-            sorted(clusters, key=len, reverse=True)[:3], key=lambda c: sum(c) / len(c)
+            sorted(clusters, key=len, reverse=True)[:max_cols], key=lambda c: sum(c) / len(c)
         )
         centers = [round(sum(c) / len(c), 2) for c in clusters]
         return {
@@ -393,7 +489,17 @@ class GeometryIndex:
             self._tmp = {w.id: w for w in self.words}
         return self._tmp[wid]
 
-    def _role_options(self, n: int) -> list[tuple[str, ...]]:
+    def _role_options(self, n: int, table_kind: str) -> list[tuple[str, ...]]:
+        if table_kind == "line_items":
+            if n >= 3:
+                return [("qty", "unit_price", "amount")]
+            if n == 2:
+                return [("qty", "amount"), ("unit_price", "amount")]
+            if n == 1:
+                return [("amount",)]
+            return [("desc", "qty", "unit_price", "amount")]
+
+        # Bank statements
         if n == 3:
             return [("withdrawn", "deposited", "balance")]
         if n == 2:
@@ -402,15 +508,15 @@ class GeometryIndex:
             return [("balance",)]
         return []
 
-    def _build_rows(self, pno: int, raw_rows: list[dict[str, Any]]) -> None:
+    def _build_rows(self, pno: int, raw_rows: list[dict[str, Any]], table_kind: str) -> None:
         centers: list[float] = self.columns.get("centers", [])
         best: tuple[int, tuple[str, ...], list[Row]] | None = None
-        for roles in self._role_options(len(centers)):
-            rows = self._materialize(pno, raw_rows, centers, roles)
+        for roles in self._role_options(len(centers), table_kind):
+            rows = self._materialize(pno, raw_rows, centers, roles, table_kind)
             fails = sum(1 for r in rows if r.checks.get("balance_chain") is False)
             if best is None or fails < best[0]:
                 best = (fails, roles, rows)
-        rows = best[2] if best else self._materialize(pno, raw_rows, [], ())
+        rows = best[2] if best else self._materialize(pno, raw_rows, [], (), table_kind)
         if best:
             self.columns["roles"] = list(best[1])
         for r in rows:
@@ -431,74 +537,136 @@ class GeometryIndex:
         raw_rows: list[dict[str, Any]],
         centers: list[float],
         roles: Sequence[str],
+        table_kind: str,
     ) -> list[Row]:
         out: list[Row] = []
         for n, rr in enumerate(raw_rows):
             first: Line = rr["first"]
             fw = [self._word_tmp(i) for i in first.word_ids]
-            groups: dict[str, list[Word]] = {
-                "date": fw[:2],
-                "desc": [],
-                "withdrawn": [],
-                "deposited": [],
-                "balance": [],
-            }
-            warnings: list[str] = []
-            for w in fw[2:]:
-                col: str | None = None
-                if centers and MONEY_RE.match(w.text):
-                    k = min(range(len(centers)), key=lambda i: abs(centers[i] - w.x1))
-                    if abs(centers[k] - w.x1) <= self.p.col_assign_tol:
-                        col = roles[k]
-                if col:
-                    groups[col].append(w)
-                else:
-                    groups["desc"].append(w)
-                    if MONEY_RE.match(w.text):
-                        warnings.append(f"unplaced_money:{w.id}")
-            for cl in rr["cont"]:
-                groups["desc"].extend(self._word_tmp(i) for i in cl.word_ids)
 
-            desc_text = norm(" ".join(w.text for w in groups["desc"]))
-            kind = (
-                "opening_balance"
-                if desc_text.startswith("opening balance")
-                else "closing_balance"
-                if desc_text.startswith("closing balance")
-                else "txn"
-            )
-            cells: dict[str, Cell] = {}
-            for col_name, ws in groups.items():
-                if not ws:
-                    continue
-                by_line: dict[str, list[Word]] = {}
-                for w in ws:
-                    by_line.setdefault(w.line, []).append(w)
-                cells[col_name] = Cell(
-                    " ".join(w.text for w in ws),
-                    [w.id for w in ws],
-                    [_union([w.box for w in lw]) for lw in by_line.values()],
+            if table_kind == "line_items":
+                groups: dict[str, list[Word]] = {
+                    "desc": [],
+                    "qty": [],
+                    "unit_price": [],
+                    "amount": [],
+                }
+                warnings: list[str] = []
+                for w in fw:
+                    col: str | None = None
+                    if centers and (MONEY_RE.match(w.text) or NUMERIC_QTY_RE.match(w.text)):
+                        k = min(range(len(centers)), key=lambda i: abs(centers[i] - w.x1))
+                        if abs(centers[k] - w.x1) <= self.p.col_assign_tol:
+                            col = roles[k] if k < len(roles) else None
+                    if col and col in groups:
+                        groups[col].append(w)
+                    else:
+                        groups["desc"].append(w)
+                for cl in rr["cont"]:
+                    groups["desc"].extend(self._word_tmp(i) for i in cl.word_ids)
+
+                cells: dict[str, Cell] = {}
+                for col_name, ws in groups.items():
+                    if not ws:
+                        continue
+                    by_line: dict[str, list[Word]] = {}
+                    for w in ws:
+                        by_line.setdefault(w.line, []).append(w)
+                    cells[col_name] = Cell(
+                        " ".join(w.text for w in ws),
+                        [w.id for w in ws],
+                        [_union([w.box for w in lw]) for lw in by_line.values()],
+                    )
+                values: dict[str, str] = {}
+                for role_name in ("qty", "unit_price", "amount"):
+                    if role_name in cells:
+                        v = parse_money(cells[role_name].text)
+                        if v is not None:
+                            values[role_name] = str(v)
+                        elif NUMERIC_QTY_RE.match(cells[role_name].text.strip()):
+                            values[role_name] = cells[role_name].text.strip()
+
+                allw = [w for ws in groups.values() for w in ws]
+                out.append(
+                    Row(
+                        f"p{pno}r{n}",
+                        pno,
+                        "line_item",
+                        [first.id] + [c.id for c in rr["cont"]],
+                        _union([w.box for w in allw]) if allw else first.bbox,
+                        [],
+                        cells,
+                        values,
+                        {},
+                        warnings,
+                    )
                 )
-            values: dict[str, str] = {}
-            for role_name in ("withdrawn", "deposited", "balance"):
-                if role_name in cells:
-                    values[role_name] = str(parse_money(cells[role_name].text))
-            allw = [w for ws in groups.values() for w in ws]
-            out.append(
-                Row(
-                    f"p{pno}r{n}",
-                    pno,
-                    kind,
-                    [first.id] + [c.id for c in rr["cont"]],
-                    _union([w.box for w in allw]),
-                    [],
-                    cells,
-                    values,
-                    {},
-                    warnings,
+            else:
+                # Bank statement
+                groups = {
+                    "date": fw[:2],
+                    "desc": [],
+                    "withdrawn": [],
+                    "deposited": [],
+                    "balance": [],
+                }
+                warnings = []
+                for w in fw[2:]:
+                    col = None
+                    if centers and MONEY_RE.match(w.text):
+                        k = min(range(len(centers)), key=lambda i: abs(centers[i] - w.x1))
+                        if abs(centers[k] - w.x1) <= self.p.col_assign_tol:
+                            col = roles[k]
+                    if col:
+                        groups[col].append(w)
+                    else:
+                        groups["desc"].append(w)
+                        if MONEY_RE.match(w.text):
+                            warnings.append(f"unplaced_money:{w.id}")
+                for cl in rr["cont"]:
+                    groups["desc"].extend(self._word_tmp(i) for i in cl.word_ids)
+
+                desc_text = norm(" ".join(w.text for w in groups["desc"]))
+                kind = (
+                    "opening_balance"
+                    if desc_text.startswith("opening balance")
+                    else "closing_balance"
+                    if desc_text.startswith("closing balance")
+                    else "txn"
                 )
-            )
-        self._chain_check(out, carry=self._carry)
+                cells = {}
+                for col_name, ws in groups.items():
+                    if not ws:
+                        continue
+                    by_line = {}
+                    for w in ws:
+                        by_line.setdefault(w.line, []).append(w)
+                    cells[col_name] = Cell(
+                        " ".join(w.text for w in ws),
+                        [w.id for w in ws],
+                        [_union([w.box for w in lw]) for lw in by_line.values()],
+                    )
+                values = {}
+                for role_name in ("withdrawn", "deposited", "balance"):
+                    if role_name in cells:
+                        values[role_name] = str(parse_money(cells[role_name].text))
+                allw = [w for ws in groups.values() for w in ws]
+                out.append(
+                    Row(
+                        f"p{pno}r{n}",
+                        pno,
+                        kind,
+                        [first.id] + [c.id for c in rr["cont"]],
+                        _union([w.box for w in allw]),
+                        [],
+                        cells,
+                        values,
+                        {},
+                        warnings,
+                    )
+                )
+        if table_kind == "transactions":
+            self._chain_check(out, carry=self._carry)
         return out
 
     def _apply_row_to_words(self, r: Row) -> None:
@@ -562,6 +730,21 @@ class GeometryIndex:
                 )
 
     def _validate(self) -> None:
+        if self.table_kind == "line_items":
+            items = [r for r in self.rows if r.kind == "line_item"]
+            item_sum = sum(
+                (Decimal(r.values["amount"]) for r in items if "amount" in r.values), Decimal(0)
+            )
+            self.checks = {
+                "rows": len(self.rows),
+                "line_items": len(items),
+                "sum_amount": str(item_sum),
+            }
+            for lv in self.label_values:
+                if "total" in lv["label_norm"] or "subtotal" in lv["label_norm"]:
+                    self.checks["summary_total_found"] = True
+            return
+
         txns = [r for r in self.rows if r.kind == "txn"]
         w_sum = sum(
             (Decimal(r.values["withdrawn"]) for r in txns if "withdrawn" in r.values), Decimal(0)
@@ -644,6 +827,7 @@ class GeometryIndex:
         return {
             "version": 1,
             "params": asdict(self.p),
+            "table_kind": self.table_kind,
             "pages": self.pages,
             "columns": self.columns,
             "checks": self.checks,

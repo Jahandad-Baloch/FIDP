@@ -1,0 +1,1468 @@
+{
+  "dataset_id": "ds_synthetic_statements_v1",
+  "name": "Synthetic Bank Statement Benchmark",
+  "document_type": "bank_statement",
+  "version": "1.0",
+  "created_at": "2026-11-01T15:18:47.610321Z",
+  "cases": [
+    {
+      "case_id": "case_scotiabank_1",
+      "spec": {
+        "spec_id": "spec_scotiabank_statement",
+        "document_type": "bank_statement",
+        "seed": 1,
+        "n_rows": 22,
+        "layout_variant": "scotiabank_standard",
+        "locale": "en_CA",
+        "duplicate_amount_rate": 0.2,
+        "wrap_rate": 0.5
+      },
+      "pdf_path": "synthetic_statement.pdf",
+      "truth": {
+        "expected_extraction": {
+          "institution": "Scotiabank",
+          "account_holder": "MR JAHANDAD JAHANDAD",
+          "account_number_masked": "90266 03346 85",
+          "account_type": "Student Banking Advantage Plan",
+          "currency": "CAD",
+          "period_start": "2023-04-18",
+          "period_end": "2023-05-17",
+          "opening_balance": "2620.34",
+          "closing_balance": "965.17",
+          "total_withdrawals": "3028.27",
+          "total_deposits": "1373.10",
+          "transactions": [
+            {
+              "date": "2023-04-24",
+              "description": "MB-Transfer to Credit Card",
+              "withdrawal": "344.22",
+              "deposit": null,
+              "balance": "2276.12"
+            },
+            {
+              "date": "2023-04-28",
+              "description": "Payroll dep. University of Ottawa",
+              "withdrawal": null,
+              "deposit": "680.92",
+              "balance": "2957.04"
+            },
+            {
+              "date": "2023-05-01",
+              "description": "Withdrawal 27972792 Free Interac E-Transfer",
+              "withdrawal": "1300.00",
+              "deposit": null,
+              "balance": "1657.04"
+            },
+            {
+              "date": "2023-05-01",
+              "description": "MB-Transfer to Credit Card",
+              "withdrawal": "500.00",
+              "deposit": null,
+              "balance": "1157.04"
+            },
+            {
+              "date": "2023-05-01",
+              "description": "Point of sale purchase Opos Microsoft*Store 425-7038358ONCA",
+              "withdrawal": "2.00",
+              "deposit": null,
+              "balance": "1155.04"
+            },
+            {
+              "date": "2023-05-01",
+              "description": "Point of sale purchase Opos Microsoft*Store Mississaugaonca",
+              "withdrawal": "1.00",
+              "deposit": null,
+              "balance": "1154.04"
+            },
+            {
+              "date": "2023-05-01",
+              "description": "Error correction Opos Microsoft*Store Mississaugaonca",
+              "withdrawal": null,
+              "deposit": "1.00",
+              "balance": "1155.04"
+            },
+            {
+              "date": "2023-05-01",
+              "description": "Error correction Opos Microsoft msbill.inf425-7038358 CA",
+              "withdrawal": null,
+              "deposit": "2.00",
+              "balance": "1157.04"
+            },
+            {
+              "date": "2023-05-01",
+              "description": "Insurance Westland Express Insurance",
+              "withdrawal": "20.12",
+              "deposit": null,
+              "balance": "1136.92"
+            },
+            {
+              "date": "2023-05-04",
+              "description": "Point of sale purchase Fpos Oct-Confederation- Lyottawa ONCA",
+              "withdrawal": "20.00",
+              "deposit": null,
+              "balance": "1116.92"
+            },
+            {
+              "date": "2023-05-08",
+              "description": "Point of sale purchase Fpos Thana Markets Ottawa ONCA",
+              "withdrawal": "32.45",
+              "deposit": null,
+              "balance": "1084.47"
+            },
+            {
+              "date": "2023-05-10",
+              "description": "Point of sale purchase Opos 22.60 Chatgpt Subscr+1415879968CAUS",
+              "withdrawal": "31.06",
+              "deposit": null,
+              "balance": "1053.41"
+            },
+            {
+              "date": "2023-05-13",
+              "description": "Point of sale purchase Fpos Old Fashioned Fudge Perth ONCA",
+              "withdrawal": "10.00",
+              "deposit": null,
+              "balance": "1043.41"
+            },
+            {
+              "date": "2023-05-13",
+              "description": "MB-Transfer to Credit Card",
+              "withdrawal": "632.44",
+              "deposit": null,
+              "balance": "410.97"
+            },
+            {
+              "date": "2023-05-13",
+              "description": "MB-Transfer to Credit Card",
+              "withdrawal": "100.00",
+              "deposit": null,
+              "balance": "310.97"
+            },
+            {
+              "date": "2023-05-15",
+              "description": "Point of sale purchase Fpos Baskin-Robbins 35847Ottawa ONCA",
+              "withdrawal": "12.98",
+              "deposit": null,
+              "balance": "297.99"
+            },
+            {
+              "date": "2023-05-15",
+              "description": "Payroll dep. University of Ottawa",
+              "withdrawal": null,
+              "deposit": "687.18",
+              "balance": "985.17"
+            },
+            {
+              "date": "2023-05-16",
+              "description": "Point of sale purchase Opos Microsoft*Store Mississaugaonca",
+              "withdrawal": "1.00",
+              "deposit": null,
+              "balance": "984.17"
+            },
+            {
+              "date": "2023-05-16",
+              "description": "Error correction Opos Microsoft*Store Mississaugaonca",
+              "withdrawal": null,
+              "deposit": "1.00",
+              "balance": "985.17"
+            },
+            {
+              "date": "2023-05-16",
+              "description": "Point of sale purchase Opos Microsoft*Store Mississaugaonca",
+              "withdrawal": "1.00",
+              "deposit": null,
+              "balance": "984.17"
+            },
+            {
+              "date": "2023-05-16",
+              "description": "Error correction Opos Microsoft*Store Mississaugaonca",
+              "withdrawal": null,
+              "deposit": "1.00",
+              "balance": "985.17"
+            },
+            {
+              "date": "2023-05-17",
+              "description": "Point of sale purchase Opos Presto Webl Toronto ONCA",
+              "withdrawal": "20.00",
+              "deposit": null,
+              "balance": "965.17"
+            }
+          ]
+        },
+        "links": [
+          {
+            "pointer": "/opening_balance",
+            "page": 1,
+            "rects": [
+              [
+                264.42,
+                209.66,
+                300.0,
+                217.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/total_withdrawals",
+            "page": 1,
+            "rects": [
+              [
+                264.42,
+                220.66,
+                300.0,
+                228.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/total_deposits",
+            "page": 1,
+            "rects": [
+              [
+                264.42,
+                231.66,
+                300.0,
+                239.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/closing_balance",
+            "page": 1,
+            "rects": [
+              [
+                271.09,
+                242.66,
+                300.0,
+                250.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/account_holder",
+            "page": 1,
+            "rects": [
+              [
+                60.0,
+                113.66,
+                163.11,
+                121.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/account_number_masked",
+            "page": 1,
+            "rects": [
+              [
+                380.0,
+                137.66,
+                437.82,
+                145.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/period_start",
+            "page": 1,
+            "rects": [
+              [
+                146.71,
+                209.66,
+                196.07,
+                217.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/0/date",
+            "page": 1,
+            "rects": [
+              [
+                72.0,
+                313.66,
+                95.57,
+                321.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/0/description",
+            "page": 1,
+            "rects": [
+              [
+                104.0,
+                313.66,
+                157.34,
+                321.66
+              ],
+              [
+                104.0,
+                323.66,
+                144.9,
+                331.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/0/withdrawal",
+            "page": 1,
+            "rects": [
+              [
+                275.54,
+                313.66,
+                300.0,
+                321.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/0/balance",
+            "page": 1,
+            "rects": [
+              [
+                398.86,
+                313.66,
+                430.0,
+                321.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/1/date",
+            "page": 1,
+            "rects": [
+              [
+                72.0,
+                337.66,
+                95.57,
+                345.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/1/description",
+            "page": 1,
+            "rects": [
+              [
+                104.0,
+                337.66,
+                146.24,
+                345.66
+              ],
+              [
+                104.0,
+                347.66,
+                175.58,
+                355.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/1/deposit",
+            "page": 1,
+            "rects": [
+              [
+                335.54,
+                337.66,
+                360.0,
+                345.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/1/balance",
+            "page": 1,
+            "rects": [
+              [
+                398.86,
+                337.66,
+                430.0,
+                345.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/2/date",
+            "page": 1,
+            "rects": [
+              [
+                72.0,
+                361.66,
+                93.78,
+                369.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/2/description",
+            "page": 1,
+            "rects": [
+              [
+                104.0,
+                361.66,
+                143.56,
+                369.66
+              ],
+              [
+                104.0,
+                371.66,
+                224.94,
+                379.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/2/withdrawal",
+            "page": 1,
+            "rects": [
+              [
+                268.86,
+                361.66,
+                300.0,
+                369.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/2/balance",
+            "page": 1,
+            "rects": [
+              [
+                398.86,
+                361.66,
+                430.0,
+                369.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/3/date",
+            "page": 1,
+            "rects": [
+              [
+                72.0,
+                385.66,
+                93.78,
+                393.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/3/description",
+            "page": 1,
+            "rects": [
+              [
+                104.0,
+                385.66,
+                157.34,
+                393.66
+              ],
+              [
+                104.0,
+                395.66,
+                144.9,
+                403.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/3/withdrawal",
+            "page": 1,
+            "rects": [
+              [
+                275.54,
+                385.66,
+                300.0,
+                393.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/3/balance",
+            "page": 1,
+            "rects": [
+              [
+                398.86,
+                385.66,
+                430.0,
+                393.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/4/date",
+            "page": 1,
+            "rects": [
+              [
+                72.0,
+                409.66,
+                93.78,
+                417.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/4/description",
+            "page": 1,
+            "rects": [
+              [
+                104.0,
+                409.66,
+                183.15,
+                417.66
+              ],
+              [
+                104.0,
+                419.66,
+                252.5,
+                427.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/4/withdrawal",
+            "page": 1,
+            "rects": [
+              [
+                284.43,
+                409.66,
+                300.0,
+                417.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/4/balance",
+            "page": 1,
+            "rects": [
+              [
+                398.86,
+                409.66,
+                430.0,
+                417.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/5/date",
+            "page": 1,
+            "rects": [
+              [
+                72.0,
+                433.66,
+                93.78,
+                441.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/5/description",
+            "page": 1,
+            "rects": [
+              [
+                104.0,
+                433.66,
+                183.15,
+                441.66
+              ],
+              [
+                104.0,
+                443.66,
+                243.6,
+                451.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/5/withdrawal",
+            "page": 1,
+            "rects": [
+              [
+                284.43,
+                433.66,
+                300.0,
+                441.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/5/balance",
+            "page": 1,
+            "rects": [
+              [
+                398.86,
+                433.66,
+                430.0,
+                441.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/6/date",
+            "page": 1,
+            "rects": [
+              [
+                72.0,
+                457.66,
+                93.78,
+                465.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/6/description",
+            "page": 1,
+            "rects": [
+              [
+                104.0,
+                457.66,
+                159.12,
+                465.66
+              ],
+              [
+                104.0,
+                467.66,
+                243.6,
+                475.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/6/deposit",
+            "page": 1,
+            "rects": [
+              [
+                344.43,
+                457.66,
+                360.0,
+                465.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/6/balance",
+            "page": 1,
+            "rects": [
+              [
+                398.86,
+                457.66,
+                430.0,
+                465.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/7/date",
+            "page": 1,
+            "rects": [
+              [
+                72.0,
+                481.66,
+                93.78,
+                489.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/7/description",
+            "page": 1,
+            "rects": [
+              [
+                104.0,
+                481.66,
+                159.12,
+                489.66
+              ],
+              [
+                104.0,
+                491.66,
+                251.61,
+                499.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/7/deposit",
+            "page": 1,
+            "rects": [
+              [
+                344.43,
+                481.66,
+                360.0,
+                489.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/7/balance",
+            "page": 1,
+            "rects": [
+              [
+                398.86,
+                481.66,
+                430.0,
+                489.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/8/date",
+            "page": 1,
+            "rects": [
+              [
+                72.0,
+                505.66,
+                93.78,
+                513.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/8/description",
+            "page": 1,
+            "rects": [
+              [
+                104.0,
+                505.66,
+                139.13,
+                513.66
+              ],
+              [
+                104.0,
+                515.66,
+                205.82,
+                523.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/8/withdrawal",
+            "page": 1,
+            "rects": [
+              [
+                279.98,
+                505.66,
+                300.0,
+                513.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/8/balance",
+            "page": 1,
+            "rects": [
+              [
+                398.86,
+                505.66,
+                430.0,
+                513.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/9/date",
+            "page": 1,
+            "rects": [
+              [
+                72.0,
+                529.66,
+                93.78,
+                537.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/9/description",
+            "page": 1,
+            "rects": [
+              [
+                104.0,
+                529.66,
+                183.15,
+                537.66
+              ],
+              [
+                104.0,
+                539.66,
+                251.61,
+                547.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/9/withdrawal",
+            "page": 1,
+            "rects": [
+              [
+                279.98,
+                529.66,
+                300.0,
+                537.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/9/balance",
+            "page": 1,
+            "rects": [
+              [
+                398.86,
+                529.66,
+                430.0,
+                537.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/10/date",
+            "page": 1,
+            "rects": [
+              [
+                72.0,
+                553.66,
+                93.78,
+                561.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/10/description",
+            "page": 1,
+            "rects": [
+              [
+                104.0,
+                553.66,
+                183.15,
+                561.66
+              ],
+              [
+                104.0,
+                563.66,
+                230.26,
+                571.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/10/withdrawal",
+            "page": 1,
+            "rects": [
+              [
+                279.98,
+                553.66,
+                300.0,
+                561.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/10/balance",
+            "page": 1,
+            "rects": [
+              [
+                398.86,
+                553.66,
+                430.0,
+                561.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/11/date",
+            "page": 2,
+            "rects": [
+              [
+                72.0,
+                159.66,
+                98.23,
+                167.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/11/description",
+            "page": 2,
+            "rects": [
+              [
+                104.0,
+                159.66,
+                183.15,
+                167.66
+              ],
+              [
+                104.0,
+                169.66,
+                274.1,
+                177.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/11/withdrawal",
+            "page": 2,
+            "rects": [
+              [
+                279.98,
+                159.66,
+                300.0,
+                167.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/11/balance",
+            "page": 2,
+            "rects": [
+              [
+                398.86,
+                159.66,
+                430.0,
+                167.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/12/date",
+            "page": 2,
+            "rects": [
+              [
+                72.0,
+                183.66,
+                98.23,
+                191.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/12/description",
+            "page": 2,
+            "rects": [
+              [
+                104.0,
+                183.66,
+                183.15,
+                191.66
+              ],
+              [
+                104.0,
+                193.66,
+                247.62,
+                201.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/12/withdrawal",
+            "page": 2,
+            "rects": [
+              [
+                279.98,
+                183.66,
+                300.0,
+                191.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/12/balance",
+            "page": 2,
+            "rects": [
+              [
+                398.86,
+                183.66,
+                430.0,
+                191.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/13/date",
+            "page": 2,
+            "rects": [
+              [
+                72.0,
+                219.66,
+                98.23,
+                227.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/13/description",
+            "page": 2,
+            "rects": [
+              [
+                104.0,
+                219.66,
+                157.34,
+                227.66
+              ],
+              [
+                104.0,
+                229.66,
+                144.9,
+                237.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/13/withdrawal",
+            "page": 2,
+            "rects": [
+              [
+                275.54,
+                219.66,
+                300.0,
+                227.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/13/balance",
+            "page": 2,
+            "rects": [
+              [
+                405.54,
+                219.66,
+                430.0,
+                227.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/14/date",
+            "page": 2,
+            "rects": [
+              [
+                72.0,
+                243.66,
+                98.23,
+                251.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/14/description",
+            "page": 2,
+            "rects": [
+              [
+                104.0,
+                243.66,
+                157.34,
+                251.66
+              ],
+              [
+                104.0,
+                253.66,
+                144.9,
+                261.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/14/withdrawal",
+            "page": 2,
+            "rects": [
+              [
+                275.54,
+                243.66,
+                300.0,
+                251.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/14/balance",
+            "page": 2,
+            "rects": [
+              [
+                405.54,
+                243.66,
+                430.0,
+                251.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/15/date",
+            "page": 2,
+            "rects": [
+              [
+                72.0,
+                267.66,
+                98.23,
+                275.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/15/description",
+            "page": 2,
+            "rects": [
+              [
+                104.0,
+                267.66,
+                183.15,
+                275.66
+              ],
+              [
+                104.0,
+                277.66,
+                255.17,
+                285.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/15/withdrawal",
+            "page": 2,
+            "rects": [
+              [
+                279.98,
+                267.66,
+                300.0,
+                275.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/15/balance",
+            "page": 2,
+            "rects": [
+              [
+                405.54,
+                267.66,
+                430.0,
+                275.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/16/date",
+            "page": 2,
+            "rects": [
+              [
+                72.0,
+                291.66,
+                98.23,
+                299.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/16/description",
+            "page": 2,
+            "rects": [
+              [
+                104.0,
+                291.66,
+                146.24,
+                299.66
+              ],
+              [
+                104.0,
+                301.66,
+                175.58,
+                309.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/16/deposit",
+            "page": 2,
+            "rects": [
+              [
+                335.54,
+                291.66,
+                360.0,
+                299.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/16/balance",
+            "page": 2,
+            "rects": [
+              [
+                405.54,
+                291.66,
+                430.0,
+                299.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/17/date",
+            "page": 2,
+            "rects": [
+              [
+                72.0,
+                315.66,
+                98.23,
+                323.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/17/description",
+            "page": 2,
+            "rects": [
+              [
+                104.0,
+                315.66,
+                183.15,
+                323.66
+              ],
+              [
+                104.0,
+                325.66,
+                243.6,
+                333.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/17/withdrawal",
+            "page": 2,
+            "rects": [
+              [
+                284.43,
+                315.66,
+                300.0,
+                323.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/17/balance",
+            "page": 2,
+            "rects": [
+              [
+                405.54,
+                315.66,
+                430.0,
+                323.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/18/date",
+            "page": 2,
+            "rects": [
+              [
+                72.0,
+                339.66,
+                98.23,
+                347.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/18/description",
+            "page": 2,
+            "rects": [
+              [
+                104.0,
+                339.66,
+                159.12,
+                347.66
+              ],
+              [
+                104.0,
+                349.66,
+                243.6,
+                357.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/18/deposit",
+            "page": 2,
+            "rects": [
+              [
+                344.43,
+                339.66,
+                360.0,
+                347.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/18/balance",
+            "page": 2,
+            "rects": [
+              [
+                405.54,
+                339.66,
+                430.0,
+                347.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/19/date",
+            "page": 2,
+            "rects": [
+              [
+                72.0,
+                363.66,
+                98.23,
+                371.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/19/description",
+            "page": 2,
+            "rects": [
+              [
+                104.0,
+                363.66,
+                183.15,
+                371.66
+              ],
+              [
+                104.0,
+                373.66,
+                243.6,
+                381.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/19/withdrawal",
+            "page": 2,
+            "rects": [
+              [
+                284.43,
+                363.66,
+                300.0,
+                371.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/19/balance",
+            "page": 2,
+            "rects": [
+              [
+                405.54,
+                363.66,
+                430.0,
+                371.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/20/date",
+            "page": 2,
+            "rects": [
+              [
+                72.0,
+                387.66,
+                98.23,
+                395.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/20/description",
+            "page": 2,
+            "rects": [
+              [
+                104.0,
+                387.66,
+                159.12,
+                395.66
+              ],
+              [
+                104.0,
+                397.66,
+                243.6,
+                405.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/20/deposit",
+            "page": 2,
+            "rects": [
+              [
+                344.43,
+                387.66,
+                360.0,
+                395.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/20/balance",
+            "page": 2,
+            "rects": [
+              [
+                405.54,
+                387.66,
+                430.0,
+                395.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/21/date",
+            "page": 2,
+            "rects": [
+              [
+                72.0,
+                411.66,
+                98.23,
+                419.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/21/description",
+            "page": 2,
+            "rects": [
+              [
+                104.0,
+                411.66,
+                183.15,
+                419.66
+              ],
+              [
+                104.0,
+                421.66,
+                224.04,
+                429.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/21/withdrawal",
+            "page": 2,
+            "rects": [
+              [
+                279.98,
+                411.66,
+                300.0,
+                419.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/transactions/21/balance",
+            "page": 2,
+            "rects": [
+              [
+                405.54,
+                411.66,
+                430.0,
+                419.66
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

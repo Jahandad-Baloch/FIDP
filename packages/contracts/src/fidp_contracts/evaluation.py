@@ -16,13 +16,15 @@ class SyntheticDocSpec(Contract):
     spec_id: str
     document_type: DocumentType
     seed: int
-    n_rows: int = Field(20, ge=1, le=2000)
+    n_rows: int = Field(default=20, ge=1, le=2000)
     layout_variant: str = "scotia_like"  # named generator layout
     locale: Literal["en_CA", "fr_CA", "de_DE"] = "en_CA"
     duplicate_amount_rate: float = Field(
-        0.2, ge=0, le=1
+        default=0.2, ge=0.0, le=1.0
     )  # how often amounts repeat (the hard case)
-    wrap_rate: float = Field(0.5, ge=0, le=1)  # share of descriptions wrapping to a 2nd line
+    wrap_rate: float = Field(
+        default=0.5, ge=0.0, le=1.0
+    )  # share of descriptions wrapping to a 2nd line
 
 
 class GroundTruthLink(Contract):
@@ -56,8 +58,8 @@ class FieldScore(Contract):
     total: int = 0  # ground-truth links of this field type
     linked: int = 0  # aligner produced a usable link
     correct: int = 0  # link overlaps ground truth (IoU >= threshold)
-    precision: float = Field(0.0, ge=0.0, le=1.0)  # correct / linked
-    recall: float = Field(0.0, ge=0.0, le=1.0)  # correct / total
+    precision: float = Field(default=0.0, ge=0.0, le=1.0)  # correct / linked
+    recall: float = Field(default=0.0, ge=0.0, le=1.0)  # correct / total
 
 
 class EvalFailure(Contract):
@@ -68,13 +70,13 @@ class EvalFailure(Contract):
 
 
 class EvalMetrics(Contract):
-    link_precision: float = Field(0.0, ge=0.0, le=1.0)
-    link_recall: float = Field(0.0, ge=0.0, le=1.0)
-    coverage: float = Field(0.0, ge=0.0, le=1.0)
+    link_precision: float = Field(default=0.0, ge=0.0, le=1.0)
+    link_recall: float = Field(default=0.0, ge=0.0, le=1.0)
+    coverage: float = Field(default=0.0, ge=0.0, le=1.0)
     extraction_accuracy: float | None = Field(
-        None, ge=0.0, le=1.0
+        default=None, ge=0.0, le=1.0
     )  # None when the oracle extraction was used
-    mean_iou: float = Field(0.0, ge=0.0, le=1.0)
+    mean_iou: float = Field(default=0.0, ge=0.0, le=1.0)
     row_match_rate: float | None = Field(default=None, ge=0.0, le=1.0)
     by_field_type: dict[str, FieldScore] = {}
 
@@ -94,7 +96,7 @@ class EvalRun(Contract):
     git_sha: str | None = None
     aligner: AlignerConfig = AlignerConfig()
     llm: LlmSelection | None = None  # None = ground-truth extraction fed to the aligner
-    iou_threshold: float = Field(0.5, gt=0, le=1)
+    iou_threshold: float = Field(default=0.5, gt=0.0, le=1.0)
     aggregate: EvalMetrics
     cases: list[EvalCaseResult] = []
 

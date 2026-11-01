@@ -13,7 +13,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from .db import SessionLocal, engine, models  # noqa: F401 - registers tables on Base.metadata
 from .db.base import Base
-from .routers import bootstrap, documents, events, results, runs, settings
+from .routers import bootstrap, documents, events, exports, results, runs, settings
 from .settings import get_settings
 
 logging.basicConfig(level=logging.INFO)
@@ -60,10 +60,7 @@ app.include_router(events.router)
 app.include_router(runs.router)
 app.include_router(bootstrap.router)
 app.include_router(settings.router)
-app.include_router(documents.router)
-app.include_router(results.router)
-app.include_router(events.router)
-app.include_router(runs.router)
+app.include_router(exports.router)
 
 
 @app.get("/api/health", response_model=HealthStatus, status_code=status.HTTP_200_OK)

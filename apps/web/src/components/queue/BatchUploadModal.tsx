@@ -1,3 +1,4 @@
+// apps/web/src/components/queue/BatchUploadModal.tsx
 import React, { useRef, useState } from 'react'
 import { uploadDocument } from '../../lib/api'
 import type { UploadLimits } from '../../lib/contracts'
@@ -123,9 +124,10 @@ export const BatchUploadModal: React.FC<BatchUploadModalProps> = ({
     }
   }
 
+
   return (
     <div className="upload-modal-overlay">
-      <div className="upload-modal">
+      <div className="upload-modal upload-dialog">
         <div className="upload-modal-header">
           <h3>Batch Ingestion Dropzone</h3>
           <button type="button" className="btn-secondary" onClick={onClose} disabled={isUploading}>
@@ -198,6 +200,7 @@ export const BatchUploadModal: React.FC<BatchUploadModalProps> = ({
             <label htmlFor="doctype-select">Document Type</label>
             <select
               id="doctype-select"
+              data-testid="requested-type-select"
               value={requestedType}
               onChange={(e) => setRequestedType(e.target.value as any)}
               disabled={isUploading}

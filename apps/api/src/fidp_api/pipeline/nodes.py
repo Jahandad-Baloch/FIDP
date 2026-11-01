@@ -1,13 +1,15 @@
-# File: apps/api/src/fidp_api/pipeline/nodes.py
+# apps/api/src/fidp_api/pipeline/nodes.py
 """Pure node implementations for the LangGraph document processing pipeline."""
 
 import tempfile
 from pathlib import Path
+from typing import Any
 
 from fidp_api.db.mapping import (
     artifact_to_row,
     corrections_to_rows,
     result_to_row,
+    row_to_result,
 )
 from fidp_api.db.models import ArtifactRow, DocumentRow, ResultRow
 from fidp_api.db.usage import record_call
@@ -34,21 +36,19 @@ from fidp_contracts.pipeline.state import (
     PipelineState,
     ValidateOutput,
 )
-from fidp_contracts.results import DocumentInfo
 from fidp_core.aligner import align_document, build_field_meta
 from fidp_core.aligner.engine import AlignmentOutput
 from fidp_core.doctypes import get_profile
-from fidp_core.doctypes.bank_statement import build_document_info
+from fidp_core.doctypes.bank_statement import build_document_info as build_statement_info
+from fidp_core.doctypes.invoice import build_document_info as build_invoice_info
 from fidp_core.geometry.geometry_index import GeometryIndex
 from fidp_core.geometry.layout_adapter import layout_from_geometry_dict
 from fidp_core.review import compute_review_items, summarize
 from fidp_core.validation import validate_bank_statement, validate_invoice
 from sqlalchemy import select
 
-from ..db.mapping import row_to_result
 
-
-def _load_layout(ctx, artifact_id: str) -> LayoutIndex:
+def _load_layout(ctx: Any, artifact_id: str) -> LayoutIndex:
     art = (
         ctx.session.execute(select(ArtifactRow).where(ArtifactRow.artifact_id == artifact_id))
         .scalars()
@@ -76,7 +76,6 @@ def node_ingest(state: PipelineState) -> PipelineState:
     if len(pdf_bytes) < 64:
         raise ValueError("PDF file is truncated or empty.")
 
-    # Update document status to processing
     doc_row = (
         ctx.session.execute(select(DocumentRow).where(DocumentRow.document_id == state.document_id))
         .scalars()
@@ -141,25 +140,44 @@ def node_classify(state: PipelineState) -> PipelineState:
     assert state.geometry is not None, "Geometry output required before classification"
 
     layout = _load_layout(ctx, state.geometry.layout_artifact_id)
-    text_corpus = " ".join(w.text.lower() for w in layout.words[:200])
+    text_corpus = " ".join(w.text.lower() for w in layout.words[:300])
 
-    is_statement = (
-        "opening balance" in text_corpus
-        or "withdrawn" in text_corpus
-        or "transactions" in text_corpus
+    is_statement = any(
+        kw in text_corpus
+        for kw in [
+            "opening balance",
+            "closing balance",
+            "withdrawn",
+            "deposited",
+            "statement period",
+        ]
+    )
+    is_invoice = any(
+        kw in text_corpus
+        for kw in ["invoice", "tax invoice", "bill to", "subtotal", "due date", "unit price"]
     )
 
     if state.config.document_type != "auto":
         detected = state.config.document_type
         confidence = 1.0
     else:
-        detected = DocumentType.BANK_STATEMENT if is_statement else DocumentType.INVOICE
-        confidence = 0.95 if is_statement else 0.85
+        if is_statement and not is_invoice:
+            detected = DocumentType.BANK_STATEMENT
+            confidence = 0.95
+        elif is_invoice and not is_statement:
+            detected = DocumentType.INVOICE
+            confidence = 0.95
+        else:
+            detected = DocumentType.INVOICE if is_invoice else DocumentType.BANK_STATEMENT
+            confidence = 0.85
 
     state.classify = ClassifyOutput(
         detected=DetectedType(type=detected, confidence=confidence, method="heuristic"),
-        signals={"heuristic_match": 1.0},
+        signals={"is_statement": float(is_statement), "is_invoice": float(is_invoice)},
     )
+
+    # Sync effective document type into run config
+    state.config.document_type = detected
 
     doc_row = (
         ctx.session.execute(select(DocumentRow).where(DocumentRow.document_id == state.document_id))
@@ -171,6 +189,41 @@ def node_classify(state: PipelineState) -> PipelineState:
     return state
 
 
+def _build_extraction_prompt(doc_type: DocumentType, evidence_text: str) -> tuple[str, str]:
+    """Generates specialized system instructions and structured prompt."""
+    if doc_type == DocumentType.INVOICE:
+        sys_prompt = (
+            "You are an expert financial document extraction engine. "
+            "Extract structured invoice fields exactly as printed. "
+            "Rules:\n"
+            "1. Currency must be an ISO-4217 3-letter code (e.g. 'CAD', 'USD', 'EUR', 'GBP'). "
+            "Default to 'USD' or 'CAD' based on symbols or tax terminology.\n"
+            "2. Extract every line item in the table with description, quantity, unit_price, and amount.\n"
+            "3. Dates must be formatted as YYYY-MM-DD.\n"
+            "4. Return clean numeric values as strings without currency signs.\n"
+            "5. Provide an 'evidence' dictionary mapping JSON pointers (e.g. '/subtotal', '/line_items/0/amount') "
+            "to the line ID (e.g. ['p1L12']) where the value was found."
+        )
+        user_prompt = (
+            f"Extract all invoice details from the marked layout lines below.\n"
+            f"Layout Lines:\n{evidence_text}\n\n"
+            f"Output must be valid JSON matching the InvoiceExtraction schema."
+        )
+        return sys_prompt, user_prompt
+
+    # Bank statement default
+    sys_prompt = (
+        "You are an expert financial document extraction engine. "
+        "Extract bank statement transactions and summary figures accurately.\n"
+        "Provide line ID evidence pointers in the 'evidence' object."
+    )
+    user_prompt = (
+        f"Extract bank statement details from the layout lines below.\n"
+        f"Layout Lines:\n{evidence_text}\n"
+    )
+    return sys_prompt, user_prompt
+
+
 @audit_node(NodeKind.EXTRACT, "extract")
 def node_extract(state: PipelineState) -> PipelineState:
     ctx = get_pipeline_context()
@@ -180,12 +233,13 @@ def node_extract(state: PipelineState) -> PipelineState:
     api_key = resolve_api_key(ctx.session, state.config.llm.credential_id, state.user_id)
 
     layout = _load_layout(ctx, state.geometry.layout_artifact_id)
-    evidence_text = "\n".join(f"{ln.id}: {ln.text}" for ln in layout.lines[:150])
+    evidence_text = "\n".join(f"{ln.id}: {ln.text}" for ln in layout.lines[:250])
 
-    prompt = f"Extract all details for {state.config.document_type.value}.\nLines:\n{evidence_text}"
+    sys_prompt, user_prompt = _build_extraction_prompt(state.config.document_type, evidence_text)
     request = LlmRequest(
         model=state.config.llm.model,
-        prompt=prompt,
+        prompt=user_prompt,
+        system_prompt=sys_prompt,
         temperature=state.config.llm.temperature,
     )
 
@@ -196,6 +250,17 @@ def node_extract(state: PipelineState) -> PipelineState:
         doc_type=state.config.document_type,
         api_key=api_key,
     )
+
+    # Extract sidecar evidence if provided
+    evidence: dict[str, list[str]] = {}
+    if resp.parsed and isinstance(resp.parsed, dict) and "evidence" in resp.parsed:
+        raw_evidence = resp.parsed["evidence"]
+        if isinstance(raw_evidence, dict):
+            for ptr, lines in raw_evidence.items():
+                if isinstance(lines, list):
+                    evidence[str(ptr)] = [str(line) for line in lines]
+                elif isinstance(lines, str):
+                    evidence[str(ptr)] = [lines]
 
     call_rec = LlmCallRecord(
         call_id=new_id("call"),
@@ -216,6 +281,7 @@ def node_extract(state: PipelineState) -> PipelineState:
     state.extract = ExtractOutput(
         llm_call=call_rec,
         extraction=validated_payload.model_dump(mode="json"),
+        evidence=evidence,
         schema_valid=True,
         repair_attempts=repairs,
     )
@@ -229,8 +295,8 @@ def node_align(state: PipelineState) -> PipelineState:
     assert state.extract is not None, "Extraction output required before alignment"
 
     layout_index = _load_layout(ctx, state.geometry.layout_artifact_id)
-
     profile = get_profile(state.config.document_type)
+
     alignment_output = align_document(
         layout=layout_index,
         extraction=state.extract.extraction,
@@ -264,7 +330,7 @@ def node_validate(state: PipelineState) -> PipelineState:
     if doc_type == DocumentType.BANK_STATEMENT:
         parsed_statement = BankStatementExtraction.model_validate(state.extract.extraction)
         val_report = validate_bank_statement(parsed_statement)
-        doc_info = build_document_info(parsed_statement, state.geometry.page_count)
+        doc_info = build_statement_info(parsed_statement, state.geometry.page_count)
         result_envelope = BankStatementResult(
             result_id=res_id,
             document_id=state.document_id,
@@ -282,6 +348,7 @@ def node_validate(state: PipelineState) -> PipelineState:
     else:
         parsed_invoice = InvoiceExtraction.model_validate(state.extract.extraction)
         val_report = validate_invoice(parsed_invoice)
+        doc_info = build_invoice_info(parsed_invoice, state.geometry.page_count)
         result_envelope = InvoiceResult(
             result_id=res_id,
             document_id=state.document_id,
@@ -290,16 +357,13 @@ def node_validate(state: PipelineState) -> PipelineState:
             schema_version=state.config.schema_version,
             created_at=utcnow(),
             created_by="system",
-            document_info=DocumentInfo(
-                issuer=parsed_invoice.vendor_name, currency=parsed_invoice.currency
-            ),
+            document_info=doc_info,
             extraction=parsed_invoice,
             validation=val_report,
             node_ids=state.align.node_ids,
             provenance=state.align.provenance,
         )
 
-    # alignment_output_shim = type("Obj", (), {"provenance": state.align.provenance})()
     align_out = AlignmentOutput(
         provenance=state.align.provenance,
         node_ids=state.align.node_ids,
@@ -315,14 +379,12 @@ def node_validate(state: PipelineState) -> PipelineState:
     )
     state.validate_ = val_output
 
-    # Persist extraction result version
     row = result_to_row(result_envelope)
     ctx.session.add(row)
     for c in corrections_to_rows(result_envelope):
         ctx.session.add(c)
     ctx.session.flush()
 
-    # Update Document record with summary and pointer
     doc_row = (
         ctx.session.execute(select(DocumentRow).where(DocumentRow.document_id == state.document_id))
         .scalars()
@@ -348,7 +410,6 @@ def node_hitl_gate(state: PipelineState) -> PipelineState:
         .one()
     )
 
-    # Get result_id from state or fallback to doc_row
     res_id = state.result_id or doc_row.current_result_id
     if not res_id:
         raise ValueError("Result ID must be generated before HITL gate")
@@ -356,7 +417,6 @@ def node_hitl_gate(state: PipelineState) -> PipelineState:
 
     val_out = state.validate_ or getattr(state, "validate", None)
     if val_out is None:
-        # Load from result row if state lost it across LangGraph channel serialization
         res_row = (
             ctx.session.execute(select(ResultRow).where(ResultRow.result_id == res_id))
             .scalars()

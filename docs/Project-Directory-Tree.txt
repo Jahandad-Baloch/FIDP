@@ -41,10 +41,12 @@
 │   │   │   │   ├── openai_compatible.py
 │   │   │   │   └── retry.py
 │   │   │   ├── routers
+│   │   │   │   ├── bootstrap.py
 │   │   │   │   ├── documents.py
 │   │   │   │   ├── events.py
 │   │   │   │   ├── results.py
-│   │   │   │   └── runs.py
+│   │   │   │   ├── runs.py
+│   │   │   │   └── settings.py
 │   │   │   ├── security.py
 │   │   │   ├── settings.py
 │   │   │   ├── storage.py
@@ -60,6 +62,7 @@
 │       ├── Dockerfile
 │       ├── README.md
 │       ├── e2e
+│       │   ├── operator-journey.spec.ts
 │       │   └── workspace.spec.ts
 │       ├── index.html
 │       ├── nginx.conf
@@ -82,10 +85,28 @@
 │       │   │   ├── editor
 │       │   │   │   ├── MonacoJsonEditor.tsx
 │       │   │   │   └── editor.css
+│       │   │   ├── layout
+│       │   │   │   ├── AppShell.tsx
+│       │   │   │   └── layout.css
+│       │   │   ├── pipeline
+│       │   │   │   ├── PipelineGraphView.tsx
+│       │   │   │   ├── PipelineNodeComponent.tsx
+│       │   │   │   ├── RunMetricsPanel.tsx
+│       │   │   │   └── pipeline.css
+│       │   │   ├── queue
+│       │   │   │   ├── BatchUploadModal.tsx
+│       │   │   │   ├── DocumentQueueTable.tsx
+│       │   │   │   └── queue.css
 │       │   │   ├── review
 │       │   │   │   ├── HitlToolbar.tsx
 │       │   │   │   ├── ReviewQueueSidebar.tsx
 │       │   │   │   └── review.css
+│       │   │   ├── settings
+│       │   │   │   ├── CredentialsManager.tsx
+│       │   │   │   ├── HitlPolicyForm.tsx
+│       │   │   │   ├── ModelSettingsForm.tsx
+│       │   │   │   ├── SettingsPage.tsx
+│       │   │   │   └── settings.css
 │       │   │   └── viewer
 │       │   │       ├── HighlightLayer.tsx
 │       │   │       ├── InteractionLayer.tsx
@@ -106,7 +127,8 @@
 │       │   │   ├── stores
 │       │   │   │   ├── draftStore.ts
 │       │   │   │   └── selectionStore.ts
-│       │   │   └── types.ts
+│       │   │   ├── types.ts
+│       │   │   └── usePipelineEvents.ts
 │       │   └── main.tsx
 │       ├── tsconfig.app.json
 │       ├── tsconfig.e2e.json
@@ -119,9 +141,11 @@
 │   ├── Context-And-Navigation-Guide.md
 │   ├── Milestone-3-Backend-Pipeline.md
 │   ├── Milestone-4-Frontend-Core-Workspace.md
+│   ├── Milestone-5-Queue-Settings-And-Pipeline-Graph.md
 │   ├── PRD-FIDP.md
 │   ├── Progress-And-Development-Status_M2.md
 │   ├── Progress-And-Development-Status_M3.md
+│   ├── Project-Directory-Tree copy.txt
 │   ├── Project-Directory-Tree.txt
 │   └── Status-Summary.md
 ├── eval
@@ -246,10 +270,10 @@
 │   └── export_json_schema.py
 └── uv.lock
 
-61 directories, 191 files
-```
+65 directories, 211 files
 
-## UV fidp-workspace
+## FIDP-Workspace
+### UV Workspace (Root)
 ```
 ├── fidp-api
 │   ├── alembic
@@ -277,20 +301,20 @@
 ├── fidp-eval
 │   ├── fidp-contracts
 │   ├── fidp-core
-│   ├── reportlab1
-│   └── types-reportlab0.20261008
+│   ├── reportlab
+│   └── types-reportlab
 ├── import-linter (group: dev)
 │   ├── click
 │   ├── grimp
 │   ├── rich
 │   └── typing-extensions
-├── mypy0 (group: dev)
+├── mypy (group: dev)
 │   ├── ast-serialize
 │   ├── librt
 │   ├── mypy-extensions
-│   ├── pathspec1
+│   ├── pathspec
 │   └── typing-extensions
-├── pytest1 (group: dev)
+├── pytest (group: dev)
 │   ├── iniconfig
 │   ├── packaging
 │   ├── pluggy
@@ -302,4 +326,310 @@ fidp-eval
 fidp-core
 fidp-contracts
 fidp-api
+```
+
+### NPM List (apps/web)
+```
+fidp-web@0.1.0 /home/baloch/projects/idp/fidp/apps/web
+@monaco-editor/react
+@playwright/test
+@tanstack/react-query
+@types/node
+@types/react-dom
+@types/react
+@vitejs/plugin-react
+@xyflow/react
+autoprefixer
+clsx
+json-schema-to-typescript
+lucide-react
+monaco-editor
+oxlint
+pdfjs-dist
+postcss
+react-dom
+react
+tailwind-merge
+tailwindcss
+typescript
+vite
+zod
+zustand
+```
+
+## Docker Compose (Root)
+```yml
+services:
+  postgres:
+    image: postgres:17-alpine
+    container_name: fidp_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-fidp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fidp_secure_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-fidp}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fidp} -d ${POSTGRES_DB:-fidp}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    networks:
+      - fidp_internal
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: runtime
+    container_name: fidp_api
+    restart: unless-stopped
+    command: ["uvicorn", "fidp_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    env_file:
+      - .env
+    environment:
+      - FIDP_DATABASE_URL=postgresql+psycopg://${POSTGRES_USER:-fidp}:${POSTGRES_PASSWORD:-fidp_secure_dev_password}@postgres:5432/${POSTGRES_DB:-fidp}
+      - FIDP_STORAGE_DIR=/data/artifacts
+    ports:
+      - "8000:8000"
+    volumes:
+      - artifacts_data:/data/artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -f http://localhost:8000/api/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+      start_period: 10s
+    networks:
+      - fidp_internal
+  worker:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+      target: runtime
+    container_name: fidp_worker
+    restart: unless-stopped
+    command: ["python", "-m", "fidp_api.worker"]
+    env_file:
+      - .env
+    environment:
+      - FIDP_DATABASE_URL=postgresql+psycopg://${POSTGRES_USER:-fidp}:${POSTGRES_PASSWORD:-fidp_secure_dev_password}@postgres:5432/${POSTGRES_DB:-fidp}
+      - FIDP_STORAGE_DIR=/data/artifacts
+    volumes:
+      - artifacts_data:/data/artifacts
+    depends_on:
+      postgres:
+        condition: service_healthy
+      api:
+        condition: service_started
+    networks:
+      - fidp_internal
+
+  web:
+    build:
+      context: apps/web
+      dockerfile: Dockerfile
+    container_name: fidp_web
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    networks:
+      - fidp_internal
+
+volumes:
+  postgres_data:
+    name: fidp_postgres_data
+  artifacts_data:
+    name: fidp_artifacts_data
+
+networks:
+  fidp_internal:
+    name: fidp_internal_network
+    driver: bridge
+```
+
+## Dockerfile (`apps/web/Dockerfile`)
+```yml
+# --- Stage 1: Build Frontend Assets ---
+FROM node:22-alpine AS builder
+
+WORKDIR /app
+
+# Cache dependencies
+COPY package.json package-lock.json ./
+RUN npm ci
+
+# Copy application sources
+COPY . .
+
+# Build production bundle
+RUN npm run build
+
+# --- Stage 2: Serve via Nginx ---
+FROM nginx:1.27-alpine AS runner
+
+# Copy customized Nginx configuration with SSE optimizations
+COPY nginx.conf /etc/nginx/nginx.conf
+
+# Copy compiled static assets from builder
+COPY --from=builder /app/dist /usr/share/nginx/html
+
+EXPOSE 80
+
+CMD ["nginx", "-g", "daemon off;"]
+```
+
+## Dockerfile (`apps/api/Dockerfile`)
+```yml
+# syntax=docker/dockerfile:1.7
+FROM ghcr.io/astral-sh/uv:0.6.2-python3.13-bookworm-slim AS builder
+
+WORKDIR /app
+
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    PYTHONUNBUFFERED=1
+
+# Install system build dependencies
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Copy workspace dependency manifests
+COPY pyproject.toml uv.lock ./
+COPY packages/contracts/pyproject.toml packages/contracts/
+COPY packages/core/pyproject.toml packages/core/
+COPY apps/api/pyproject.toml apps/api/
+
+# Install workspace dependencies without building source
+RUN uv sync --frozen --no-install-project --no-dev --package fidp-api
+
+# Copy source trees
+COPY packages/contracts packages/contracts
+COPY packages/core packages/core
+COPY apps/api apps/api
+
+# Sync project code into environment
+RUN uv sync --frozen --no-dev --package fidp-api
+
+# --- Runtime Stage ---
+FROM python:3.13-slim-bookworm AS runtime
+
+WORKDIR /app
+
+ENV PATH="/app/.venv/bin:$PATH" \
+    PYTHONUNBUFFERED=1 \
+    FIDP_STORAGE_DIR="/data/artifacts"
+
+# Copy uv binary into runtime from the official image
+COPY --from=ghcr.io/astral-sh/uv:0.6.2 /uv /usr/local/bin/uv
+
+# Runtime dependencies only (libpq for psycopg binary fallback, curl for healthchecks)
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libpq5 \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+# Non-root service user
+RUN groupadd -g 10001 fidp && \
+    useradd -u 10001 -g fidp -s /bin/bash -m fidp && \
+    mkdir -p /data/artifacts && \
+    chown -R fidp:fidp /app /data/artifacts
+
+COPY --from=builder --chown=fidp:fidp /app /app
+
+USER fidp
+
+EXPOSE 8000
+```
+
+## Status Verification
+```bash
+(fidp-workspace) baloch@Baloch:~/projects/idp/fidp$ uv lock
+Resolved 95 packages in 4ms
+$ uv sync --all-packages
+Resolved 95 packages in 5ms
+Checked 91 packages in 98ms
+$ uv run python -c "import fidp_contracts, fidp_core, fidp_api, fidp_eval; print('ok')"
+ok
+$ uv run python scripts/export_json_schema.py build/contracts.schema.json
+wire :  173 definitions -> build/contracts.schema.json
+all  :  201 definitions (16 tables) -> build/all-models.schema.json
+note: skipped fidp_contracts.common.Paged: unbound generic (see generic_instances)
+note: skipped fidp_contracts.llm.LlmExtractionEnvelope: unbound generic (see generic_instances)
+note: skipped fidp_contracts.pipeline.jobs.Job: unbound generic (see generic_instances)
+note: skipped fidp_contracts.results.ExtractionResult: unbound generic (see generic_instances)
+note: skipped fidp_api.settings.AppSettings: BaseSettings (env config)
+$ npx json-schema-to-typescript -i build/contracts.schema.json \ 
+-o apps/web/src/lib/contracts.d.ts --unreachableDefinitions
+npm notice run npx
+npm notice run 'json2ts' -i build/contracts.schema.json -o apps/web/src/lib/contracts.d.ts --unreachableDefinitions
+$ uv run ruff check --fix . && uv run ruff format .
+All checks passed!
+118 files left unchanged
+$ uv run mypy . --exclude-gitignore
+Success: no issues found in 108 source files
+$ docker compose up -d postgres
+[+] up 1/1
+ ✔ Container fidp_postgres Running                                                                            0.0s
+$ uv run pytest
+ test session starts 
+platform linux -- Python 3.13.15, pytest-9.1.1, pluggy-1.7.0
+rootdir: /home/baloch/projects/idp/fidp
+configfile: pyproject.toml
+testpaths: packages/contracts/tests, packages/core/tests, apps/api/tests, eval/tests
+plugins: asyncio-1.4.0, anyio-4.15.1, langsmith-0.14.11
+asyncio: mode=Mode.STRICT, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collected 86 items                                                                                               
+
+packages/contracts/tests/test_contracts.py [ 16%]
+packages/core/tests/test_layout_adapter.py [ 17%]
+packages/core/tests/test_review.py [ 18%]
+packages/core/tests/test_validation_bank_statement.py [ 25%]
+packages/core/tests/test_validation_invoice.py [ 29%]
+apps/api/tests/test_backend.py [ 53%]
+apps/api/tests/test_m3_e2e.py [ 54%]
+apps/api/tests/test_pipeline.py [ 55%]
+apps/api/tests/test_providers.py [ 60%]
+apps/api/tests/test_queue_resilience.py [ 63%]
+apps/api/tests/test_storage_and_repositories.py [ 68%]
+eval/tests/test_aligner_e2e.py [ 89%]
+eval/tests/test_geometry_index.py [100%]
+
+ 86 passed in 3.66s 
+$ uv run uvicorn fidp_api.main:app --port 8000 &
+[1] 33214
+$ INFO:     Started server process [33218]
+INFO:     Waiting for application startup.
+INFO:fidp_api:Initializing database schema...
+INFO:fidp_api:Database schema initialized successfully.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:8000
+
+$ git add .
+$ git commit -m "Passes Milestone 5 Frontend Queue, Settings & Pipeline Graph End-to-End Test"
+[feature/containers a757efc]
+$ git push -u origin feature/containers
+baloch@Baloch:~/projects/idp/fidp/apps/web$ cd apps/web
+baloch@Baloch:~/projects/idp/fidp/apps/web$ npx playwright test
+npm notice run fidp-web@0.1.0 npx
+[WebServer] npm notice run fidp-web@0.1.0 dev
+[WebServer] npm notice run vite
+
+
+Running 5 tests using 5 workers
+  5 passed
+
 ```

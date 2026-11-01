@@ -140,10 +140,12 @@ def main(argv: list[str] | None = None) -> int:
     run = run_benchmark(dataset, args.dataset.parent, iou_threshold=args.iou, git_sha=_git_sha())
     report = render_markdown(run)
     if args.out:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(report, encoding="utf-8")
     else:
         print(report)
     if args.json:
+        args.json.parent.mkdir(parents=True, exist_ok=True)
         args.json.write_text(run.model_dump_json(indent=2), encoding="utf-8")
     return 0
 

@@ -1,9 +1,11 @@
 // apps/web/src/components/review/HitlToolbar.tsx
 import React, { useState } from 'react'
+import { Download } from 'lucide-react'
 import { resumeRun, saveDocumentResult, VersionConflictError, getDocumentResult } from '../../lib/api'
 import type { AnyResult, DocumentRecord } from '../../lib/contracts'
 import { useDraftStore } from '../../lib/stores/draftStore'
 import { ConflictModal } from '../dialogs/ConflictModal'
+import { ExportModal } from '../dialogs/ExportModal'
 import './review.css'
 
 interface HitlToolbarProps {
@@ -18,6 +20,7 @@ export const HitlToolbar: React.FC<HitlToolbarProps> = ({ record, currentRunId, 
   const [conflictServerResult, setConflictServerResult] = useState<AnyResult | null>(null)
   const [rejectPrompt, setRejectPrompt] = useState(false)
   const [rejectComment, setRejectComment] = useState('')
+  const [isExportOpen, setIsExportOpen] = useState(false)
 
   const handleSaveOnly = async (overrideBaseVersion?: number): Promise<AnyResult | null> => {
     setSaving(true)
@@ -109,6 +112,16 @@ export const HitlToolbar: React.FC<HitlToolbarProps> = ({ record, currentRunId, 
       </div>
 
       <div className="toolbar-actions">
+        {/* Multi-Sheet Export Trigger */}
+        <button
+          type="button"
+          className="btn-export flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-700 bg-slate-800 hover:bg-slate-700 text-xs font-medium text-slate-200 transition-colors"
+          onClick={() => setIsExportOpen(true)}
+        >
+          <Download className="w-3.5 h-3.5 text-indigo-400" />
+          Export
+        </button>
+
         <button
           type="button"
           className="btn-save"
@@ -143,6 +156,15 @@ export const HitlToolbar: React.FC<HitlToolbarProps> = ({ record, currentRunId, 
           Reject
         </button>
       </div>
+
+      {/* Export Modal Dialog */}
+      <ExportModal
+        documentId={record.document_id}
+        currentVersion={baseVersion}
+        documentFilename={record.filename}
+        isOpen={isExportOpen}
+        onClose={() => setIsExportOpen(false)}
+      />
 
       {/* Reject comment modal */}
       {rejectPrompt && (

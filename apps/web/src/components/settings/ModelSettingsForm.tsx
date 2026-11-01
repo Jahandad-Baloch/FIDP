@@ -1,3 +1,4 @@
+// apps/web/src/components/settings/ModelSettingsForm.tsx
 import React, { useState } from 'react'
 import { patchUserSettings } from '../../lib/api'
 import type { ModelCatalogEntry, ProviderCredentialView, UserSettings } from '../../lib/contracts'

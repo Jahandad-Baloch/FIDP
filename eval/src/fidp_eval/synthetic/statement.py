@@ -1,12 +1,11 @@
-# FILE: eval/src/fidp_eval/synthetic/statement.py
+# eval/src/fidp_eval/synthetic/statement.py
 """Synthetic bank-statement PDF that mimics a real Scotiabank layout, plus its ground truth.
 
-The layout reproduces the hard cases seen in real statements: side-by-side blocks, right-aligned
-amount columns whose headers are NOT aligned with the numbers, wrapped descriptions, a blank
-gap between rows, a repeated page-2 header and a footer.
+CLI:
+    # Generate evaluation dataset in eval/datasets/
+    uv run python -m fidp_eval.synthetic.statement eval/datasets
 
-CLI (writes the PDF, the geometry-index JSON, and the wire layout-index JSON):
-
+    # Generate core test fixtures
     uv run python -m fidp_eval.synthetic.statement packages/core/tests/fixtures
 """
 
@@ -17,6 +16,15 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
+from fidp_contracts.common import Rect, utcnow
+from fidp_contracts.doctypes.base import DocumentType
+from fidp_contracts.evaluation import (
+    EvalCase,
+    EvalDataset,
+    GroundTruth,
+    GroundTruthLink,
+    SyntheticDocSpec,
+)
 from fidp_contracts.layout import LayoutIndex
 from fidp_core.geometry.geometry_index import GeometryIndex
 from fidp_core.geometry.layout_adapter import layout_from_geometry_dict
@@ -119,7 +127,7 @@ def _draw_header(c: canvas.Canvas, y: float) -> None:
     c.drawString(R_DEP - 40, y + 11, "Amounts")
     c.drawString(X_DATE, y, "Date")
     c.drawString(X_DESC, y, "Transactions")
-    c.drawString(R_WD - 38, y, "withdrawn ($)")  # deliberately not aligned with the numbers
+    c.drawString(R_WD - 38, y, "withdrawn ($)")
     c.drawString(R_DEP - 36, y, "deposited ($)")
     c.drawString(R_BAL - 24, y, "Balance ($)")
 
@@ -139,7 +147,7 @@ def _draw_rows(c: canvas.Canvas, rows: list[Row], y: float, gap_after: int | Non
             c.drawString(X_DESC, y, line)
         y -= 14
         if gap_after == i:
-            y -= 12  # stray blank gap (seen on page 2)
+            y -= 12
     return y
 
 
@@ -152,7 +160,7 @@ def make_pdf(path: str) -> None:
     c.drawString(20, H - 50, "758501")
     c.drawString(60, H - 120, "MR JAHANDAD JAHANDAD")
     c.drawString(60, H - 132, "170 LEES AVENUE UNIT 2016")
-    c.drawString(380, H - 132, "Your account number:")  # same y-band, different block
+    c.drawString(380, H - 132, "Your account number:")
     c.drawString(60, H - 144, "OTTAWA ON")
     c.drawString(380, H - 144, "90266 03346 85")
     c.drawString(60, H - 190, "Your Student Banking Advantage Plan account")
@@ -193,33 +201,161 @@ def make_pdf(path: str) -> None:
 
 
 def build_geometry_index(pdf_path: str | Path) -> GeometryIndex:
-    """Build and return a GeometryIndex for the given PDF path."""
     return GeometryIndex.build(str(pdf_path))
 
 
 def build_layout_index(pdf_path: str | Path, table_kind: str = "transactions") -> LayoutIndex:
-    """Build a GeometryIndex and convert it into a wire LayoutIndex."""
     gi = GeometryIndex.build(str(pdf_path))
     return layout_from_geometry_dict(gi.to_dict(), table_kind=table_kind)
 
 
-def main(out_dir: str = "packages/core/tests/fixtures") -> None:
-    """Write synthetic_statement.pdf, synthetic_index.json, and synthetic_layout.json into `out_dir`."""
+def _to_rect_tuple(r: list[float] | tuple[float, float, float, float]) -> Rect:
+    return (round(r[0], 2), round(r[1], 2), round(r[2], 2), round(r[3], 2))
+
+
+def build_statement_eval_case(pdf_path: Path) -> EvalCase:
+    """Build an exact ground-truth EvalCase from the synthetic statement geometry."""
+    make_pdf(str(pdf_path))
+    extraction = expected_extraction()
+    gi = GeometryIndex.build(str(pdf_path))
+    links: list[GroundTruthLink] = []
+
+    # 1. Summary key-values outside the table
+    for kv in gi.label_values:
+        rects = [_to_rect_tuple(r) for r in kv["rects"][1:]]  # value rect
+        if "opening balance" in kv["label_norm"]:
+            links.append(GroundTruthLink(pointer="/opening_balance", page=kv["page"], rects=rects))
+        elif "minus total withdrawals" in kv["label_norm"]:
+            links.append(
+                GroundTruthLink(pointer="/total_withdrawals", page=kv["page"], rects=rects)
+            )
+        elif "plus total deposits" in kv["label_norm"]:
+            links.append(GroundTruthLink(pointer="/total_deposits", page=kv["page"], rects=rects))
+        elif "closing balance" in kv["label_norm"]:
+            links.append(GroundTruthLink(pointer="/closing_balance", page=kv["page"], rects=rects))
+
+    # 2. Account metadata
+    for seg in gi.segments:
+        if "MR JAHANDAD JAHANDAD" in seg.text and seg.id.startswith("p1"):
+            links.append(
+                GroundTruthLink(pointer="/account_holder", page=1, rects=[_to_rect_tuple(seg.bbox)])
+            )
+        elif "90266 03346 85" in seg.text and seg.id.startswith("p1"):
+            links.append(
+                GroundTruthLink(
+                    pointer="/account_number_masked", page=1, rects=[_to_rect_tuple(seg.bbox)]
+                )
+            )
+
+    # Dates
+    period_start_w = next((w for w in gi.words if w.text == "April" and w.page == 1), None)
+    if period_start_w:
+        end_w = next(w for w in gi.words if w.text == "2023" and w.line == period_start_w.line)
+        links.append(
+            GroundTruthLink(
+                pointer="/period_start",
+                page=1,
+                rects=[(period_start_w.x0, period_start_w.top, end_w.x1, end_w.bottom)],
+            )
+        )
+
+    # 3. Table transactions (all 22 items)
+    txn_rows = [r for r in gi.rows if r.kind == "txn"]
+    for i, r in enumerate(txn_rows):
+        if "date" in r.cells:
+            links.append(
+                GroundTruthLink(
+                    pointer=f"/transactions/{i}/date",
+                    page=r.page,
+                    rects=[_to_rect_tuple(bx) for bx in r.cells["date"].rects],
+                )
+            )
+        if "desc" in r.cells:
+            links.append(
+                GroundTruthLink(
+                    pointer=f"/transactions/{i}/description",
+                    page=r.page,
+                    rects=[_to_rect_tuple(bx) for bx in r.cells["desc"].rects],
+                )
+            )
+        if "withdrawn" in r.cells:
+            links.append(
+                GroundTruthLink(
+                    pointer=f"/transactions/{i}/withdrawal",
+                    page=r.page,
+                    rects=[_to_rect_tuple(bx) for bx in r.cells["withdrawn"].rects],
+                )
+            )
+        if "deposited" in r.cells:
+            links.append(
+                GroundTruthLink(
+                    pointer=f"/transactions/{i}/deposit",
+                    page=r.page,
+                    rects=[_to_rect_tuple(bx) for bx in r.cells["deposited"].rects],
+                )
+            )
+        if "balance" in r.cells:
+            links.append(
+                GroundTruthLink(
+                    pointer=f"/transactions/{i}/balance",
+                    page=r.page,
+                    rects=[_to_rect_tuple(bx) for bx in r.cells["balance"].rects],
+                )
+            )
+
+    spec = SyntheticDocSpec(
+        spec_id="spec_scotiabank_statement",
+        document_type=DocumentType.BANK_STATEMENT,
+        seed=1,
+        n_rows=len(extraction["transactions"]),
+        layout_variant="scotiabank_standard",
+        duplicate_amount_rate=0.2,
+        wrap_rate=0.5,
+    )
+    truth = GroundTruth(expected_extraction=extraction, links=links)
+    return EvalCase(case_id="case_scotiabank_1", spec=spec, pdf_path=pdf_path.name, truth=truth)
+
+
+def generate_statement_dataset(output_dir: str | Path = "eval/datasets") -> EvalDataset:
+    """Generate synthetic statement PDF and eval/datasets/synthetic_statements.json."""
+    dest = Path(output_dir).resolve()
+    dest.mkdir(parents=True, exist_ok=True)
+    pdf_path = dest / "synthetic_statement.pdf"
+    case = build_statement_eval_case(pdf_path)
+
+    dataset = EvalDataset(
+        dataset_id="ds_synthetic_statements_v1",
+        name="Synthetic Bank Statement Benchmark",
+        document_type=DocumentType.BANK_STATEMENT,
+        version="1.0",
+        created_at=utcnow(),
+        cases=[case],
+    )
+    dataset_json = dest / "synthetic_statements.json"
+    dataset_json.write_text(dataset.model_dump_json(indent=2), encoding="utf-8")
+    print(f"Generated statement dataset -> {dataset_json}")
+    return dataset
+
+
+def main(out_dir: str = "eval/datasets") -> None:
+    """CLI to build datasets or test fixtures."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    pdf = out / "synthetic_statement.pdf"
-    make_pdf(str(pdf))
 
-    # 1. GeometryIndex (internal format with ref, snake_case word_ids, and typed containers)
-    gi = GeometryIndex.build(str(pdf))
-    gi.save(str(out / "synthetic_index.json"))
-
-    # 2. LayoutIndex (public wire contract format with LayoutWord.ref and KeyValue.id)
-    layout = layout_from_geometry_dict(gi.to_dict())
-    (out / "synthetic_layout.json").write_text(layout.model_dump_json(indent=1), encoding="utf-8")
-
-    print(f"wrote {pdf}, synthetic_index.json, and synthetic_layout.json")
+    if "fixtures" in str(out):
+        pdf = out / "synthetic_statement.pdf"
+        make_pdf(str(pdf))
+        gi = GeometryIndex.build(str(pdf))
+        gi.save(str(out / "synthetic_index.json"))
+        layout = layout_from_geometry_dict(gi.to_dict())
+        (out / "synthetic_layout.json").write_text(
+            layout.model_dump_json(indent=1), encoding="utf-8"
+        )
+        print(f"wrote {pdf}, synthetic_index.json, and synthetic_layout.json")
+    else:
+        generate_statement_dataset(out)
 
 
 if __name__ == "__main__":
-    main(*sys.argv[1:2])
+    target = sys.argv[1] if len(sys.argv) > 1 else "eval/datasets"
+    main(target)

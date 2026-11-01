@@ -1,5 +1,5 @@
-# FILE: packages/core/src/fidp_core/geometry/layout_adapter.py
-"""GeometryIndex dictionary to LayoutIndex wire adapter (formerly adapters.py)."""
+# packages/core/src/fidp_core/geometry/layout_adapter.py
+"""GeometryIndex dictionary to LayoutIndex wire adapter."""
 
 from typing import Any
 
@@ -21,8 +21,10 @@ def _box(o: dict[str, Any]) -> tuple[float, float, float, float]:
     return (o["x0"], o["top"], o["x1"], o["bottom"])
 
 
-def layout_from_geometry_dict(d: dict[str, Any], table_kind: str = "transactions") -> LayoutIndex:
-    """Convert GeometryIndex.to_dict() (geometry_index.py) into a LayoutIndex."""
+def layout_from_geometry_dict(d: dict[str, Any], table_kind: str | None = None) -> LayoutIndex:
+    """Convert GeometryIndex.to_dict() into a LayoutIndex wire model."""
+    effective_kind = table_kind or d.get("table_kind") or "transactions"
+
     words = [
         LayoutWord(
             id=w["id"],
@@ -77,9 +79,28 @@ def layout_from_geometry_dict(d: dict[str, Any], table_kind: str = "transactions
     cols = d.get("columns") or {}
     roles = cols.get("roles") or []
     centers = cols.get("centers") or []
-    columns = [TableColumn(role="date"), TableColumn(role="desc")] + [
-        TableColumn(role=r, x_anchor=c, align="right") for r, c in zip(roles, centers, strict=True)
-    ]
+
+    if effective_kind == "line_items":
+        # Invoice columns
+        columns = [TableColumn(role="desc", label="Description")]
+        for r, c in zip(roles, centers, strict=False):
+            columns.append(TableColumn(role=r, x_anchor=c, align="right"))
+        # Ensure fallback columns if none were clustered
+        if len(columns) == 1:
+            columns.extend(
+                [
+                    TableColumn(role="qty", align="right"),
+                    TableColumn(role="unit_price", align="right"),
+                    TableColumn(role="amount", align="right"),
+                ]
+            )
+    else:
+        # Bank statement columns
+        columns = [TableColumn(role="date"), TableColumn(role="desc")] + [
+            TableColumn(role=r, x_anchor=c, align="right")
+            for r, c in zip(roles, centers, strict=True)
+        ]
+
     rows = [
         TableRow(
             id=r["id"],
@@ -104,7 +125,7 @@ def layout_from_geometry_dict(d: dict[str, Any], table_kind: str = "transactions
         [
             Table(
                 id="t0",
-                kind=table_kind,
+                kind=effective_kind,
                 pages=sorted({r.page for r in rows}),
                 columns=columns,
                 rows=rows,
@@ -124,7 +145,7 @@ def layout_from_geometry_dict(d: dict[str, Any], table_kind: str = "transactions
             value_word_ids=k["value_word_ids"],
             rects=[tuple(x) for x in k["rects"]],
         )
-        for i, k in enumerate(d["label_values"])
+        for k in d["label_values"]
     ]
     return LayoutIndex(
         version=d.get("version", 1),

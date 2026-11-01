@@ -6,6 +6,8 @@ import type {
   BulkActionResponse,
   DocumentDetail,
   DocumentRecord,
+  ExportRecord,
+  ExportRequest,
   HitlDecision,
   PagedDocumentRecord,
   ProviderCredentialCreate,
@@ -165,4 +167,27 @@ export async function deleteCredential(credentialId: string): Promise<void> {
     method: 'DELETE',
   })
   if (!res.ok) throw new Error(`Failed to delete credential: ${res.statusText}`)
+}
+
+export async function requestExport(
+  documentId: string,
+  request: Omit<ExportRequest, 'document_id'>
+): Promise<ExportRecord> {
+  const res = await fetch(`/api/v1/documents/${documentId}/export`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      document_id: documentId,
+      ...request,
+    }),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    throw new Error(err.detail || `Export failed: ${res.statusText}`)
+  }
+  return res.json()
+}
+
+export function getExportDownloadUrl(exportId: string): string {
+  return `/api/v1/exports/${exportId}/download`
 }

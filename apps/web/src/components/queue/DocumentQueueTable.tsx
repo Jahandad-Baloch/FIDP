@@ -115,7 +115,7 @@ export const DocumentQueueTable: React.FC<DocumentQueueTableProps> = ({ onSelect
   const totalPages = Math.ceil(totalCount / pageSize)
 
   return (
-    <div className="queue-container">
+    <div className="queue-container queue-table-container">
       {/* Queue Header */}
       <div className="queue-header">
         <div className="queue-title-area">

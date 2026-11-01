@@ -1,3 +1,4 @@
+// apps/web/src/lib/usePipelineEvents.ts
 import { useEffect, useRef, useState } from 'react'
 import type { NodeEvent, PipelineEvent, RunStatusEvent } from './contracts'
 
