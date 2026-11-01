@@ -6,8 +6,10 @@ dist/
 scripts-extras/
 wheels/
 *.egg-info
-new_files/
-fidp_fixes/
+
+# Private fixtures
+packages/contracts/fixtures/private/
+
 # Virtual environments
 .venv
 .env

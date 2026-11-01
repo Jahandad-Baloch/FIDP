@@ -317,23 +317,28 @@ def build_statement_eval_case(pdf_path: Path) -> EvalCase:
 
 
 def generate_statement_dataset(output_dir: str | Path = "eval/datasets") -> EvalDataset:
-    """Generate synthetic statement PDF and eval/datasets/synthetic_statements.json."""
+    """Generate synthetic statement PDF and eval/datasets/bank_statement_gold.json."""
     dest = Path(output_dir).resolve()
     dest.mkdir(parents=True, exist_ok=True)
     pdf_path = dest / "synthetic_statement.pdf"
     case = build_statement_eval_case(pdf_path)
 
     dataset = EvalDataset(
-        dataset_id="ds_synthetic_statements_v1",
-        name="Synthetic Bank Statement Benchmark",
+        dataset_id="ds_bank_statement_gold",
+        name="Bank Statement Gold Standard Alignment Benchmark",
         document_type=DocumentType.BANK_STATEMENT,
         version="1.0",
         created_at=utcnow(),
         cases=[case],
     )
-    dataset_json = dest / "synthetic_statements.json"
-    dataset_json.write_text(dataset.model_dump_json(indent=2), encoding="utf-8")
-    print(f"Generated statement dataset -> {dataset_json}")
+    # Write both standard names for CLI and CI compatibility
+    (dest / "synthetic_statements.json").write_text(
+        dataset.model_dump_json(indent=2), encoding="utf-8"
+    )
+    (dest / "bank_statement_gold.json").write_text(
+        dataset.model_dump_json(indent=2), encoding="utf-8"
+    )
+    print(f"Generated bank statement gold dataset -> {dest / 'bank_statement_gold.json'}")
     return dataset
 
 

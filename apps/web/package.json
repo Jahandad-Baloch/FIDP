@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "lint": "eslint .",
+    "lint": "oxlint",
+    "type-check": "tsc --noEmit",
     "preview": "vite preview",
     "gen:contracts": "json-schema-to-typescript -i ../../build/contracts.schema.json -o src/lib/contracts.d.ts --unreachableDefinitions"
   },

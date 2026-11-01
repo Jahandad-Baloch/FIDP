@@ -372,7 +372,7 @@ def build_synthetic_invoice_case(pdf_path: Path, config: dict[str, Any] | None =
 
 
 def generate_invoice_dataset(output_dir: str | Path = "eval/datasets") -> EvalDataset:
-    """Generate all synthetic invoice PDFs and the EvalDataset JSON file."""
+    """Generate all synthetic invoice PDFs and eval/datasets/invoice_gold.json."""
     dest = Path(output_dir).resolve()
     dest.mkdir(parents=True, exist_ok=True)
 
@@ -383,17 +383,20 @@ def generate_invoice_dataset(output_dir: str | Path = "eval/datasets") -> EvalDa
         cases.append(case)
 
     dataset = EvalDataset(
-        dataset_id="ds_synthetic_invoices_v1",
-        name="Synthetic Invoice Alignment & Line-Item Benchmark",
+        dataset_id="ds_invoice_gold",
+        name="Invoice Line-Item Gold Standard Alignment Benchmark",
         document_type=DocumentType.INVOICE,
         version="1.0",
         created_at=utcnow(),
         cases=cases,
     )
 
-    dataset_json_path = dest / "synthetic_invoices.json"
-    dataset_json_path.write_text(dataset.model_dump_json(indent=2), encoding="utf-8")
-    print(f"Generated {len(cases)} invoice cases -> {dataset_json_path}")
+    # Write both standard names for CLI and CI compatibility
+    (dest / "synthetic_invoices.json").write_text(
+        dataset.model_dump_json(indent=2), encoding="utf-8"
+    )
+    (dest / "invoice_gold.json").write_text(dataset.model_dump_json(indent=2), encoding="utf-8")
+    print(f"Generated {len(cases)} invoice cases -> {dest / 'invoice_gold.json'}")
     return dataset
 
 
