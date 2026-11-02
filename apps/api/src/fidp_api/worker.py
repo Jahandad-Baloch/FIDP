@@ -25,7 +25,7 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from fidp_api.pipeline.runner import PipelineRunner
-from fidp_api.providers import FakeProvider, OpenAICompatibleAdapter
+from fidp_api.providers import FakeProvider, OpenAICompatibleAdapter, OpenRouterAdapter
 from fidp_api.providers.base import ProviderRegistry
 from fidp_api.storage import LocalStorage, Storage
 
@@ -58,6 +58,7 @@ def get_worker_registry() -> ProviderRegistry:
         _registry = ProviderRegistry()
         _registry.register(FakeProvider())
         _registry.register(OpenAICompatibleAdapter())
+        _registry.register(OpenRouterAdapter())
     return _registry
 
 

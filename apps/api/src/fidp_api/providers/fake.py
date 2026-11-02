@@ -16,7 +16,7 @@ from .base import LlmProviderAdapter, ProviderCallError
 class FakeProvider(LlmProviderAdapter):
     """Deterministic mock provider that serves predefined responses or runs error injection."""
 
-    provider = LlmProvider.OPENAI  # Can pretend to be any provider
+    provider = LlmProvider.OPENAI  # Default provider type
 
     def __init__(
         self,
@@ -26,7 +26,9 @@ class FakeProvider(LlmProviderAdapter):
         fail_times: int = 0,
         fail_error: ProviderErrorKind = ProviderErrorKind.UNAVAILABLE,
         corrupt_json_times: int = 0,
+        provider: LlmProvider = LlmProvider.OPENAI,
     ) -> None:
+        self.provider = provider
         self.simulated_latency_ms = simulated_latency_ms
         self.fail_times = fail_times
         self.fail_error = fail_error

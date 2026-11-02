@@ -1,4 +1,4 @@
-# FILE: apps/api/tests/test_queue_resilience.py
+# apps/api/tests/test_queue_resilience.py
 
 import concurrent.futures
 import threading
@@ -23,7 +23,7 @@ from sqlalchemy.pool import NullPool
 
 @pytest.fixture
 def session_factory(tmp_path: Path):
-    """Uses local PostgreSQL if available (native SKIP LOCKED), otherwise thread-isolated SQLite."""
+    """Uses local PostgreSQL if available (native SKIP LOCKED), otherwise file-based SQLite."""
     settings = get_settings()
     pg_url = settings.database_url.replace("@postgres:", "@localhost:")
 
@@ -34,7 +34,6 @@ def session_factory(tmp_path: Path):
             pass
         engine = test_engine
     except Exception:
-        # File-based SQLite without StaticPool to prevent C-level pointer sharing
         db_file = tmp_path / "queue_resilience.db"
         engine = create_engine(
             f"sqlite:///{db_file}",
@@ -107,12 +106,11 @@ def test_stale_job_reclaimed_after_simulated_crash(session_factory):
             user_id="usr_tenant_1",
         )
         job = queue.enqueue(session, payload)
-        session.commit()
-
-        # Worker 1 claims job
+        # Atomically claim in the same session before commit so background Docker workers cannot claim it
         claimed = queue.claim(session, worker_id="worker_dead", lease_duration_s=10.0)
         session.commit()
         assert claimed is not None
+        assert claimed.job_id == job.job_id
         assert claimed.attempts == 1
 
     # Simulate crash: worker_dead stops sending heartbeats.
@@ -160,11 +158,11 @@ def test_stale_job_fails_when_max_attempts_exceeded(session_factory):
             user_id="usr_tenant_1",
         )
         job = queue.enqueue(session, payload, policy=policy)
+        # Atomically claim in the same session before commit
+        claimed = queue.claim(session, worker_id="worker_dead_1", lease_duration_s=10.0)
         session.commit()
-
-        # Attempt 1: claimed and abandoned
-        queue.claim(session, worker_id="worker_dead_1", lease_duration_s=10.0)
-        session.commit()
+        assert claimed is not None
+        assert claimed.job_id == job.job_id
 
     now_1 = utcnow() + timedelta(seconds=15)
     with session_factory() as session:
@@ -172,8 +170,11 @@ def test_stale_job_fails_when_max_attempts_exceeded(session_factory):
         session.commit()
 
         # Attempt 2: claimed and abandoned
-        queue.claim(session, worker_id="worker_dead_2", lease_duration_s=10.0, now=now_1)
+        claimed_2 = queue.claim(
+            session, worker_id="worker_dead_2", lease_duration_s=10.0, now=now_1
+        )
         session.commit()
+        assert claimed_2 is not None
 
     now_2 = now_1 + timedelta(seconds=15)
     with session_factory() as session:

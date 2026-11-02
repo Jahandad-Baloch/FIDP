@@ -1,3 +1,4 @@
+# apps/api/src/fidp_api/db/repositories/documents.py
 """Multi-tenant repository for DocumentRecord lifecycle management."""
 
 from collections.abc import Sequence

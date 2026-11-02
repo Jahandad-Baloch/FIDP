@@ -353,18 +353,19 @@ def make_invoice_pdf(
 def build_synthetic_invoice_case(pdf_path: Path, config: dict[str, Any] | None = None) -> EvalCase:
     cfg = config or DATASET_CONFIGS[0]
     extraction, links = make_invoice_pdf(pdf_path, cfg)
+    case_id_str = str(cfg["case_id"])
     spec = SyntheticDocSpec(
-        spec_id=f"spec_{cfg['case_id']}",
+        spec_id=f"spec_{case_id_str}",
         document_type=DocumentType.INVOICE,
         seed=42,
         n_rows=len(extraction["line_items"]),
-        layout_variant=cfg["case_id"],
+        layout_variant=case_id_str,
         duplicate_amount_rate=0.2,
         wrap_rate=0.5,
     )
     truth = GroundTruth(expected_extraction=extraction, links=links)
     return EvalCase(
-        case_id=cfg["case_id"],
+        case_id=case_id_str,
         spec=spec,
         pdf_path=pdf_path.name,
         truth=truth,
@@ -372,31 +373,31 @@ def build_synthetic_invoice_case(pdf_path: Path, config: dict[str, Any] | None =
 
 
 def generate_invoice_dataset(output_dir: str | Path = "eval/datasets") -> EvalDataset:
-    """Generate all synthetic invoice PDFs and eval/datasets/invoice_gold.json."""
+    """Generate all synthetic invoice PDFs and the EvalDataset JSON file."""
     dest = Path(output_dir).resolve()
     dest.mkdir(parents=True, exist_ok=True)
 
     cases: list[EvalCase] = []
     for cfg in DATASET_CONFIGS:
-        pdf_path = dest / cfg["filename"]
+        filename_str = str(cfg["filename"])
+        pdf_path = dest / filename_str
         case = build_synthetic_invoice_case(pdf_path, cfg)
         cases.append(case)
 
     dataset = EvalDataset(
-        dataset_id="ds_invoice_gold",
-        name="Invoice Line-Item Gold Standard Alignment Benchmark",
+        dataset_id="ds_synthetic_invoices_v1",
+        name="Synthetic Invoice Alignment & Line-Item Benchmark",
         document_type=DocumentType.INVOICE,
         version="1.0",
         created_at=utcnow(),
         cases=cases,
     )
 
-    # Write both standard names for CLI and CI compatibility
-    (dest / "synthetic_invoices.json").write_text(
-        dataset.model_dump_json(indent=2), encoding="utf-8"
-    )
-    (dest / "invoice_gold.json").write_text(dataset.model_dump_json(indent=2), encoding="utf-8")
-    print(f"Generated {len(cases)} invoice cases -> {dest / 'invoice_gold.json'}")
+    dataset_json_path = dest / "synthetic_invoices.json"
+    dataset_json_path.write_text(dataset.model_dump_json(indent=2), encoding="utf-8")
+    gold_json_path = dest / "invoice_gold.json"
+    gold_json_path.write_text(dataset.model_dump_json(indent=2), encoding="utf-8")
+    print(f"Generated {len(cases)} invoice cases -> {dataset_json_path}")
     return dataset
 
 

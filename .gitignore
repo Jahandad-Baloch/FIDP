@@ -8,7 +8,7 @@ wheels/
 *.egg-info
 
 # Private fixtures
-packages/contracts/fixtures/private/
+packages/contracts/fixtures/private/*
 
 # Virtual environments
 .venv

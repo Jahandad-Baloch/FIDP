@@ -24,6 +24,7 @@ class LlmProvider(StrEnum):
     ANTHROPIC = "anthropic"
     GOOGLE = "google"
     OPENAI_COMPATIBLE = "openai_compatible"  # Ollama, vLLM, LM Studio, ...
+    OPENROUTER = "openrouter"  # OpenRouter AI gateway
 
 
 class UserProfile(Contract):

@@ -1,10 +1,10 @@
 ## FIDP Alignment Benchmark: `ds_invoice_gold`
 
-- **Run ID:** `eval_ea2ebab86f8e`
+- **Run ID:** `eval_8e1b6ee7544e`
 - **Documents Evaluated:** `3`
 - **IoU Overlap Threshold:** `>=0.5`
-- **Git SHA:** `ef1b149107ab157ba746bcd9e1b8e4fbc0bc980d`
-- **Execution Latency:** p50 `5.9ms` · p95 `16.2ms`
+- **Git SHA:** `ed6c4a9cfe655c9e52ebdc8f110f962ecce582aa`
+- **Execution Latency:** p50 `4.0ms` · p95 `5.8ms`
 
 ### Key Performance Indicators
 

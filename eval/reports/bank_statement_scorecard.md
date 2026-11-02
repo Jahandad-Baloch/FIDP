@@ -1,10 +1,10 @@
 ## FIDP Alignment Benchmark: `ds_bank_statement_gold`
 
-- **Run ID:** `eval_cfc4bbfae988`
+- **Run ID:** `eval_f31c92b36e6a`
 - **Documents Evaluated:** `1`
 - **IoU Overlap Threshold:** `>=0.5`
-- **Git SHA:** `ef1b149107ab157ba746bcd9e1b8e4fbc0bc980d`
-- **Execution Latency:** p50 `17.4ms` · p95 `17.4ms`
+- **Git SHA:** `ed6c4a9cfe655c9e52ebdc8f110f962ecce582aa`
+- **Execution Latency:** p50 `17.9ms` · p95 `17.9ms`
 
 ### Key Performance Indicators
 

@@ -4,7 +4,7 @@
 import { z } from 'zod'
 import type { UploadLimits } from './contracts'
 
-const PROVIDERS = ['openai', 'anthropic', 'google', 'openai_compatible'] as const
+const PROVIDERS = ['openai', 'anthropic', 'google', 'openai_compatible', 'openrouter'] as const
 export const DOC_TYPE_CHOICES = ['auto', 'bank_statement', 'invoice'] as const   // extend with new document types
 export const EVENT_TYPES = ['document.needs_review', 'document.approved', 'document.failed', 'export.ready'] as const
 

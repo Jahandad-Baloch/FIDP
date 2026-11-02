@@ -1,7 +1,8 @@
-# File: apps/api/src/fidp_api/providers/openai_compatible.py
-"""Adapter for OpenAI and OpenAI-compatible endpoints (Ollama, vLLM, LM Studio)."""
+# apps/api/src/fidp_api/providers/openai_compatible.py
+"""Adapter for OpenAI and OpenAI-compatible endpoints (Ollama, vLLM, LM Studio, OpenRouter)."""
 
 import json
+import os
 import time
 from typing import Any
 
@@ -23,12 +24,20 @@ class OpenAICompatibleAdapter(LlmProviderAdapter):
     def complete(
         self, request: LlmRequest, selection: LlmSelection, api_key: SecretStr | None
     ) -> LlmResponse:
-        base_url = (selection.base_url or "https://api.openai.com/v1").rstrip("/")
+        default_url = (
+            os.environ.get("OPENROUTER_URL", "https://openrouter.ai/api/v1")
+            if selection.provider == LlmProvider.OPENROUTER
+            else "https://api.openai.com/v1"
+        )
+        base_url = (selection.base_url or default_url).rstrip("/")
         endpoint = f"{base_url}/chat/completions"
 
         headers = {"Content-Type": "application/json"}
         if api_key:
             headers["Authorization"] = f"Bearer {api_key.get_secret_value()}"
+        if selection.provider == LlmProvider.OPENROUTER:
+            headers["HTTP-Referer"] = "https://github.com/organization/fidp"
+            headers["X-Title"] = "FIDP Document Processor"
 
         messages: list[dict[str, str]] = []
         if request.system_prompt:
@@ -114,3 +123,9 @@ class OpenAICompatibleAdapter(LlmProviderAdapter):
         if isinstance(exc, httpx.TimeoutException):
             return ProviderErrorKind.TIMEOUT
         return ProviderErrorKind.UNAVAILABLE
+
+
+class OpenRouterAdapter(OpenAICompatibleAdapter):
+    """Adapter for OpenRouter AI routing gateway."""
+
+    provider = LlmProvider.OPENROUTER

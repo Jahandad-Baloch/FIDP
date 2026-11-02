@@ -44,8 +44,7 @@ class DocumentType(StrEnum):
 ```
 
 2. Create packages/contracts/src/fidp_contracts/doctypes/purchase_order.py:
-```python
-
+```
 from decimal import Decimal
 from typing import Literal
 from fidp_contracts.common import Contract
@@ -64,13 +63,14 @@ class PurchaseOrderExtraction(Contract):
     total_amount: Decimal | None = None
     items: list[PurchaseOrderItem] = []
 
-class PurchaseOrderResult(ExtractionResult[PurchaseOrderExtraction, Literal[DocumentType.PURCHASE_ORDER]]):
+class PurchaseOrderResult(
+    ExtractionResult[PurchaseOrderExtraction, Literal[DocumentType.PURCHASE_ORDER]]
+    ):
     document_type: Literal[DocumentType.PURCHASE_ORDER] = DocumentType.PURCHASE_ORDER
 ```
 
 3. Register in packages/contracts/src/fidp_contracts/doctypes/registry.py:
 ```python
-
 EXTRACTION_MODELS[DocumentType.PURCHASE_ORDER] = PurchaseOrderExtraction
 RESULT_MODELS[DocumentType.PURCHASE_ORDER] = PurchaseOrderResult
 ```

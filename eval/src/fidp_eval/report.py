@@ -25,8 +25,19 @@ def render_markdown(run: EvalRun) -> str:
         if len(latencies) >= 20
         else (f"{max(latencies):.1f}ms" if latencies else "N/A")
     )
+    # eval/src/fidp_eval/report.py
+    # (Lines 24-58)
 
     lines = [
+        f"### Evaluation `{run.run_id}` on `{run.dataset_id}` ({total_cases} documents, IoU >= {run.iou_threshold})",
+        "",
+        f"Link precision **{a.link_precision:.1%}** · recall **{a.link_recall:.1%}** · coverage **{a.coverage:.1%}** · mean IoU **{a.mean_iou:.2f}**",
+    ]
+    if a.extraction_accuracy is not None:
+        lines.append(f"Extraction accuracy **{a.extraction_accuracy:.1%}**")
+
+    lines += [
+        "",
         f"## FIDP Alignment Benchmark: `{run.dataset_id}`",
         "",
         f"- **Run ID:** `{run.run_id}`",
@@ -49,22 +60,18 @@ def render_markdown(run: EvalRun) -> str:
         lines.append(
             f"| **Row Match Rate** | **{a.row_match_rate:.1%}** | $\\ge 90.0\\%$ | {'✅ PASS' if a.row_match_rate >= 0.90 else '❌ FAIL'} |"
         )
-    if a.extraction_accuracy is not None:
-        lines.append(
-            f"| **Extraction Accuracy** | **{a.extraction_accuracy:.1%}** | $\\ge 95.0\\%$ | {'✅ PASS' if a.extraction_accuracy >= 0.95 else '❌ FAIL'} |"
-        )
 
     lines += [
         "",
         "### Field-Type Breakdown",
         "",
-        f"| Field Type | Ground Truth | Linked | Correct (IoU $\\ge$ {run.iou_threshold}) | Precision | Recall |",
-        "| :--- | :--- | :--- | :--- | :--- | :--- |",
+        "| Field type | Links | Linked | Correct | Precision | Recall |",
+        "|---|---|---|---|---|---|",
     ]
 
     for name, s in sorted(a.by_field_type.items()):
         cells = [
-            f"`{name}`",
+            name,
             str(s.total),
             str(s.linked),
             str(s.correct),
@@ -73,7 +80,6 @@ def render_markdown(run: EvalRun) -> str:
         ]
         lines.append("| " + " | ".join(cells) + " |")
 
-    # Document Case Details
     lines += [
         "",
         "### Evaluated Case Summaries",

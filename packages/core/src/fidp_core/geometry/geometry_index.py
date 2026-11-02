@@ -450,6 +450,9 @@ class GeometryIndex:
 
         return rows
 
+    # packages/core/src/fidp_core/geometry/geometry_index.py
+    # (Replace _cluster_columns and _role_options around lines 375-430)
+
     def _cluster_columns(
         self, pending: list[tuple[int, list[dict[str, Any]]]], table_kind: str
     ) -> dict[str, Any]:
@@ -473,14 +476,23 @@ class GeometryIndex:
                 cur = []
             cur.append(b)
         clusters.append(cur)
-        max_cols = 3 if table_kind == "transactions" else 4
-        clusters = sorted(
-            sorted(clusters, key=len, reverse=True)[:max_cols], key=lambda c: sum(c) / len(c)
+
+        # Discard sporadic numbers (e.g., "4" in "Thunderbolt 4") that appear only once
+        total_rows = sum(len(rows) for _, rows in pending)
+        min_cluster_len = 2 if total_rows >= 2 else 1
+        filtered_clusters = [c for c in clusters if len(c) >= min_cluster_len]
+        if not filtered_clusters:
+            filtered_clusters = clusters
+
+        # Invoices and bank statements both have at most 3 numeric columns
+        chosen_clusters = sorted(
+            sorted(filtered_clusters, key=len, reverse=True)[:3],
+            key=lambda c: sum(c) / len(c),
         )
-        centers = [round(sum(c) / len(c), 2) for c in clusters]
+        centers = [round(sum(c) / len(c), 2) for c in chosen_clusters]
         return {
             "centers": centers,
-            "counts": [len(c) for c in clusters],
+            "counts": [len(c) for c in chosen_clusters],
             "roles": None,
         }
 
@@ -491,13 +503,13 @@ class GeometryIndex:
 
     def _role_options(self, n: int, table_kind: str) -> list[tuple[str, ...]]:
         if table_kind == "line_items":
-            if n >= 3:
+            if n == 3:
                 return [("qty", "unit_price", "amount")]
             if n == 2:
                 return [("qty", "amount"), ("unit_price", "amount")]
             if n == 1:
                 return [("amount",)]
-            return [("desc", "qty", "unit_price", "amount")]
+            return []
 
         # Bank statements
         if n == 3:

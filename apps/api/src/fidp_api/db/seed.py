@@ -42,6 +42,7 @@ from fidp_contracts.results import (
     CorrectionOp,
     DocumentInfo,
     FieldMeta,
+    ReviewState,
     Severity,
     ValidationCheck,
     ValidationReport,
@@ -155,7 +156,7 @@ def seed_database(session: Session) -> None:
         source_artifact_id=art1_id,
         priority=5,
         page_count=2,
-        requested_type="bank_statement",
+        requested_type=DocumentType.BANK_STATEMENT,
         detected_type=DetectedType(type=DocumentType.BANK_STATEMENT, confidence=0.98),
         status=DocumentStatus.NEEDS_REVIEW,
         current_run_id=run1_id,
@@ -237,12 +238,14 @@ def seed_database(session: Session) -> None:
         ),
         field_meta={
             "/transactions/0/withdrawal": FieldMeta(
-                node_id=n1, confidence=0.72, review_state="pending"
+                node_id=n1, confidence=0.72, review_state=ReviewState.PENDING
             ),
             "/transactions/0/balance": FieldMeta(
-                node_id=n2, confidence=0.99, review_state="pending"
+                node_id=n2, confidence=0.99, review_state=ReviewState.PENDING
             ),
-            "/closing_balance": FieldMeta(node_id=n3, confidence=0.98, review_state="confirmed"),
+            "/closing_balance": FieldMeta(
+                node_id=n3, confidence=0.98, review_state=ReviewState.CONFIRMED
+            ),
         },
         node_ids={
             "/transactions/0/withdrawal": n1,
@@ -407,7 +410,7 @@ def seed_database(session: Session) -> None:
         source_artifact_id=art2_id,
         priority=2,
         page_count=1,
-        requested_type="invoice",
+        requested_type=DocumentType.INVOICE,
         detected_type=DetectedType(type=DocumentType.INVOICE, confidence=0.99),
         status=DocumentStatus.APPROVED,
         current_run_id=run2_id,

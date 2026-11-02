@@ -183,6 +183,7 @@ export const CredentialsManager: React.FC<CredentialsManagerProps> = ({
                   <option value="anthropic">Anthropic</option>
                   <option value="google">Google Gemini</option>
                   <option value="openai_compatible">OpenAI-Compatible (Ollama, vLLM)</option>
+                  <option value="openrouter">OpenRouter</option>
                 </select>
               </div>
 
