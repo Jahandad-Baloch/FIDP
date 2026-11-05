@@ -108,9 +108,8 @@ const MOCK_RESULT = {
   },
   validation: { checks: [] },
   field_meta: {
-    // Both items below will now trigger review:
-    '/transactions/0/withdrawal': { node_id: 'n_01', confidence: 0.60, review_state: 'pending' }, // <0.85 => low_confidence
-    '/opening_balance': { node_id: 'n_02', confidence: 0.65, review_state: 'pending' },           // <0.85 => low_confidence
+    '/transactions/0/withdrawal': { node_id: 'n_01', confidence: 0.60, review_state: 'pending' },
+    '/opening_balance': { node_id: 'n_02', confidence: 0.65, review_state: 'pending' },
   },
   node_ids: {
     '/transactions/0/withdrawal': 'n_01',
@@ -135,7 +134,6 @@ const MOCK_RESULT = {
 
 test.describe('M4: Frontend Core Workspace Sync & Review', () => {
   test.beforeEach(async ({ page }) => {
-    // Intercept backend API calls with deterministic fixtures
     await page.route('**/api/v1/documents/doc_test_statement', async (route) => {
       await route.fulfill({ status: 200, json: MOCK_DOC_DETAIL })
     })
@@ -169,8 +167,8 @@ test.describe('M4: Frontend Core Workspace Sync & Review', () => {
     await expect(wordHitbox).toBeVisible()
     await wordHitbox.click()
 
-    // Assert: Monaco editor decorates active line
-    const activeLine = page.locator('.monaco-editor .selected-json-line')
+    // Assert: Monaco editor decorates active line (use .first() to avoid strict mode violations on Monaco overlay elements)
+    const activeLine = page.locator('.monaco-editor .selected-json-line').first()
     await expect(activeLine).toBeVisible()
 
     // 2. Select low-confidence "/opening_balance" item from Review Queue Sidebar
@@ -184,30 +182,23 @@ test.describe('M4: Frontend Core Workspace Sync & Review', () => {
   })
 
   test('keyboard review triage shortcuts (J/K navigation and C confirm)', async ({ page }) => {
-      await page.goto('/documents/doc_test_statement')
-      await expect(page.locator('.review-sidebar')).toBeVisible()
+    await page.goto('/documents/doc_test_statement')
+    await expect(page.locator('.review-sidebar')).toBeVisible()
 
-      // Initially 2 items needing review
-      await expect(page.locator('.pending-pill')).toContainText('2 pending')
+    await expect(page.locator('.pending-pill')).toContainText('2 pending')
 
-      // Click sidebar container to guarantee keyboard focus
-      await page.locator('.review-sidebar').click()
+    await page.locator('.review-sidebar').click()
 
-      // Navigate using 'J' key
-      await page.keyboard.press('j')
-      const selectedCard = page.locator('.review-card.selected')
-      await expect(selectedCard).toBeVisible()
+    await page.keyboard.press('j')
+    const selectedCard = page.locator('.review-card.selected')
+    await expect(selectedCard).toBeVisible()
 
-      // Confirm field using 'C' key
-      await page.keyboard.press('c')
+    await page.keyboard.press('c')
 
-      // Assert: Card is confirmed and pending counter decrements to 1
-      await expect(page.locator('.pending-pill')).toContainText('1 pending')
-    })
+    await expect(page.locator('.pending-pill')).toContainText('1 pending')
+  })
 
   test('optimistic concurrency conflict handling (HTTP 409)', async ({ page }) => {
-    // Intercept result endpoint specifically for this test:
-    // GET returns MOCK_RESULT, POST returns 409 Conflict
     await page.route('**/api/v1/documents/doc_test_statement/result*', async (route) => {
       if (route.request().method() === 'POST') {
         await route.fulfill({
@@ -223,12 +214,10 @@ test.describe('M4: Frontend Core Workspace Sync & Review', () => {
     await page.goto('/documents/doc_test_statement')
     await expect(page.locator('.hitl-header-toolbar')).toBeVisible()
 
-    // Click "Save Changes" on toolbar
     const saveButton = page.getByRole('button', { name: 'Save Changes' })
     await expect(saveButton).toBeVisible()
     await saveButton.click()
 
-    // Assert: Conflict modal appears
     await expect(page.locator('.conflict-modal')).toBeVisible()
     await expect(page.getByText('Version Conflict Detected')).toBeVisible()
     await expect(page.getByRole('button', { name: 'Reload Server Version' })).toBeVisible()

@@ -7,7 +7,6 @@ test.describe('M6: Invoice Document Ingestion, Line-Item Review & Multi-Sheet Ex
     const mockRunId = 'run_invoice_test_101'
     const mockFilename = 'invoice_sample_acme.pdf'
 
-    // Mock API Routes for deterministic execution in Playwright runner
     await page.route('**/api/health', async (route) => {
       await route.fulfill({
         status: 200,
@@ -198,7 +197,6 @@ test.describe('M6: Invoice Document Ingestion, Line-Item Review & Multi-Sheet Ex
       })
     })
 
-    // Mock PDF file fetch
     await page.route('**/api/v1/artifacts/art_pdf_1/file', async (route) => {
       await route.fulfill({
         status: 200,
@@ -207,7 +205,6 @@ test.describe('M6: Invoice Document Ingestion, Line-Item Review & Multi-Sheet Ex
       })
     })
 
-    // Mock Export creation and download
     await page.route(`**/api/v1/documents/${mockDocId}/export`, async (route) => {
       await route.fulfill({
         status: 201,
@@ -236,11 +233,9 @@ test.describe('M6: Invoice Document Ingestion, Line-Item Review & Multi-Sheet Ex
     await page.goto('/queue')
     await expect(page.locator('.queue-container')).toBeVisible({ timeout: 10_000 })
 
-    // Open upload modal
     await page.getByRole('button', { name: /Upload Documents/i }).click()
     await expect(page.locator('.upload-dialog')).toBeVisible()
 
-    // Mock PDF file upload
     const fileChooserPromise = page.waitForEvent('filechooser')
     await page.locator('.dropzone-area').click()
     const fileChooser = await fileChooserPromise
@@ -250,13 +245,11 @@ test.describe('M6: Invoice Document Ingestion, Line-Item Review & Multi-Sheet Ex
       buffer: Buffer.from('%PDF-1.4 mock content'),
     })
 
-    // Confirm or select Invoice type
     const doctypeSelect = page.locator('#doctype-select')
     if (await doctypeSelect.isVisible()) {
       await doctypeSelect.selectOption('invoice')
     }
 
-    // Start processing
     await page.getByRole('button', { name: /Start Processing/i }).click()
 
     // 2. Queue row appears with invoice type and transitions to needs_review
@@ -275,10 +268,9 @@ test.describe('M6: Invoice Document Ingestion, Line-Item Review & Multi-Sheet Ex
     await expect(lineItemCard).toBeVisible()
     await lineItemCard.click()
 
-    // Monaco highlights the line
-    await expect(page.locator('.selected-json-line')).toBeVisible()
+    // Monaco highlights the line (use .first() to avoid strict mode violations on Monaco overlay elements)
+    await expect(page.locator('.selected-json-line').first()).toBeVisible()
 
-    // Keyboard shortcut 'c' confirms value
     await page.keyboard.press('c')
 
     // 5. Trigger Multi-Sheet Export
@@ -286,19 +278,15 @@ test.describe('M6: Invoice Document Ingestion, Line-Item Review & Multi-Sheet Ex
     await expect(exportButton).toBeVisible()
     await exportButton.click()
 
-    // Export Modal verification
     const exportModal = page.locator('.export-modal')
     await expect(exportModal).toBeVisible()
 
-    // Select Excel (.xlsx) format
     await exportModal.getByRole('button', { name: /Excel/i }).click()
 
-    // Intercept download event
     const downloadPromise = page.waitForEvent('download')
     await exportModal.getByRole('button', { name: /Download File/i }).click()
     const download = await downloadPromise
 
-    // Verify filename format
     expect(download.suggestedFilename()).toContain('.xlsx')
     expect(download.suggestedFilename()).toContain('invoice_sample_acme')
   })

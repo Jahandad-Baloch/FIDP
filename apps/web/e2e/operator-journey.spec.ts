@@ -2,7 +2,6 @@
 import { Buffer } from 'node:buffer'
 import { test, expect } from '@playwright/test'
 
-// Shared Deterministic Fixtures
 const MOCK_BOOTSTRAP = {
   version: '0.1.0',
   user: { user_id: 'usr_admin_default', display_name: 'Admin', role: 'admin' },
@@ -66,12 +65,10 @@ test.describe('M5: Operator Journey & Queue Management', () => {
     let uploaded = false
     let currentStatus = 'queued'
 
-    // Mock API Health Probe
     await page.route('**/api/health', async (route) => {
       await route.fulfill({ status: 200, json: { status: 'ok', version: '0.1.0', database: true, queue_depth: 0 } })
     })
 
-    // Mock Document Queue List & Upload
     await page.route('**/api/v1/documents**', async (route) => {
       const method = route.request().method()
       if (method === 'POST') {
@@ -114,7 +111,6 @@ test.describe('M5: Operator Journey & Queue Management', () => {
       }
     })
 
-    // Mock Settings & Credentials Vault
     const credentials: any[] = []
 
     await page.route('**/api/v1/settings/credentials**', async (route) => {
@@ -136,12 +132,10 @@ test.describe('M5: Operator Journey & Queue Management', () => {
       }
     })
 
-    // Match exact /api/v1/settings without shadowing /credentials subroutes
     await page.route(/\/api\/v1\/settings(\?.*)?$/, async (route) => {
       await route.fulfill({ status: 200, json: MOCK_BOOTSTRAP.settings })
     })
 
-    // Mock Bootstrap Hydration to include the saved credentials
     await page.route('**/api/v1/bootstrap', async (route) => {
       await route.fulfill({
         status: 200,
@@ -152,18 +146,15 @@ test.describe('M5: Operator Journey & Queue Management', () => {
       })
     })
 
-    // Mock Pipeline Run Detail
     await page.route('**/api/v1/runs/**', async (route) => {
       await route.fulfill({ status: 200, json: MOCK_RUN })
     })
   })
 
   test('full operator journey: upload -> queue monitoring -> settings -> graph visualization', async ({ page }) => {
-    // 1. Navigate to Queue page
     await page.goto('/queue')
     await expect(page.locator('.queue-table')).toBeVisible()
 
-    // 2. Open Batch Upload Dropzone Modal and upload synthetic statement
     await page.getByRole('button', { name: 'Upload Documents' }).click()
     const fileChooserPromise = page.waitForEvent('filechooser')
     await page.locator('.dropzone-area').click()
@@ -175,42 +166,33 @@ test.describe('M5: Operator Journey & Queue Management', () => {
     })
     await page.getByRole('button', { name: 'Start Processing' }).click()
 
-    // Assert: Document appears in queue with queued status
     const queueRow = page.locator('.queue-row').filter({ hasText: 'statement_batch_01.pdf' })
     await expect(queueRow).toBeVisible()
     await expect(queueRow.locator('.status-tag')).toContainText('queued')
 
-    // 3. Status transitions to needs_review
     await expect(queueRow.locator('.status-tag')).toContainText('needs_review', { timeout: 15_000 })
 
-    // 4. Navigate to Settings page via AppShell sidebar navigation
     await page.getByRole('button', { name: 'Settings' }).click()
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
 
-    // Add API key in credentials manager
     await page.getByRole('button', { name: 'Add Credential' }).click()
     await page.getByLabel('Label').fill('Production OpenAI')
     await page.getByLabel('API Key').fill('sk-proj-testkey1234567890abcdef')
     await page.getByRole('button', { name: 'Save Key' }).click()
 
-    // Assert: Credential persisted and masked with last-4 string
     await expect(page.locator('.credential-row')).toContainText('cdef')
 
-    // 5. Navigate to Pipeline Graph DAG Visualizer
     await page.goto('/documents/doc_test_statement/graph')
     await expect(page.locator('.react-flow')).toBeVisible()
 
-    // Assert: Topological DAG nodes rendered in canvas
     await expect(page.locator('.react-flow__node').filter({ hasText: 'Ingest PDF' })).toBeVisible()
     await expect(page.locator('.react-flow__node').filter({ hasText: 'Human review' })).toBeVisible()
 
-    // Assert: HITL gate node indicates waiting_human execution state
     const hitlNode = page.locator('.react-flow__node').filter({ hasText: 'Human review' })
     await expect(hitlNode.locator('.status-badge')).toContainText('waiting_human')
   })
 
   test('deep link navigation with target JSON pointer', async ({ page }) => {
-    // Intercept workspace endpoints for direct deep-link entry
     await page.route('**/api/v1/documents/doc_deep_link', async (route) => {
       await route.fulfill({
         status: 200,
@@ -263,11 +245,10 @@ test.describe('M5: Operator Journey & Queue Management', () => {
       })
     })
 
-    // Navigate directly with query parameter deep link
     await page.goto('/documents/doc_deep_link?pointer=/transactions/0/withdrawal')
     await expect(page.locator('.monaco-editor')).toBeVisible()
 
-    // Assert: Monaco highlights the selected target line immediately
-    await expect(page.locator('.monaco-editor .selected-json-line')).toBeVisible()
+    // Assert: Monaco highlights the selected target line (use .first() to avoid strict mode violations on Monaco overlay elements)
+    await expect(page.locator('.monaco-editor .selected-json-line').first()).toBeVisible()
   })
 })

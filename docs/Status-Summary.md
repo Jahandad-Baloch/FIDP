@@ -118,7 +118,7 @@ apps/api/tests/test_storage_and_repositories.py ....  [ 68%]
 eval/tests/test_aligner_e2e.py ..................     [ 89%]
 eval/tests/test_geometry_index.py .........           [100%]
 
-86 passed in 2.32s
+86 passed in 2.32sgit add .
 (fidp-workspace) baloch@Baloch:~/projects/idp/fidp$ git add .
 (fidp-workspace) baloch@Baloch:~/projects/idp/fidp$ git commit -m "Passes Milestone 3 End-to-End Test"
 [feature/containers 602b810] Passes Milestone 3 End-to-End Test

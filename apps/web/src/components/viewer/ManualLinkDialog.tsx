@@ -4,7 +4,7 @@ import type { LayoutPageSlice, LayoutWord } from '../../lib/contracts'
 import { useDraftStore } from '../../lib/stores/draftStore'
 import { useSelectionStore } from '../../lib/stores/selectionStore'
 import type { Rect } from '../../lib/types'
-import './review.css'
+import './viewer.css'
 
 interface ManualLinkDialogProps {
   page: number
