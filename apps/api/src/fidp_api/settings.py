@@ -1,4 +1,5 @@
 # apps/api/src/fidp_api/settings.py
+import os
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -29,17 +30,25 @@ class AppSettings(BaseSettings):
     def _fallback_host_if_local(cls, v: str) -> str:
         # If running directly on the host (not inside a Docker container)
         # and database_url points to 'postgres', route to 'localhost'
-        is_inside_docker = Path("/.dockerenv").exists()
-        if not is_inside_docker and "@postgres:" in v:
+        is_inside_container = (
+            Path("/.dockerenv").exists()
+            or Path("/run/.containerenv").exists()
+            or os.environ.get("CONTAINER") is not None
+        )
+        if not is_inside_container and "@postgres:" in v:
             return v.replace("@postgres:", "@localhost:")
         return v
 
     @field_validator("storage_dir", mode="after")
     @classmethod
     def _resolve_storage_dir(cls, v: Path) -> Path:
+        is_inside_container = (
+            Path("/.dockerenv").exists()
+            or Path("/run/.containerenv").exists()
+            or os.environ.get("CONTAINER") is not None
+        )
         # If set to root /data/artifacts on the host without permissions, fallback to repo data/artifacts
-        is_inside_docker = Path("/.dockerenv").exists()
-        if not is_inside_docker and str(v).startswith("/data"):
+        if not is_inside_container and str(v).startswith("/data"):
             repo_root = Path(__file__).resolve().parent.parent.parent.parent.parent
             fallback = repo_root / "data" / "artifacts"
             return fallback

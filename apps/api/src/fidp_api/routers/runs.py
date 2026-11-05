@@ -4,6 +4,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
+from fidp_api.worker import get_worker_runner
 from fidp_contracts.common import new_id, utcnow
 from fidp_contracts.doctypes.base import DocumentType
 from fidp_contracts.documents import DocumentStatus
@@ -159,8 +160,7 @@ def resume_run(
             document_type=effective_type,
             schema_version="1.0",
             pipeline_id=f"{effective_type.value}.default",
-            llm=decision.rerun_llm
-            or LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini"),
+            llm=decision.rerun_llm or LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna"),
             hitl=HitlPolicy(auto_approve_when_clean=False),
         )
         new_run = RunRow(
@@ -186,5 +186,36 @@ def resume_run(
             now=now,
         )
 
+    # Broadcast live status transitions to SSE consumers
+    from fidp_api.pipeline.notify import publish_event
+    from fidp_contracts.pipeline.runs import DocumentStatusEvent, RunStatusEvent
+
+    publish_event(
+        db,
+        DocumentStatusEvent(document_id=doc.document_id, status=DocumentStatus(doc.status)),
+        run_id,
+    )
+    publish_event(
+        db,
+        RunStatusEvent(run_id=run_id, document_id=doc.document_id, status=NodeStatus(run.status)),
+        run_id,
+    )
+
     db.commit()
     return {"status": "ok", "action": decision.action.value}
+
+
+@router.get("/runs/{run_id}/checkpoint")
+def get_run_checkpoint(
+    run_id: str,
+    user_id: str = Depends(get_current_user_id),
+) -> dict:
+    """Inspects the raw LangGraph state checkpoint stored in PostgreSQL."""
+    runner = get_worker_runner()
+    config = {"configurable": {"thread_id": run_id}}
+    state_snapshot = runner.graph.get_state(config)
+    return {
+        "run_id": run_id,
+        "values": state_snapshot.values if state_snapshot else None,
+        "next": state_snapshot.next if state_snapshot else (),
+    }

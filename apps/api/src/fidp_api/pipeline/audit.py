@@ -10,7 +10,7 @@ from typing import Any
 from fidp_api.db.models import RunNodeRow
 from fidp_api.pipeline.context import get_pipeline_context
 from fidp_contracts.common import ApiError, utcnow
-from fidp_contracts.errors import ErrorCode, make_error
+from fidp_contracts.errors import error_from_exception
 from fidp_contracts.pipeline.kinds import NodeKind, NodeStatus
 from fidp_contracts.pipeline.runs import NodeEvent, NodeMetrics, PipelineNodeState
 from fidp_contracts.pipeline.state import PipelineState
@@ -83,7 +83,9 @@ def audit_node(kind: NodeKind, node_id: str) -> Callable:
             except Exception as exc:
                 latency_ms = int((time.perf_counter() - t0) * 1000)
                 end_ts = utcnow()
-                err = make_error(ErrorCode.INTERNAL, message=str(exc))
+
+                # Type-safe conversion to ApiError contract
+                err = error_from_exception(exc)
 
                 row.status = NodeStatus.FAILED.value
                 row.ended_at = end_ts
@@ -93,7 +95,7 @@ def audit_node(kind: NodeKind, node_id: str) -> Callable:
                 _notify_node_event(s, state, row)
                 s.commit()
 
-                # Record error in state and re-raise so LangGraph interrupts the pipeline
+                # Record error in state and re-raise so LangGraph interrupts execution
                 state.error = err
                 raise exc
 

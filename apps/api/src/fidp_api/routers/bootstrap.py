@@ -31,8 +31,8 @@ router = APIRouter(prefix="/api/v1/bootstrap", tags=["bootstrap"])
 DEFAULT_MODELS: list[ModelCatalogEntry] = [
     ModelCatalogEntry(
         provider=LlmProvider.OPENAI,
-        model="gpt-4o",
-        display_name="GPT-4o (Omni)",
+        model="gpt-6-luna",
+        display_name="GPT-6 Luna",
         supports_structured_output=True,
         supports_native_pdf=True,
         local=False,
@@ -43,8 +43,8 @@ DEFAULT_MODELS: list[ModelCatalogEntry] = [
     ),
     ModelCatalogEntry(
         provider=LlmProvider.OPENAI,
-        model="gpt-4o-mini",
-        display_name="GPT-4o Mini",
+        model="gpt-6-luna",
+        display_name="GPT-6 Luna",
         supports_structured_output=True,
         supports_native_pdf=True,
         local=False,
@@ -67,14 +67,26 @@ DEFAULT_MODELS: list[ModelCatalogEntry] = [
     ),
     ModelCatalogEntry(
         provider=LlmProvider.OPENAI_COMPATIBLE,
-        model="llama3.2",
-        display_name="Llama 3.2 (Local)",
+        model="mistralai/mistral-large-4-0",
+        display_name="Mistral Large 4.0 (Local)",
         supports_structured_output=True,
-        supports_native_pdf=False,
+        supports_native_pdf=True,
         local=True,
         max_context_tokens=131072,
         input_cost_per_mtok=0.0,
         output_cost_per_mtok=0.0,
+    ),
+    ModelCatalogEntry(
+        provider=LlmProvider.OPENROUTER,
+        model="mistralai/mistral-large-4-0",
+        display_name="Mistral Large 4.0",
+        supports_structured_output=True,
+        supports_native_pdf=True,
+        local=False,
+        max_context_tokens=200000,
+        input_cost_per_mtok=3.00,
+        output_cost_per_mtok=15.00,
+        cached_input_cost_per_mtok=0.30,
     ),
 ]
 
@@ -112,7 +124,7 @@ def get_bootstrap(
         settings_obj = UserSettings(
             user_id=user_id,
             default_document_type="auto",
-            llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini"),
+            llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna"),
             hitl=HitlPolicy(),
             ui=UiPreferences(),
             updated_at=utcnow(),

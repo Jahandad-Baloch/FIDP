@@ -118,3 +118,57 @@ PROVIDER_ERROR_CODE: dict[ProviderErrorKind, ErrorCode] = {
     ProviderErrorKind.UNAVAILABLE: E.PROVIDER_UNAVAILABLE,
     ProviderErrorKind.BAD_REQUEST: E.SCHEMA_INVALID,
 }
+
+
+class FidpError(Exception):
+    """Base exception for domain and pipeline errors carrying an ApiError."""
+
+    def __init__(self, error: ApiError) -> None:
+        super().__init__(error.message)
+        self.api_error = error
+
+    def to_api_error(self, trace_id: str | None = None) -> ApiError:
+        if trace_id and not self.api_error.trace_id:
+            return self.api_error.model_copy(update={"trace_id": trace_id})
+        return self.api_error
+
+
+def error_from_exception(exc: BaseException, trace_id: str | None = None) -> ApiError:
+    """Type-safe normalization of any caught exception into a structured ApiError."""
+    # 1. Concrete FidpError instance
+    if isinstance(exc, FidpError):
+        return exc.to_api_error(trace_id=trace_id)
+
+    # 2. Check for callable to_api_error method
+    to_api_err = getattr(exc, "to_api_error", None)
+    if callable(to_api_err):
+        res = to_api_err(trace_id=trace_id)
+        if isinstance(res, ApiError):
+            return res
+
+    # 3. Check for embedded api_error attribute
+    for attr in ("api_error", "error"):
+        candidate = getattr(exc, attr, None)
+        if isinstance(candidate, ApiError):
+            if trace_id and not candidate.trace_id:
+                return candidate.model_copy(update={"trace_id": trace_id})
+            return candidate
+
+    # 4. Standard Python exceptions mapped to domain error codes
+    if isinstance(exc, FileNotFoundError):
+        return make_error(ErrorCode.NOT_FOUND, message=str(exc), trace_id=trace_id)
+    if isinstance(exc, PermissionError):
+        return make_error(ErrorCode.FORBIDDEN, message=str(exc), trace_id=trace_id)
+    if isinstance(exc, TimeoutError):
+        return make_error(
+            ErrorCode.PROVIDER_TIMEOUT,
+            message="Operation timed out",
+            trace_id=trace_id,
+        )
+
+    # 5. Default fallback to INTERNAL
+    return make_error(
+        ErrorCode.INTERNAL,
+        message=str(exc) or "Internal processing error",
+        trace_id=trace_id,
+    )

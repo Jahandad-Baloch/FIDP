@@ -21,6 +21,7 @@ dependencies = [
     "python-multipart>=0.0.32",
     "openpyxl>=3.1.5",
     "types-openpyxl>=3.1.5.20261017",
+    "langgraph-checkpoint-postgres>=3.2.0",
 ]
 
 [tool.uv.sources]

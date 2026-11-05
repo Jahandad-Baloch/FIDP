@@ -738,9 +738,11 @@ export interface LlmSelection {
   max_output_tokens?: number | null;
   base_url?: string | null;
   credential_id?: string | null;
+  reasoning_effort?: ("none" | "low" | "medium" | "high" | "xhigh" | "max") | null;
+  thinking_budget?: number | null;
 }
 /**
- * Human-in-the-loop policy. Evaluated both server-side and (mirrored) in the client.
+ * Human-in-the-loop policy evaluated both server-side and client-side.
  */
 export interface HitlPolicy {
   confidence_threshold?: number;
@@ -761,8 +763,6 @@ export interface UiPreferences {
   highlight_opacity?: number;
 }
 /**
- * What the API returns. The raw key is never readable after creation.
- *
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "ProviderCredentialView".
  */
@@ -1367,7 +1367,7 @@ export interface ExtractOutput {
   repair_attempts?: number;
 }
 /**
- * One provider call: the unit of cost, latency and error accounting.
+ * Unit of cost, latency, error, and reasoning trace accounting.
  *
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "LlmCallRecord".
@@ -1381,6 +1381,7 @@ export interface LlmCallRecord {
   provider: LlmProvider;
   model: string;
   prompt_id?: string | null;
+  reasoning?: string | null;
   usage?: TokenUsage;
   cost_usd?: number | null;
   latency_ms?: number;
@@ -1394,6 +1395,7 @@ export interface TokenUsage {
   input_tokens?: number;
   output_tokens?: number;
   cached_input_tokens?: number;
+  reasoning_tokens?: number;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -1482,7 +1484,7 @@ export interface HitlInterrupt {
   created_at: string;
 }
 /**
- * Human-in-the-loop policy. Evaluated both server-side and (mirrored) in the client.
+ * Human-in-the-loop policy evaluated both server-side and client-side.
  *
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "HitlPolicy".
@@ -1786,6 +1788,7 @@ export interface LlmResponse {
   parsed?: {
     [k: string]: unknown;
   } | null;
+  reasoning?: string | null;
   usage?: TokenUsage1;
   latency_ms?: number;
   finish_reason?: string | null;
@@ -1794,6 +1797,7 @@ export interface TokenUsage1 {
   input_tokens?: number;
   output_tokens?: number;
   cached_input_tokens?: number;
+  reasoning_tokens?: number;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -2099,6 +2103,7 @@ export interface TokenUsage2 {
   input_tokens?: number;
   output_tokens?: number;
   cached_input_tokens?: number;
+  reasoning_tokens?: number;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -2121,8 +2126,6 @@ export interface UploadLimits1 {
   allowed_mime_types?: string[];
 }
 /**
- * Aggregate of calls for one user, provider and model on one UTC day.
- *
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "UsageRecord".
  */

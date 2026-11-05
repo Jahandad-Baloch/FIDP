@@ -1,27 +1,57 @@
 // apps/web/src/components/viewer/ManualLinkDialog.tsx
-import React, { useState } from 'react'
+import React, { useMemo, useState } from 'react'
+import type { LayoutPageSlice, LayoutWord } from '../../lib/contracts'
 import { useDraftStore } from '../../lib/stores/draftStore'
 import { useSelectionStore } from '../../lib/stores/selectionStore'
+import type { Rect } from '../../lib/types'
 import './review.css'
 
 interface ManualLinkDialogProps {
   page: number
   wordIds: string[]
+  pageSlice?: LayoutPageSlice | null
   onClose: () => void
 }
 
-export const ManualLinkDialog: React.FC<ManualLinkDialogProps> = ({ page, wordIds, onClose }) => {
+export const ManualLinkDialog: React.FC<ManualLinkDialogProps> = ({
+  page,
+  wordIds,
+  pageSlice,
+  onClose,
+}) => {
   const { fieldMeta, nodeIds, applyManualLink } = useDraftStore()
   const clearSelection = useSelectionStore((s) => s.clearSelection)
   const [searchTerm, setSearchTerm] = useState('')
 
-  // Gather candidate field pointers that are unlinked or available
+  // Compute physical line union bounding boxes so SVG highlights render accurately
+  const computedRects = useMemo((): Rect[] => {
+    if (!pageSlice?.words?.length || !wordIds.length) return []
+    const selectedWords = pageSlice.words.filter((w) => wordIds.includes(w.id))
+    if (!selectedWords.length) return []
+
+    const byLine = new Map<string, LayoutWord[]>()
+    selectedWords.forEach((w) => {
+      const lineKey = w.line || `p${page}_default`
+      const list = byLine.get(lineKey) || []
+      list.push(w)
+      byLine.set(lineKey, list)
+    })
+
+    return Array.from(byLine.values()).map((ws) => [
+      Math.min(...ws.map((w) => w.bbox[0])),
+      Math.min(...ws.map((w) => w.bbox[1])),
+      Math.max(...ws.map((w) => w.bbox[2])),
+      Math.max(...ws.map((w) => w.bbox[3])),
+    ])
+  }, [pageSlice, wordIds, page])
+
+  // Gather candidate field pointers that are available
   const availablePointers = Object.keys(nodeIds).filter((ptr) =>
     ptr.toLowerCase().includes(searchTerm.toLowerCase())
   )
 
   const handleLinkTo = (pointer: string) => {
-    applyManualLink(pointer, wordIds, page)
+    applyManualLink(pointer, wordIds, page, computedRects)
     clearSelection()
     onClose()
   }
@@ -60,7 +90,9 @@ export const ManualLinkDialog: React.FC<ManualLinkDialogProps> = ({ page, wordId
                 onClick={() => handleLinkTo(ptr)}
               >
                 <span>{ptr}</span>
-                <span className="badge-state">{fieldMeta[ptr]?.review_state || 'pending'}</span>
+                <span className="badge-state">
+                  {fieldMeta[ptr]?.review_state || 'pending'}
+                </span>
               </button>
             ))
           )}

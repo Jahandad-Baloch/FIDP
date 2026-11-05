@@ -10,6 +10,8 @@ import type {
   SseEnvelope,
 } from './contracts'
 
+export type { ReasoningEffort } from './schemas'
+
 export type Pane = 'pdf' | 'json' | 'review'
 export type Rect = [number, number, number, number] // [x0, top, x1, bottom], PDF points, top-left origin
 

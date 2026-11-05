@@ -29,6 +29,7 @@ def extract_with_schema_retry(
     up to `max_repairs` times before raising ProviderCallError.
     """
     model_cls = EXTRACTION_MODELS[doc_type]
+    json_schema = model_cls.model_json_schema()
     current_prompt = request.prompt
     total_usage = TokenUsage()
     total_latency_ms = 0
@@ -41,13 +42,14 @@ def extract_with_schema_retry(
             system_prompt=request.system_prompt,
             temperature=request.temperature,
             max_tokens=request.max_tokens,
-            json_schema=request.json_schema,
+            json_schema=json_schema,
         )
 
         resp = adapter.complete(req, selection, api_key)
         total_usage.input_tokens += resp.usage.input_tokens
         total_usage.output_tokens += resp.usage.output_tokens
         total_usage.cached_input_tokens += resp.usage.cached_input_tokens
+        total_usage.reasoning_tokens += resp.usage.reasoning_tokens
         total_latency_ms += resp.latency_ms
 
         parsed_data = resp.parsed
@@ -73,11 +75,13 @@ def extract_with_schema_retry(
             accumulated_response = LlmResponse(
                 content=resp.content,
                 parsed=parsed_data,
+                reasoning=resp.reasoning,
                 usage=total_usage,
                 latency_ms=total_latency_ms,
                 finish_reason=resp.finish_reason,
             )
             return validated, accumulated_response, repair_attempts
+
         except ValidationError as exc:
             if repair_attempts >= max_repairs:
                 raise ProviderCallError(

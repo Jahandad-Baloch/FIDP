@@ -1,12 +1,21 @@
 // apps/web/src/components/viewer/PdfViewport.tsx
 import React, { useEffect, useRef, useState, useCallback } from 'react'
 import * as pdfjsLib from 'pdfjs-dist'
+import {
+  ZoomIn,
+  ZoomOut,
+  RotateCw,
+  Maximize2,
+  RefreshCw,
+  AlertTriangle,
+} from 'lucide-react'
 import type { LayoutPageSlice, ProvenanceMap } from '../../lib/contracts'
 import { HighlightLayer } from './HighlightLayer'
 import { InteractionLayer } from './InteractionLayer'
+import { ManualLinkDialog } from './ManualLinkDialog'
+import { useSelectionStore } from '../../lib/stores/selectionStore'
 import './viewer.css'
 
-// Set worker source for pdfjs-dist
 pdfjsLib.GlobalWorkerOptions.workerSrc = new URL(
   'pdfjs-dist/build/pdf.worker.min.mjs',
   import.meta.url
@@ -18,8 +27,6 @@ interface PdfViewportProps {
   pageCount: number
   provenance?: ProvenanceMap
   activePage?: number
-  zoom?: number
-  rotation?: 0 | 90 | 180 | 270
   onPageChange?: (page: number) => void
 }
 
@@ -29,8 +36,6 @@ export const PdfViewport: React.FC<PdfViewportProps> = ({
   pageCount,
   provenance,
   activePage = 1,
-  zoom = 1.0,
-  rotation = 0,
   onPageChange,
 }) => {
   const [pdfDoc, setPdfDoc] = useState<pdfjsLib.PDFDocumentProxy | null>(null)
@@ -38,14 +43,26 @@ export const PdfViewport: React.FC<PdfViewportProps> = ({
   const [pageSlice, setPageSlice] = useState<LayoutPageSlice | null>(null)
   const [pageSize, setPageSize] = useState<{ width: number; height: number }>({ width: 0, height: 0 })
   const [loading, setLoading] = useState<boolean>(true)
+  const [errorMessage, setErrorMessage] = useState<string | null>(null)
+
+  // Interactive zoom & rotation state
+  const [zoom, setZoom] = useState<number>(1.0)
+  const [rotation, setRotation] = useState<0 | 90 | 180 | 270>(0)
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null)
+  const containerRef = useRef<HTMLDivElement | null>(null)
   const renderTaskRef = useRef<pdfjsLib.RenderTask | null>(null)
 
-  // 1. Load PDF document using object param
-  useEffect(() => {
+  // Selection & Manual Link modal state
+  const selection = useSelectionStore()
+  const isManualLinkOpen = selection.origin === 'pdf' && selection.wordIds.length > 0 && !selection.pointer
+
+  // 1. Load PDF document
+  const loadDocument = useCallback(() => {
+    if (!pdfUrl) return
     let cancelled = false
     setLoading(true)
+    setErrorMessage(null)
 
     pdfjsLib.getDocument({ url: pdfUrl }).promise.then(
       (doc) => {
@@ -56,7 +73,9 @@ export const PdfViewport: React.FC<PdfViewportProps> = ({
       },
       (err: unknown) => {
         if (!cancelled) {
-          console.error('Error loading PDF document:', err)
+          setErrorMessage(
+            (err as Error)?.message || 'Failed to download or parse PDF document.'
+          )
           setLoading(false)
         }
       }
@@ -67,8 +86,14 @@ export const PdfViewport: React.FC<PdfViewportProps> = ({
     }
   }, [pdfUrl])
 
-  // 2. Fetch LayoutPageSlice on active page change
+  useEffect(() => {
+    const cleanup = loadDocument()
+    return () => cleanup?.()
+  }, [loadDocument])
+
+  // 2. Fetch LayoutPageSlice on page change
   const fetchLayoutPageSlice = useCallback(async (page: number) => {
+    if (!layoutArtifactId) return
     try {
       const res = await fetch(`/api/v1/artifacts/${layoutArtifactId}/layout?page=${page}`)
       if (res.ok) {
@@ -76,7 +101,7 @@ export const PdfViewport: React.FC<PdfViewportProps> = ({
         setPageSlice(slice)
       }
     } catch (err) {
-      console.error(`Failed to fetch layout slice for page ${page}:`, err)
+      console.warn(`Failed to fetch layout slice for page ${page}:`, err)
     }
   }, [layoutArtifactId])
 
@@ -84,7 +109,7 @@ export const PdfViewport: React.FC<PdfViewportProps> = ({
     fetchLayoutPageSlice(currentPage)
   }, [currentPage, fetchLayoutPageSlice])
 
-  // 3. Render Canvas with high-DPI scaling and compliant RenderParameters
+  // 3. Render Canvas with High-DPI Scaling & Transform
   useEffect(() => {
     if (!pdfDoc || !canvasRef.current) return
 
@@ -136,6 +161,21 @@ export const PdfViewport: React.FC<PdfViewportProps> = ({
     }
   }, [pdfDoc, currentPage, zoom, rotation])
 
+  // Toolbar Actions
+  const handleZoomIn = () => setZoom((z) => Math.min(3.0, +(z + 0.2).toFixed(2)))
+  const handleZoomOut = () => setZoom((z) => Math.max(0.5, +(z - 0.2).toFixed(2)))
+  const handleResetZoom = () => setZoom(1.0)
+  const handleRotate = () => setRotation((r) => ((r + 90) % 360) as 0 | 90 | 180 | 270)
+
+  const handleFitWidth = () => {
+    if (!containerRef.current || !pageSlice) return
+    const containerWidth = containerRef.current.clientWidth - 48
+    const pagePtWidth = rotation === 90 || rotation === 270 ? pageSlice.page.height : pageSlice.page.width
+    if (pagePtWidth > 0) {
+      setZoom(+(containerWidth / pagePtWidth).toFixed(2))
+    }
+  }
+
   const handlePagePrev = () => {
     if (currentPage > 1) {
       const p = currentPage - 1
@@ -153,48 +193,101 @@ export const PdfViewport: React.FC<PdfViewportProps> = ({
   }
 
   return (
-    <div className="pdf-viewport-container">
+    <div className="pdf-viewport-container" ref={containerRef}>
+      {/* Viewport Toolbar */}
       <div className="pdf-toolbar">
-        <button type="button" onClick={handlePagePrev} disabled={currentPage <= 1}>
-          Prev
-        </button>
-        <span className="page-indicator">
-          Page {currentPage} of {pageCount}
-        </span>
-        <button type="button" onClick={handlePageNext} disabled={currentPage >= pageCount}>
-          Next
-        </button>
-      </div>
+        <div className="toolbar-group">
+          <button type="button" onClick={handlePagePrev} disabled={currentPage <= 1}>
+            Prev
+          </button>
+          <span className="page-indicator">
+            {currentPage} / {pageCount || 1}
+          </span>
+          <button type="button" onClick={handlePageNext} disabled={currentPage >= pageCount}>
+            Next
+          </button>
+        </div>
 
-      <div className="pdf-viewport">
-        {loading && <div className="pdf-loading-overlay">Loading document...</div>}
-        <div
-          className="canvas-wrapper"
-          style={{ width: pageSize.width, height: pageSize.height }}
-        >
-          <canvas ref={canvasRef} className="pdf-canvas" />
+        <div className="toolbar-separator" />
 
-          {pageSlice && (
-            <HighlightLayer
-              page={currentPage}
-              pageWidth={pageSlice.page.width}
-              pageHeight={pageSlice.page.height}
-              renderedWidth={pageSize.width}
-              renderedHeight={pageSize.height}
-              provenance={provenance}
-            />
-          )}
+        <div className="toolbar-group">
+          <button type="button" onClick={handleZoomOut} title="Zoom Out (-20%)">
+            <ZoomOut className="w-3.5 h-3.5" />
+          </button>
+          <button type="button" onClick={handleResetZoom} className="zoom-label" title="Reset Zoom">
+            {Math.round(zoom * 100)}%
+          </button>
+          <button type="button" onClick={handleZoomIn} title="Zoom In (+20%)">
+            <ZoomIn className="w-3.5 h-3.5" />
+          </button>
+          <button type="button" onClick={handleFitWidth} title="Fit to Container Width">
+            <Maximize2 className="w-3.5 h-3.5" />
+          </button>
+        </div>
 
-          {pageSlice && (
-            <InteractionLayer
-              pageSlice={pageSlice}
-              renderedWidth={pageSize.width}
-              renderedHeight={pageSize.height}
-              provenance={provenance}
-            />
-          )}
+        <div className="toolbar-separator" />
+
+        <div className="toolbar-group">
+          <button type="button" onClick={handleRotate} title={`Rotate 90° (Current: ${rotation}°)`}>
+            <RotateCw className="w-3.5 h-3.5" />
+          </button>
         </div>
       </div>
+
+      {/* Main Document Canvas Viewport */}
+      <div className="pdf-viewport">
+        {loading && <div className="pdf-loading-overlay">Rendering Document...</div>}
+
+        {errorMessage && (
+          <div className="pdf-error-container">
+            <AlertTriangle className="w-8 h-8 text-rose-500 mb-2" />
+            <div className="font-semibold text-rose-300">Document Display Error</div>
+            <p className="text-xs text-slate-400 mt-1 max-w-sm text-center">{errorMessage}</p>
+            <button type="button" onClick={loadDocument} className="retry-btn mt-3">
+              <RefreshCw className="w-3 h-3 mr-1 inline" /> Retry
+            </button>
+          </div>
+        )}
+
+        {!errorMessage && (
+          <div
+            className="canvas-wrapper"
+            style={{ width: pageSize.width, height: pageSize.height }}
+          >
+            <canvas ref={canvasRef} className="pdf-canvas" />
+
+            {pageSlice && (
+              <HighlightLayer
+                page={currentPage}
+                pageWidth={pageSlice.page.width}
+                pageHeight={pageSlice.page.height}
+                renderedWidth={pageSize.width}
+                renderedHeight={pageSize.height}
+                provenance={provenance}
+              />
+            )}
+
+            {pageSlice && (
+              <InteractionLayer
+                pageSlice={pageSlice}
+                renderedWidth={pageSize.width}
+                renderedHeight={pageSize.height}
+                provenance={provenance}
+              />
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Manual Link Modal Trigger */}
+      {isManualLinkOpen && (
+        <ManualLinkDialog
+          page={currentPage}
+          wordIds={selection.wordIds}
+          pageSlice={pageSlice}
+          onClose={() => useSelectionStore.getState().clearSelection()}
+        />
+      )}
     </div>
   )
 }

@@ -5,16 +5,24 @@ import gzip
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
+from fidp_contracts.alignment import (
+    ManualLinkRequest,
+    RealignRequest,
+    RealignResponse,
+)
 from fidp_contracts.artifacts import ArtifactKind
-from fidp_contracts.common import new_id, utcnow
+from fidp_contracts.common import new_id, new_node_id, utcnow
 from fidp_contracts.doctypes import DocumentType
 from fidp_contracts.doctypes.bank_statement import BankStatementExtraction, BankStatementResult
 from fidp_contracts.doctypes.invoice import InvoiceExtraction, InvoiceResult
 from fidp_contracts.doctypes.registry import AnyResult
 from fidp_contracts.documents import DocumentStatus
 from fidp_contracts.layout import LayoutIndex
+from fidp_contracts.provenance import Link
 from fidp_contracts.settings import HitlPolicy
 from fidp_contracts.views import LayoutPageSlice, SaveResultRequest
+from fidp_core.aligner.realign import make_manual_link, realign
+from fidp_core.doctypes import get_profile
 from fidp_core.review import compute_review_items, summarize
 from fidp_core.validation import validate_bank_statement, validate_invoice
 from sqlalchemy import select
@@ -227,3 +235,97 @@ def save_document_result(
     )
     db.commit()
     return saved
+
+
+@router.post("/documents/{document_id}/realign", response_model=RealignResponse)
+def realign_field(
+    document_id: str,
+    req: RealignRequest,
+    db: Annotated[Session, Depends(get_db)],
+    storage: Annotated[Storage, Depends(get_storage)],
+    user_id: Annotated[str, Depends(get_current_user_id)],
+) -> RealignResponse:
+    """Execute targeted local re-alignment after a reviewer edits an extraction field."""
+    doc_row = (
+        db.execute(
+            select(DocumentRow).where(
+                DocumentRow.document_id == document_id,
+                DocumentRow.user_id == user_id,
+                DocumentRow.deleted_at.is_(None),
+            )
+        )
+        .scalars()
+        .first()
+    )
+    if not doc_row:
+        raise HTTPException(status_code=404, detail="Document not found.")
+
+    # 1. Fetch layout artifact
+    art_stmt = (
+        select(ArtifactRow)
+        .where(
+            ArtifactRow.document_id == document_id,
+            ArtifactRow.kind == ArtifactKind.LAYOUT_INDEX.value,
+        )
+        .order_by(ArtifactRow.created_at.desc())
+    )
+    layout_art = db.execute(art_stmt).scalars().first()
+    if not layout_art:
+        raise HTTPException(status_code=404, detail="Layout index artifact not found.")
+
+    layout_bytes = storage.get(layout_art.storage_uri)
+    layout = LayoutIndex.model_validate_json(layout_bytes)
+
+    # 2. Resolve document type profile & node_id
+    doc_type = DocumentType(
+        doc_row.requested_type
+        if doc_row.requested_type != "auto"
+        else (doc_row.detected_type or {}).get("type", "bank_statement")
+    )
+    profile = get_profile(doc_type)
+    node_id = req.prev_link.node_id if req.prev_link and req.prev_link.node_id else new_node_id()
+
+    # 3. Call core realignment algorithm
+    return realign(layout, profile, req, node_id)
+
+
+@router.post("/documents/{document_id}/manual-link", response_model=Link)
+def manual_link_field(
+    document_id: str,
+    req: ManualLinkRequest,
+    db: Annotated[Session, Depends(get_db)],
+    storage: Annotated[Storage, Depends(get_storage)],
+    user_id: Annotated[str, Depends(get_current_user_id)],
+) -> Link:
+    """Manually link arbitrary word tokens from the PDF canvas to a JSON pointer."""
+    doc_row = (
+        db.execute(
+            select(DocumentRow).where(
+                DocumentRow.document_id == document_id,
+                DocumentRow.user_id == user_id,
+                DocumentRow.deleted_at.is_(None),
+            )
+        )
+        .scalars()
+        .first()
+    )
+    if not doc_row:
+        raise HTTPException(status_code=404, detail="Document not found.")
+
+    art_stmt = (
+        select(ArtifactRow)
+        .where(
+            ArtifactRow.document_id == document_id,
+            ArtifactRow.kind == ArtifactKind.LAYOUT_INDEX.value,
+        )
+        .order_by(ArtifactRow.created_at.desc())
+    )
+    layout_art = db.execute(art_stmt).scalars().first()
+    if not layout_art:
+        raise HTTPException(status_code=404, detail="Layout index artifact not found.")
+
+    layout_bytes = storage.get(layout_art.storage_uri)
+    layout = LayoutIndex.model_validate_json(layout_bytes)
+
+    node_id = new_node_id()
+    return make_manual_link(layout, req, node_id)

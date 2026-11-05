@@ -30,20 +30,37 @@ class LocalStorage:
         self.base_dir = Path(base_dir).resolve()
         try:
             self.base_dir.mkdir(parents=True, exist_ok=True)
-        except PermissionError as exc:
-            raise PermissionError(
-                f"Cannot create storage directory at '{self.base_dir}'. "
-                "Ensure your user has write permissions, or set FIDP_STORAGE_DIR to a writable path."
-            ) from exc
+        except PermissionError:
+            # Fallback gracefully to local directory if permissions are denied on root /data
+            fallback = (Path.cwd() / "data" / "artifacts").resolve()
+            fallback.mkdir(parents=True, exist_ok=True)
+            self.base_dir = fallback
 
     def _resolve_path(self, uri: str) -> Path:
         parsed = urlparse(uri)
         path = Path(parsed.path) if parsed.scheme == "file" else Path(uri)
 
-        resolved = path.resolve()
-        if not resolved.is_relative_to(self.base_dir):
-            raise ValueError(f"Path traversal detected: {uri}")
-        return resolved
+        # 1. Direct match: is path already within base_dir?
+        try:
+            resolved = path.resolve()
+            if resolved.is_relative_to(self.base_dir):
+                return resolved
+        except (ValueError, RuntimeError):
+            pass
+
+        # 2. Cross-environment path re-anchoring:
+        # Handles host vs Docker mount disparity (e.g. URI contains /data/artifacts/...)
+        posix_str = path.as_posix()
+        for marker in ("data/artifacts/", "artifacts/"):
+            idx = posix_str.find(marker)
+            if idx != -1:
+                rel_part = posix_str[idx + len(marker) :].lstrip("/")
+                candidate = (self.base_dir / rel_part).resolve()
+                if candidate.is_relative_to(self.base_dir):
+                    return candidate
+
+        # 3. Path traversal detected or unauthorized escape attempt
+        raise ValueError(f"Path traversal detected: {uri}")
 
     def put(self, user_id: str, content: bytes, ext: str) -> str:
         sha256 = hashlib.sha256(content).hexdigest()

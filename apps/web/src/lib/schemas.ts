@@ -5,21 +5,24 @@ import { z } from 'zod'
 import type { UploadLimits } from './contracts'
 
 const PROVIDERS = ['openai', 'anthropic', 'google', 'openai_compatible', 'openrouter'] as const
-export const DOC_TYPE_CHOICES = ['auto', 'bank_statement', 'invoice'] as const   // extend with new document types
+export const REASONING_EFFORTS = ['none', 'low', 'medium', 'high', 'xhigh', 'max'] as const
+export const DOC_TYPE_CHOICES = ['auto', 'bank_statement', 'invoice'] as const
 export const EVENT_TYPES = ['document.needs_review', 'document.approved', 'document.failed', 'export.ready'] as const
+export type ReasoningEffort = typeof REASONING_EFFORTS[number]
 
-/** JSON-pointer pattern where '*' stands for one whole segment, e.g. '/transactions/*\/balance'. */
 export const isValidPointerPattern = (p: string) => /^(?:\/(?:[^/~*]|~[01])*|\/\*)+$/.test(p) && !p.includes('//')
 const pointerPattern = z.string().refine(isValidPointerPattern, { message: 'Must look like /field or /items/*/field' })
 const unit = z.number().min(0).max(1)
 
 export const llmSelectionSchema = z.object({
   provider: z.enum(PROVIDERS),
-  model: z.string().trim().min(1, 'Choose a model'),
-  temperature: z.number().min(0).max(2),
-  max_output_tokens: z.number().int().positive().nullable(),
-  base_url: z.string().url().nullable(),
-  credential_id: z.string().nullable(),
+  model: z.string().trim().min(1, 'Model name is required'),
+  temperature: z.number().min(0).max(2).default(0.0),
+  max_output_tokens: z.number().int().positive().nullable().optional(),
+  base_url: z.string().url().nullable().optional(),
+  credential_id: z.string().nullable().optional(),
+  reasoning_effort: z.enum(REASONING_EFFORTS).nullable().optional(),
+  thinking_budget: z.number().int().min(0).nullable().optional(),
 }).superRefine((v, ctx) => {
   if (v.provider === 'openai_compatible' && !v.base_url)
     ctx.addIssue({ code: 'custom', path: ['base_url'], message: 'Base URL is required for OpenAI-compatible servers' })

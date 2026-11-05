@@ -164,6 +164,7 @@ def llm_call_to_row(c: LlmCallRecord) -> LlmCallRow:
         tokens_in=c.usage.input_tokens,
         tokens_out=c.usage.output_tokens,
         tokens_cached=c.usage.cached_input_tokens,
+        tokens_reasoning=c.usage.reasoning_tokens,
         error=_j(c.error),
     )
 
@@ -180,6 +181,7 @@ def llm_call_from_row(r: LlmCallRow) -> LlmCallRecord:
             "provider",
             "model",
             "prompt_id",
+            "reasoning",
             "cost_usd",
             "latency_ms",
             "status",
@@ -195,6 +197,7 @@ def llm_call_from_row(r: LlmCallRow) -> LlmCallRecord:
             input_tokens=r.tokens_in,
             output_tokens=r.tokens_out,
             cached_input_tokens=r.tokens_cached,
+            reasoning_tokens=getattr(r, "tokens_reasoning", 0) or 0,
         ),
     )
 

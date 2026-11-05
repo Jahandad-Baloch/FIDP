@@ -15,6 +15,7 @@ from fidp_api.db.models import ArtifactRow, DocumentRow, ResultRow
 from fidp_api.db.usage import record_call
 from fidp_api.pipeline.audit import audit_node
 from fidp_api.pipeline.context import get_pipeline_context
+from fidp_api.pipeline.notify import publish_event
 from fidp_api.providers.retry import extract_with_schema_retry
 from fidp_api.security import resolve_api_key
 from fidp_contracts.artifacts import Artifact, ArtifactKind
@@ -26,7 +27,13 @@ from fidp_contracts.doctypes.registry import AnyResult
 from fidp_contracts.documents import DetectedType, DocumentStatus
 from fidp_contracts.layout import LayoutIndex
 from fidp_contracts.llm import LlmCallRecord, LlmRequest
-from fidp_contracts.pipeline.kinds import NodeKind
+from fidp_contracts.pipeline.kinds import NodeKind, NodeStatus
+from fidp_contracts.pipeline.runs import (
+    ArtifactReadyEvent,
+    DocumentStatusEvent,
+    ResultUpdatedEvent,
+    RunStatusEvent,
+)
 from fidp_contracts.pipeline.state import (
     AlignOutput,
     ClassifyOutput,
@@ -85,6 +92,19 @@ def node_ingest(state: PipelineState) -> PipelineState:
     doc_row.updated_at = utcnow()
     ctx.session.flush()
 
+    publish_event(
+        ctx.session,
+        DocumentStatusEvent(document_id=state.document_id, status=DocumentStatus.PROCESSING),
+        state.run_id,
+    )
+    publish_event(
+        ctx.session,
+        RunStatusEvent(
+            run_id=state.run_id, document_id=state.document_id, status=NodeStatus.RUNNING
+        ),
+        state.run_id,
+    )
+
     return state
 
 
@@ -123,6 +143,16 @@ def node_geometry(state: PipelineState) -> PipelineState:
     )
     ctx.session.add(artifact_to_row(artifact))
     ctx.session.flush()
+
+    publish_event(
+        ctx.session,
+        ArtifactReadyEvent(
+            document_id=state.document_id,
+            artifact_id=artifact_id,
+            kind=ArtifactKind.LAYOUT_INDEX.value,
+        ),
+        state.run_id,
+    )
 
     state.geometry = GeometryOutput(
         layout_artifact_id=artifact_id,
@@ -270,6 +300,7 @@ def node_extract(state: PipelineState) -> PipelineState:
         node_id="extract",
         provider=state.config.llm.provider,
         model=state.config.llm.model,
+        reasoning=resp.reasoning,
         usage=resp.usage,
         latency_ms=resp.latency_ms,
         status="success",
@@ -395,6 +426,12 @@ def node_validate(state: PipelineState) -> PipelineState:
     doc_row.review_summary = review_summary.model_dump(mode="json")
     ctx.session.flush()
 
+    publish_event(
+        ctx.session,
+        ResultUpdatedEvent(document_id=state.document_id, result_id=res_id, version=1),
+        state.run_id,
+    )
+
     return state
 
 
@@ -461,5 +498,20 @@ def node_hitl_gate(state: PipelineState) -> PipelineState:
         doc_row.status = DocumentStatus.APPROVED.value
 
     doc_row.updated_at = utcnow()
+
+    next_doc_status = DocumentStatus.NEEDS_REVIEW if needs_review else DocumentStatus.APPROVED
+    next_run_status = NodeStatus.WAITING_HUMAN if needs_review else NodeStatus.SUCCEEDED
+
+    publish_event(
+        ctx.session,
+        DocumentStatusEvent(document_id=state.document_id, status=next_doc_status),
+        state.run_id,
+    )
+    publish_event(
+        ctx.session,
+        RunStatusEvent(run_id=state.run_id, document_id=state.document_id, status=next_run_status),
+        state.run_id,
+    )
+
     ctx.session.flush()
     return state

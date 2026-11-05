@@ -1,5 +1,10 @@
 // apps/web/src/App.tsx
-import { useEffect, useState, useCallback } from 'react'
+import React, { useEffect, useState, useCallback, useRef } from 'react'
+import {
+  PanelRightClose,
+  PanelRightOpen,
+  Code2,
+} from 'lucide-react'
 import type { AnyResult, DocumentDetail } from './lib/contracts'
 import { getDocumentDetail, getDocumentResult } from './lib/api'
 import { useDraftStore } from './lib/stores/draftStore'
@@ -30,7 +35,6 @@ export default function App() {
     return () => window.removeEventListener('popstate', handlePopState)
   }, [])
 
-  // Extract active document ID if on a document route
   const docMatch = currentPath.match(/\/documents\/([^/?#]+)/)
   const activeDocumentId = docMatch ? docMatch[1] : null
 
@@ -67,6 +71,12 @@ function DocumentWorkspace({ pathname }: { pathname: string }) {
   const [result, setResult] = useState<AnyResult | null>(null)
   const [loading, setLoading] = useState(true)
 
+  // Resizable split & collapse layout state
+  const [splitRatio, setSplitRatio] = useState<number>(55) // 55% PDF, 45% Editor
+  const [isEditorOpen, setIsEditorOpen] = useState<boolean>(true)
+  const [isReviewOpen, setIsReviewOpen] = useState<boolean>(true)
+  const isDraggingRef = useRef<boolean>(false)
+
   const { workingJson, initDraft, setWorkingJsonText } = useDraftStore()
   const selectPointer = useSelectionStore((s) => s.selectPointer)
   const documentId = pathname.split('/documents/')[1]?.split('/')[0] || 'doc_test_statement'
@@ -80,13 +90,12 @@ function DocumentWorkspace({ pathname }: { pathname: string }) {
       setResult(res)
       initDraft(res)
 
-      // Deep Link Pointer Resolution (?pointer=/transactions/0/withdrawal)
+      // Query parameter deep link (?pointer=/transactions/0/withdrawal)
       const urlParams = new URLSearchParams(window.location.search)
       const targetPointer = urlParams.get('pointer')
       if (targetPointer && res.provenance?.links?.[targetPointer]) {
         const link = res.provenance.links[targetPointer]
         const wordIds = link.spans?.flatMap((s) => s.word_ids) ?? []
-        // Pass 'review' origin so Monaco editor recognizes external navigation and reveals the line
         selectPointer(targetPointer, link.node_id ?? null, wordIds, 'review')
       }
     } catch (err) {
@@ -99,6 +108,30 @@ function DocumentWorkspace({ pathname }: { pathname: string }) {
   useEffect(() => {
     loadData()
   }, [loadData])
+
+  // Drag divider mouse handlers
+  const handleMouseDownDivider = (e: React.MouseEvent) => {
+    e.preventDefault()
+    isDraggingRef.current = true
+
+    const handleMouseMove = (moveEvent: MouseEvent) => {
+      if (!isDraggingRef.current) return
+      const containerWidth = window.innerWidth - (isReviewOpen ? 320 : 0)
+      if (containerWidth > 400) {
+        const newPct = (moveEvent.clientX / containerWidth) * 100
+        setSplitRatio(Math.min(80, Math.max(25, newPct)))
+      }
+    }
+
+    const handleMouseUp = () => {
+      isDraggingRef.current = false
+      window.removeEventListener('mousemove', handleMouseMove)
+      window.removeEventListener('mouseup', handleMouseUp)
+    }
+
+    window.addEventListener('mousemove', handleMouseMove)
+    window.addEventListener('mouseup', handleMouseUp)
+  }
 
   if (loading) {
     return <div className="loading-screen">Loading Document Workspace...</div>
@@ -122,7 +155,11 @@ function DocumentWorkspace({ pathname }: { pathname: string }) {
       />
 
       <div className="workspace-main">
-        <section className="pane pane-pdf">
+        {/* PDF Viewport Section */}
+        <section
+          className="pane pane-pdf"
+          style={{ width: isEditorOpen ? `${splitRatio}%` : '100%', flex: 'none' }}
+        >
           <PdfViewport
             pdfUrl={pdfUrl}
             layoutArtifactId={layoutArtifact?.artifact_id || ''}
@@ -131,15 +168,77 @@ function DocumentWorkspace({ pathname }: { pathname: string }) {
           />
         </section>
 
-        <section className="pane pane-editor">
-          <MonacoJsonEditor
-            value={JSON.stringify(workingJson, null, 2)}
-            result={result}
-            onChange={(next) => setWorkingJsonText(next)}
+        {/* Resizable Divider Handle */}
+        {isEditorOpen && (
+          <div
+            className="pane-resizer"
+            onMouseDown={handleMouseDownDivider}
+            title="Drag to resize PDF / Editor panels"
           />
-        </section>
+        )}
 
-        <ReviewQueueSidebar />
+        {/* Monaco JSON Editor Section */}
+        {isEditorOpen && (
+          <section className="pane pane-editor" style={{ flex: 1 }}>
+            <div className="pane-control-bar">
+              <span className="flex items-center gap-1.5 text-xs text-slate-300">
+                <Code2 className="w-3.5 h-3.5 text-indigo-400" />
+                Structured JSON Draft (v{result.version})
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsEditorOpen(false)}
+                className="collapse-btn"
+                title="Collapse JSON Editor"
+              >
+                Hide Editor
+              </button>
+            </div>
+            <MonacoJsonEditor
+              value={JSON.stringify(workingJson, null, 2)}
+              result={result}
+              onChange={(next) => setWorkingJsonText(next)}
+            />
+          </section>
+        )}
+
+        {/* Collapsed Editor Opener Tab */}
+        {!isEditorOpen && (
+          <button
+            type="button"
+            onClick={() => setIsEditorOpen(true)}
+            className="collapsed-tab-btn"
+            title="Expand JSON Editor"
+          >
+            <Code2 className="w-4 h-4 mb-1" />
+            <span>Show Editor</span>
+          </button>
+        )}
+
+        {/* Review Queue Sidebar with Collapse Toggle */}
+        {isReviewOpen ? (
+          <div className="sidebar-wrapper relative flex">
+            <button
+              type="button"
+              onClick={() => setIsReviewOpen(false)}
+              className="sidebar-collapse-toggle"
+              title="Collapse Review Sidebar"
+            >
+              <PanelRightClose className="w-4 h-4" />
+            </button>
+            <ReviewQueueSidebar />
+          </div>
+        ) : (
+          <button
+            type="button"
+            onClick={() => setIsReviewOpen(true)}
+            className="sidebar-expand-toggle"
+            title="Expand Review Sidebar"
+          >
+            <PanelRightOpen className="w-4 h-4 mb-1 text-amber-400" />
+            <span className="rotate-text">Review Queue</span>
+          </button>
+        )}
       </div>
     </div>
   )

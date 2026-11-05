@@ -29,8 +29,8 @@ def test_fake_provider_deterministic_completion():
         ],
     }
     provider = FakeProvider(default_payload=payload)
-    selection = LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini")
-    req = LlmRequest(model="gpt-4o-mini", prompt="Extract bank statement")
+    selection = LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna")
+    req = LlmRequest(model="gpt-6-luna", prompt="Extract bank statement")
 
     resp = provider.complete(req, selection, api_key=None)
     assert resp.parsed == payload
@@ -54,8 +54,8 @@ def test_credential_vault_roundtrip():
 def test_schema_retry_loop_success_after_repair():
     """Verify that corrupt JSON is fed back to the model and repaired within max_repairs."""
     provider = FakeProvider(corrupt_json_times=1)
-    selection = LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini")
-    req = LlmRequest(model="gpt-4o-mini", prompt="Extract statement")
+    selection = LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna")
+    req = LlmRequest(model="gpt-6-luna", prompt="Extract statement")
 
     extraction, resp, repairs = extract_with_schema_retry(
         adapter=provider,
@@ -74,8 +74,8 @@ def test_schema_retry_loop_success_after_repair():
 def test_schema_retry_loop_exceeds_max_repairs():
     """Verify that failing to validate after max_repairs raises ProviderCallError."""
     provider = FakeProvider(corrupt_json_times=3)
-    selection = LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini")
-    req = LlmRequest(model="gpt-4o-mini", prompt="Extract statement")
+    selection = LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna")
+    req = LlmRequest(model="gpt-6-luna", prompt="Extract statement")
 
     with pytest.raises(ProviderCallError) as exc_info:
         extract_with_schema_retry(

@@ -15,6 +15,10 @@ import type {
   SaveResultRequest,
   UserSettings,
   UserSettingsPatch,
+  ManualLinkRequest,
+  RealignRequest,
+  RealignResponse,
+  Link,
 } from './contracts'
 
 export class VersionConflictError extends Error {
@@ -190,4 +194,31 @@ export async function requestExport(
 
 export function getExportDownloadUrl(exportId: string): string {
   return `/api/v1/exports/${exportId}/download`
+}
+
+
+export async function realignDocumentField(
+  documentId: string,
+  req: RealignRequest
+): Promise<RealignResponse> {
+  const res = await fetch(`/api/v1/documents/${documentId}/realign`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  })
+  if (!res.ok) throw new Error(`Realignment failed: ${res.statusText}`)
+  return res.json()
+}
+
+export async function createManualLink(
+  documentId: string,
+  req: ManualLinkRequest
+): Promise<Link> {
+  const res = await fetch(`/api/v1/documents/${documentId}/manual-link`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  })
+  if (!res.ok) throw new Error(`Manual link failed: ${res.statusText}`)
+  return res.json()
 }

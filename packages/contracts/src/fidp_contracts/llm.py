@@ -1,5 +1,5 @@
-# FILE: packages/contracts/src/fidp_contracts/llm.py
-"""LLM-facing contracts, usage accounting and OpenTelemetry attribute names."""
+# packages/contracts/src/fidp_contracts/llm.py
+"""LLM-facing contracts, usage accounting, reasoning models, and OpenTelemetry attributes."""
 
 from datetime import date, datetime
 from typing import Any, Literal
@@ -10,17 +10,20 @@ from .common import ApiError, Confidence, Contract, JsonPointer
 from .doctypes.base import DocumentType
 from .settings import LlmProvider
 
-# ---- OpenTelemetry attribute constants ----
+# OpenTelemetry Attribute Constants
 TRACING_ATTR_DOCUMENT_ID = "fidp.document_id"
 TRACING_ATTR_RUN_ID = "fidp.run_id"
 TRACING_ATTR_NODE_ID = "fidp.node_id"
 TRACING_ATTR_TRACE_ID = "fidp.trace_id"
+TRACING_ATTR_REASONING = "fidp.llm.reasoning"
+TRACING_ATTR_REASONING_TOKENS = "fidp.llm.reasoning_tokens"
 
 
 class TokenUsage(Contract):
     input_tokens: int = 0
     output_tokens: int = 0
     cached_input_tokens: int = 0
+    reasoning_tokens: int = 0
 
 
 class LlmRequest(Contract):
@@ -35,22 +38,20 @@ class LlmRequest(Contract):
 class LlmResponse(Contract):
     content: str
     parsed: dict[str, Any] | None = None
+    reasoning: str | None = None
     usage: TokenUsage = TokenUsage()
     latency_ms: int = 0
     finish_reason: str | None = None
 
 
 class LlmExtractionEnvelope[T: BaseModel](Contract):
-    """What the model returns: schema-valid payload plus a *sidecar* of hints.
-    Evidence line ids are priors for the aligner, never ground truth."""
-
     extraction: T
-    evidence: dict[JsonPointer, list[str]] = {}  # pointer -> layout line ids, e.g. "p2L14"
-    self_confidence: dict[JsonPointer, Confidence] = {}  # optional model self-rating
+    evidence: dict[JsonPointer, list[str]] = {}
+    self_confidence: dict[JsonPointer, Confidence] = {}
 
 
 class LlmCallRecord(Contract):
-    """One provider call: the unit of cost, latency and error accounting."""
+    """Unit of cost, latency, error, and reasoning trace accounting."""
 
     call_id: str
     user_id: str | None = None
@@ -60,8 +61,9 @@ class LlmCallRecord(Contract):
     provider: LlmProvider
     model: str
     prompt_id: str | None = None
+    reasoning: str | None = None
     usage: TokenUsage = TokenUsage()
-    cost_usd: float | None = None  # None when the catalog has no price for the model
+    cost_usd: float | None = None
     latency_ms: int = 0
     status: Literal["success", "error"] = "success"
     error: ApiError | None = None
@@ -79,8 +81,6 @@ class PromptVersion(Contract):
 
 
 class UsageRecord(Contract):
-    """Aggregate of calls for one user, provider and model on one UTC day."""
-
     day: date
     user_id: str
     provider: LlmProvider

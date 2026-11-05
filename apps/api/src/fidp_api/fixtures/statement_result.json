@@ -1,0 +1,5227 @@
+{
+  "result_id": "res_scotia_v1",
+  "document_id": "doc_scotiabank_apr2023",
+  "run_id": "run_scotia_001",
+  "version": 1,
+  "parent_version": null,
+  "document_type": "bank_statement",
+  "schema_version": "1.0",
+  "created_at": "2026-10-24T12:00:00Z",
+  "created_by": "system",
+  "document_info": {
+    "page_count": 2,
+    "issuer": "Scotiabank",
+    "currency": "CAD",
+    "language": null,
+    "document_date": "2023-05-17",
+    "identifiers": {
+      "account_number": "90266 03346 85"
+    }
+  },
+  "extraction": {
+    "institution": "Scotiabank",
+    "account_holder": "MR JAHANDAD JAHANDAD",
+    "account_number_masked": "90266 03346 85",
+    "account_type": "Student Banking Advantage Plan",
+    "currency": "CAD",
+    "period_start": "2023-04-18",
+    "period_end": "2023-05-17",
+    "opening_balance": "2620.34",
+    "closing_balance": "965.17",
+    "total_withdrawals": "3028.27",
+    "total_deposits": "1373.10",
+    "transactions": [
+      {
+        "date": "2023-04-24",
+        "description": "MB-Transfer to Credit Card",
+        "withdrawal": "344.22",
+        "deposit": null,
+        "balance": "2276.12"
+      },
+      {
+        "date": "2023-04-28",
+        "description": "Payroll dep. University of Ottawa",
+        "withdrawal": null,
+        "deposit": "680.92",
+        "balance": "2957.04"
+      },
+      {
+        "date": "2023-05-01",
+        "description": "Withdrawal 27972792 Free Interac E-Transfer",
+        "withdrawal": "1300.00",
+        "deposit": null,
+        "balance": "1657.04"
+      },
+      {
+        "date": "2023-05-01",
+        "description": "MB-Transfer to Credit Card",
+        "withdrawal": "500.00",
+        "deposit": null,
+        "balance": "1157.04"
+      },
+      {
+        "date": "2023-05-01",
+        "description": "Point of sale purchase Opos Microsoft*Store 425-7038358ONCA",
+        "withdrawal": "2.00",
+        "deposit": null,
+        "balance": "1155.04"
+      },
+      {
+        "date": "2023-05-01",
+        "description": "Point of sale purchase Opos Microsoft*Store Mississaugaonca",
+        "withdrawal": "1.00",
+        "deposit": null,
+        "balance": "1154.04"
+      },
+      {
+        "date": "2023-05-01",
+        "description": "Error correction Opos Microsoft*Store Mississaugaonca",
+        "withdrawal": null,
+        "deposit": "1.00",
+        "balance": "1155.04"
+      },
+      {
+        "date": "2023-05-01",
+        "description": "Error correction Opos Microsoft msbill.inf425-7038358 CA",
+        "withdrawal": null,
+        "deposit": "2.00",
+        "balance": "1157.04"
+      },
+      {
+        "date": "2023-05-01",
+        "description": "Insurance Westland Express Insurance",
+        "withdrawal": "20.12",
+        "deposit": null,
+        "balance": "1136.92"
+      },
+      {
+        "date": "2023-05-04",
+        "description": "Point of sale purchase Fpos Oct-Confederation- Lyottawa ONCA",
+        "withdrawal": "20.00",
+        "deposit": null,
+        "balance": "1116.92"
+      },
+      {
+        "date": "2023-05-08",
+        "description": "Point of sale purchase Fpos Thana Markets Ottawa ONCA",
+        "withdrawal": "32.45",
+        "deposit": null,
+        "balance": "1084.47"
+      },
+      {
+        "date": "2023-05-10",
+        "description": "Point of sale purchase Opos 22.60 Chatgpt Subscr+1415879968CAUS",
+        "withdrawal": "31.06",
+        "deposit": null,
+        "balance": "1053.41"
+      },
+      {
+        "date": "2023-05-13",
+        "description": "Point of sale purchase Fpos Old Fashioned Fudge Perth ONCA",
+        "withdrawal": "10.00",
+        "deposit": null,
+        "balance": "1043.41"
+      },
+      {
+        "date": "2023-05-13",
+        "description": "MB-Transfer to Credit Card",
+        "withdrawal": "632.44",
+        "deposit": null,
+        "balance": "410.97"
+      },
+      {
+        "date": "2023-05-13",
+        "description": "MB-Transfer to Credit Card",
+        "withdrawal": "100.00",
+        "deposit": null,
+        "balance": "310.97"
+      },
+      {
+        "date": "2023-05-15",
+        "description": "Point of sale purchase Fpos Baskin-Robbins 35847Ottawa ONCA",
+        "withdrawal": "12.98",
+        "deposit": null,
+        "balance": "297.99"
+      },
+      {
+        "date": "2023-05-15",
+        "description": "Payroll dep. University of Ottawa",
+        "withdrawal": null,
+        "deposit": "687.18",
+        "balance": "985.17"
+      },
+      {
+        "date": "2023-05-16",
+        "description": "Point of sale purchase Opos Microsoft*Store Mississaugaonca",
+        "withdrawal": "1.00",
+        "deposit": null,
+        "balance": "984.17"
+      },
+      {
+        "date": "2023-05-16",
+        "description": "Error correction Opos Microsoft*Store Mississaugaonca",
+        "withdrawal": null,
+        "deposit": "1.00",
+        "balance": "985.17"
+      },
+      {
+        "date": "2023-05-16",
+        "description": "Point of sale purchase Opos Microsoft*Store Mississaugaonca",
+        "withdrawal": "1.00",
+        "deposit": null,
+        "balance": "984.17"
+      },
+      {
+        "date": "2023-05-16",
+        "description": "Error correction Opos Microsoft*Store Mississaugaonca",
+        "withdrawal": null,
+        "deposit": "1.00",
+        "balance": "985.17"
+      },
+      {
+        "date": "2023-05-17",
+        "description": "Point of sale purchase Opos Presto Webl Toronto ONCA",
+        "withdrawal": "20.00",
+        "deposit": null,
+        "balance": "965.17"
+      }
+    ]
+  },
+  "validation": {
+    "checks": [
+      {
+        "id": "balance_chain",
+        "severity": "error",
+        "status": "failed",
+        "message": "Calculated running balance differs from printed balance.",
+        "pointers": [
+          "/transactions/0/withdrawal",
+          "/transactions/0/balance"
+        ],
+        "expected": "2276.12",
+        "actual": "2270.00"
+      },
+      {
+        "id": "balance_chain",
+        "severity": "error",
+        "status": "passed",
+        "message": "22 running balances agree.",
+        "pointers": [],
+        "expected": null,
+        "actual": null
+      },
+      {
+        "id": "summary_totals",
+        "severity": "error",
+        "status": "passed",
+        "message": "Summary totals reconcile.",
+        "pointers": [],
+        "expected": null,
+        "actual": null
+      },
+      {
+        "id": "transaction_dates",
+        "severity": "warning",
+        "status": "passed",
+        "message": "All dates are inside the period.",
+        "pointers": [],
+        "expected": null,
+        "actual": null
+      },
+      {
+        "id": "transaction_amounts",
+        "severity": "warning",
+        "status": "passed",
+        "message": "Amounts look sane.",
+        "pointers": [],
+        "expected": null,
+        "actual": null
+      }
+    ]
+  },
+  "field_meta": {
+    "/transactions/0/date": {
+      "node_id": "n_dcb458e4fa",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/0/description": {
+      "node_id": "n_37c3b09835",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/0/withdrawal": {
+      "node_id": "n_0400551299",
+      "confidence": 0.72,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {}
+    },
+    "/transactions/0/balance": {
+      "node_id": "n_27b7d20f84",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/0": {
+      "node_id": "n_ba36024765",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/1/date": {
+      "node_id": "n_8070600fff",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/1/description": {
+      "node_id": "n_5d3ef3d33b",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/1/deposit": {
+      "node_id": "n_2977d159ff",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/1/balance": {
+      "node_id": "n_5642f11bab",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/1": {
+      "node_id": "n_2713bbcab7",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/2/date": {
+      "node_id": "n_3100cb6cbe",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/2/description": {
+      "node_id": "n_222e9f1c40",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/2/withdrawal": {
+      "node_id": "n_0fcd24cbe6",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/2/balance": {
+      "node_id": "n_1a5d765be3",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/2": {
+      "node_id": "n_a8fe51ee51",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/3/date": {
+      "node_id": "n_a6bf54f8dd",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/3/description": {
+      "node_id": "n_4cbac4349b",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/3/withdrawal": {
+      "node_id": "n_6515ff77f7",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/3/balance": {
+      "node_id": "n_1670850129",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/3": {
+      "node_id": "n_7877287d85",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/4/date": {
+      "node_id": "n_686855a758",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/4/description": {
+      "node_id": "n_daddc997fd",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/4/withdrawal": {
+      "node_id": "n_d1700243bc",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/4/balance": {
+      "node_id": "n_862d433eaf",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/4": {
+      "node_id": "n_549498fa59",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/5/date": {
+      "node_id": "n_79ab4b0113",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/5/description": {
+      "node_id": "n_a2bee0cd35",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/5/withdrawal": {
+      "node_id": "n_3f3da2ecaf",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/5/balance": {
+      "node_id": "n_4640d5f624",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/5": {
+      "node_id": "n_44288a6775",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/6/date": {
+      "node_id": "n_30068757aa",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/6/description": {
+      "node_id": "n_580f8f980a",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/6/deposit": {
+      "node_id": "n_0be267cd0a",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/6/balance": {
+      "node_id": "n_2a2634bfe4",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/6": {
+      "node_id": "n_2cfcc609d0",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/7/date": {
+      "node_id": "n_06252d7393",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/7/description": {
+      "node_id": "n_4ebec4407c",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/7/deposit": {
+      "node_id": "n_8b8b8f0722",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/7/balance": {
+      "node_id": "n_8107df5acf",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/7": {
+      "node_id": "n_f68c42cd52",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/8/date": {
+      "node_id": "n_3326f26595",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/8/description": {
+      "node_id": "n_025833a3d8",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/8/withdrawal": {
+      "node_id": "n_21d959705b",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/8/balance": {
+      "node_id": "n_c2ddb52818",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/8": {
+      "node_id": "n_a79528d265",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/9/date": {
+      "node_id": "n_ac346fd241",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/9/description": {
+      "node_id": "n_90a208b638",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/9/withdrawal": {
+      "node_id": "n_679a53d2be",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/9/balance": {
+      "node_id": "n_1cb9a7ec91",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/9": {
+      "node_id": "n_355f84b0fa",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/10/date": {
+      "node_id": "n_debb51a22a",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/10/description": {
+      "node_id": "n_28a1295b14",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/10/withdrawal": {
+      "node_id": "n_cdb68fdbc2",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/10/balance": {
+      "node_id": "n_fb6aef5549",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/10": {
+      "node_id": "n_e420faeb64",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/11/date": {
+      "node_id": "n_0257902447",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/11/description": {
+      "node_id": "n_a6991ee22c",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/11/withdrawal": {
+      "node_id": "n_62ab416304",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/11/balance": {
+      "node_id": "n_8c2b8ce49d",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/11": {
+      "node_id": "n_6ac8933cef",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/12/date": {
+      "node_id": "n_a129e40930",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/12/description": {
+      "node_id": "n_7974ab4452",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/12/withdrawal": {
+      "node_id": "n_b21552b980",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/12/balance": {
+      "node_id": "n_bf9b6b09e8",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/12": {
+      "node_id": "n_e2c647aa0a",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/13/date": {
+      "node_id": "n_ef9e28c445",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/13/description": {
+      "node_id": "n_dd0874ead6",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/13/withdrawal": {
+      "node_id": "n_ebd543e491",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/13/balance": {
+      "node_id": "n_2d0a9d71c4",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/13": {
+      "node_id": "n_e24537349a",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/14/date": {
+      "node_id": "n_1e4f4a789a",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/14/description": {
+      "node_id": "n_f2a729527a",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/14/withdrawal": {
+      "node_id": "n_70ea55b219",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/14/balance": {
+      "node_id": "n_a3533dd94d",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/14": {
+      "node_id": "n_696ccfc018",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/15/date": {
+      "node_id": "n_1e5a65fa83",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/15/description": {
+      "node_id": "n_605f748d90",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/15/withdrawal": {
+      "node_id": "n_75baa0a606",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/15/balance": {
+      "node_id": "n_e759172a1d",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/15": {
+      "node_id": "n_88cf7cee81",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/16/date": {
+      "node_id": "n_bf28b33733",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/16/description": {
+      "node_id": "n_3d1fd47f22",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/16/deposit": {
+      "node_id": "n_e77c09d6ea",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/16/balance": {
+      "node_id": "n_632c68bfcd",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/16": {
+      "node_id": "n_91766c93a6",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/17/date": {
+      "node_id": "n_5e7fbd4d10",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/17/description": {
+      "node_id": "n_ab5b7b1a40",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/17/withdrawal": {
+      "node_id": "n_5464f15623",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/17/balance": {
+      "node_id": "n_ad95ee0180",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/17": {
+      "node_id": "n_5c169774ca",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/18/date": {
+      "node_id": "n_1612222682",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/18/description": {
+      "node_id": "n_b864eae458",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/18/deposit": {
+      "node_id": "n_e0bcaf7dac",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/18/balance": {
+      "node_id": "n_b357a61592",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/18": {
+      "node_id": "n_24c159bab0",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/19/date": {
+      "node_id": "n_df97517d81",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/19/description": {
+      "node_id": "n_42a140b872",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/19/withdrawal": {
+      "node_id": "n_8ac5849456",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/19/balance": {
+      "node_id": "n_9269c2b6e3",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/19": {
+      "node_id": "n_8b5908efed",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/20/date": {
+      "node_id": "n_5674cfef6b",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/20/description": {
+      "node_id": "n_dd16b207fe",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/20/deposit": {
+      "node_id": "n_9fb25d614c",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/20/balance": {
+      "node_id": "n_f11085359d",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/20": {
+      "node_id": "n_7c943011ad",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/transactions/21/date": {
+      "node_id": "n_a35b9f3bc1",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/21/description": {
+      "node_id": "n_5157ebbc5b",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/21/withdrawal": {
+      "node_id": "n_d8b38661c9",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/21/balance": {
+      "node_id": "n_9afcff233c",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/21": {
+      "node_id": "n_d28623118e",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/institution": {
+      "node_id": "n_26cd053a88",
+      "confidence": 0.6429,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.6429
+      }
+    },
+    "/account_holder": {
+      "node_id": "n_66cb61a4de",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/account_number_masked": {
+      "node_id": "n_631277358f",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/account_type": {
+      "node_id": "n_47bc4e7d45",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/currency": {
+      "node_id": "n_8d6a9fba89",
+      "confidence": null,
+      "source": "derived",
+      "review_state": "pending",
+      "confidence_components": {}
+    },
+    "/period_start": {
+      "node_id": "n_19494390cf",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/period_end": {
+      "node_id": "n_d1a29bb223",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/opening_balance": {
+      "node_id": "n_99bd872bb8",
+      "confidence": 0.99,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.99
+      }
+    },
+    "/closing_balance": {
+      "node_id": "n_b11f694257",
+      "confidence": 0.99,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.99
+      }
+    },
+    "/total_withdrawals": {
+      "node_id": "n_18851e0471",
+      "confidence": 0.99,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.99
+      }
+    },
+    "/total_deposits": {
+      "node_id": "n_59ee9dd71e",
+      "confidence": 0.99,
+      "source": "llm",
+      "review_state": "pending",
+      "confidence_components": {
+        "alignment": 0.99
+      }
+    }
+  },
+  "node_ids": {
+    "/transactions/0/date": "n_dcb458e4fa",
+    "/transactions/0/description": "n_37c3b09835",
+    "/transactions/0/withdrawal": "n_0400551299",
+    "/transactions/0/balance": "n_27b7d20f84",
+    "/transactions/0": "n_ba36024765",
+    "/transactions/1/date": "n_8070600fff",
+    "/transactions/1/description": "n_5d3ef3d33b",
+    "/transactions/1/deposit": "n_2977d159ff",
+    "/transactions/1/balance": "n_5642f11bab",
+    "/transactions/1": "n_2713bbcab7",
+    "/transactions/2/date": "n_3100cb6cbe",
+    "/transactions/2/description": "n_222e9f1c40",
+    "/transactions/2/withdrawal": "n_0fcd24cbe6",
+    "/transactions/2/balance": "n_1a5d765be3",
+    "/transactions/2": "n_a8fe51ee51",
+    "/transactions/3/date": "n_a6bf54f8dd",
+    "/transactions/3/description": "n_4cbac4349b",
+    "/transactions/3/withdrawal": "n_6515ff77f7",
+    "/transactions/3/balance": "n_1670850129",
+    "/transactions/3": "n_7877287d85",
+    "/transactions/4/date": "n_686855a758",
+    "/transactions/4/description": "n_daddc997fd",
+    "/transactions/4/withdrawal": "n_d1700243bc",
+    "/transactions/4/balance": "n_862d433eaf",
+    "/transactions/4": "n_549498fa59",
+    "/transactions/5/date": "n_79ab4b0113",
+    "/transactions/5/description": "n_a2bee0cd35",
+    "/transactions/5/withdrawal": "n_3f3da2ecaf",
+    "/transactions/5/balance": "n_4640d5f624",
+    "/transactions/5": "n_44288a6775",
+    "/transactions/6/date": "n_30068757aa",
+    "/transactions/6/description": "n_580f8f980a",
+    "/transactions/6/deposit": "n_0be267cd0a",
+    "/transactions/6/balance": "n_2a2634bfe4",
+    "/transactions/6": "n_2cfcc609d0",
+    "/transactions/7/date": "n_06252d7393",
+    "/transactions/7/description": "n_4ebec4407c",
+    "/transactions/7/deposit": "n_8b8b8f0722",
+    "/transactions/7/balance": "n_8107df5acf",
+    "/transactions/7": "n_f68c42cd52",
+    "/transactions/8/date": "n_3326f26595",
+    "/transactions/8/description": "n_025833a3d8",
+    "/transactions/8/withdrawal": "n_21d959705b",
+    "/transactions/8/balance": "n_c2ddb52818",
+    "/transactions/8": "n_a79528d265",
+    "/transactions/9/date": "n_ac346fd241",
+    "/transactions/9/description": "n_90a208b638",
+    "/transactions/9/withdrawal": "n_679a53d2be",
+    "/transactions/9/balance": "n_1cb9a7ec91",
+    "/transactions/9": "n_355f84b0fa",
+    "/transactions/10/date": "n_debb51a22a",
+    "/transactions/10/description": "n_28a1295b14",
+    "/transactions/10/withdrawal": "n_cdb68fdbc2",
+    "/transactions/10/balance": "n_fb6aef5549",
+    "/transactions/10": "n_e420faeb64",
+    "/transactions/11/date": "n_0257902447",
+    "/transactions/11/description": "n_a6991ee22c",
+    "/transactions/11/withdrawal": "n_62ab416304",
+    "/transactions/11/balance": "n_8c2b8ce49d",
+    "/transactions/11": "n_6ac8933cef",
+    "/transactions/12/date": "n_a129e40930",
+    "/transactions/12/description": "n_7974ab4452",
+    "/transactions/12/withdrawal": "n_b21552b980",
+    "/transactions/12/balance": "n_bf9b6b09e8",
+    "/transactions/12": "n_e2c647aa0a",
+    "/transactions/13/date": "n_ef9e28c445",
+    "/transactions/13/description": "n_dd0874ead6",
+    "/transactions/13/withdrawal": "n_ebd543e491",
+    "/transactions/13/balance": "n_2d0a9d71c4",
+    "/transactions/13": "n_e24537349a",
+    "/transactions/14/date": "n_1e4f4a789a",
+    "/transactions/14/description": "n_f2a729527a",
+    "/transactions/14/withdrawal": "n_70ea55b219",
+    "/transactions/14/balance": "n_a3533dd94d",
+    "/transactions/14": "n_696ccfc018",
+    "/transactions/15/date": "n_1e5a65fa83",
+    "/transactions/15/description": "n_605f748d90",
+    "/transactions/15/withdrawal": "n_75baa0a606",
+    "/transactions/15/balance": "n_e759172a1d",
+    "/transactions/15": "n_88cf7cee81",
+    "/transactions/16/date": "n_bf28b33733",
+    "/transactions/16/description": "n_3d1fd47f22",
+    "/transactions/16/deposit": "n_e77c09d6ea",
+    "/transactions/16/balance": "n_632c68bfcd",
+    "/transactions/16": "n_91766c93a6",
+    "/transactions/17/date": "n_5e7fbd4d10",
+    "/transactions/17/description": "n_ab5b7b1a40",
+    "/transactions/17/withdrawal": "n_5464f15623",
+    "/transactions/17/balance": "n_ad95ee0180",
+    "/transactions/17": "n_5c169774ca",
+    "/transactions/18/date": "n_1612222682",
+    "/transactions/18/description": "n_b864eae458",
+    "/transactions/18/deposit": "n_e0bcaf7dac",
+    "/transactions/18/balance": "n_b357a61592",
+    "/transactions/18": "n_24c159bab0",
+    "/transactions/19/date": "n_df97517d81",
+    "/transactions/19/description": "n_42a140b872",
+    "/transactions/19/withdrawal": "n_8ac5849456",
+    "/transactions/19/balance": "n_9269c2b6e3",
+    "/transactions/19": "n_8b5908efed",
+    "/transactions/20/date": "n_5674cfef6b",
+    "/transactions/20/description": "n_dd16b207fe",
+    "/transactions/20/deposit": "n_9fb25d614c",
+    "/transactions/20/balance": "n_f11085359d",
+    "/transactions/20": "n_7c943011ad",
+    "/transactions/21/date": "n_a35b9f3bc1",
+    "/transactions/21/description": "n_5157ebbc5b",
+    "/transactions/21/withdrawal": "n_d8b38661c9",
+    "/transactions/21/balance": "n_9afcff233c",
+    "/transactions/21": "n_d28623118e",
+    "/institution": "n_26cd053a88",
+    "/account_holder": "n_66cb61a4de",
+    "/account_number_masked": "n_631277358f",
+    "/account_type": "n_47bc4e7d45",
+    "/currency": "n_8d6a9fba89",
+    "/period_start": "n_19494390cf",
+    "/period_end": "n_d1a29bb223",
+    "/opening_balance": "n_99bd872bb8",
+    "/closing_balance": "n_b11f694257",
+    "/total_withdrawals": "n_18851e0471",
+    "/total_deposits": "n_59ee9dd71e"
+  },
+  "provenance": {
+    "links": {
+      "/transactions/0/date": {
+        "node_id": "n_dcb458e4fa",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w72",
+              "p1w73"
+            ],
+            "rects": [
+              [
+                72.0,
+                313.66,
+                95.57,
+                321.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r1",
+        "note": null
+      },
+      "/transactions/0/description": {
+        "node_id": "n_37c3b09835",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w74",
+              "p1w75",
+              "p1w78",
+              "p1w79"
+            ],
+            "rects": [
+              [
+                104.0,
+                313.66,
+                157.34,
+                321.66
+              ],
+              [
+                104.0,
+                323.66,
+                144.9,
+                331.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r1",
+        "note": null
+      },
+      "/transactions/0/withdrawal": {
+        "node_id": "n_0400551299",
+        "status": "exact",
+        "confidence": 0.72,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w76"
+            ],
+            "rects": [
+              [
+                275.54,
+                313.66,
+                300.0,
+                321.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r1",
+        "note": null
+      },
+      "/transactions/0/balance": {
+        "node_id": "n_27b7d20f84",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w77"
+            ],
+            "rects": [
+              [
+                398.86,
+                313.66,
+                430.0,
+                321.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r1",
+        "note": null
+      },
+      "/transactions/0": {
+        "node_id": "n_ba36024765",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w72",
+              "p1w73",
+              "p1w74",
+              "p1w75",
+              "p1w76",
+              "p1w77",
+              "p1w78",
+              "p1w79"
+            ],
+            "rects": [
+              [
+                72.0,
+                313.66,
+                430.0,
+                321.66
+              ],
+              [
+                104.0,
+                323.66,
+                144.9,
+                331.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r1",
+        "note": null
+      },
+      "/transactions/1/date": {
+        "node_id": "n_8070600fff",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w80",
+              "p1w81"
+            ],
+            "rects": [
+              [
+                72.0,
+                337.66,
+                95.57,
+                345.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r2",
+        "note": null
+      },
+      "/transactions/1/description": {
+        "node_id": "n_5d3ef3d33b",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w82",
+              "p1w83",
+              "p1w86",
+              "p1w87",
+              "p1w88"
+            ],
+            "rects": [
+              [
+                104.0,
+                337.66,
+                146.24,
+                345.66
+              ],
+              [
+                104.0,
+                347.66,
+                175.58,
+                355.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r2",
+        "note": null
+      },
+      "/transactions/1/deposit": {
+        "node_id": "n_2977d159ff",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w84"
+            ],
+            "rects": [
+              [
+                335.54,
+                337.66,
+                360.0,
+                345.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r2",
+        "note": null
+      },
+      "/transactions/1/balance": {
+        "node_id": "n_5642f11bab",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w85"
+            ],
+            "rects": [
+              [
+                398.86,
+                337.66,
+                430.0,
+                345.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r2",
+        "note": null
+      },
+      "/transactions/1": {
+        "node_id": "n_2713bbcab7",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w80",
+              "p1w81",
+              "p1w82",
+              "p1w83",
+              "p1w84",
+              "p1w85",
+              "p1w86",
+              "p1w87",
+              "p1w88"
+            ],
+            "rects": [
+              [
+                72.0,
+                337.66,
+                430.0,
+                345.66
+              ],
+              [
+                104.0,
+                347.66,
+                175.58,
+                355.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r2",
+        "note": null
+      },
+      "/transactions/2/date": {
+        "node_id": "n_3100cb6cbe",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w89",
+              "p1w90"
+            ],
+            "rects": [
+              [
+                72.0,
+                361.66,
+                93.78,
+                369.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r3",
+        "note": null
+      },
+      "/transactions/2/description": {
+        "node_id": "n_222e9f1c40",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w91",
+              "p1w94",
+              "p1w95",
+              "p1w96",
+              "p1w97"
+            ],
+            "rects": [
+              [
+                104.0,
+                361.66,
+                143.56,
+                369.66
+              ],
+              [
+                104.0,
+                371.66,
+                224.94,
+                379.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r3",
+        "note": null
+      },
+      "/transactions/2/withdrawal": {
+        "node_id": "n_0fcd24cbe6",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w92"
+            ],
+            "rects": [
+              [
+                268.86,
+                361.66,
+                300.0,
+                369.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r3",
+        "note": null
+      },
+      "/transactions/2/balance": {
+        "node_id": "n_1a5d765be3",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w93"
+            ],
+            "rects": [
+              [
+                398.86,
+                361.66,
+                430.0,
+                369.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r3",
+        "note": null
+      },
+      "/transactions/2": {
+        "node_id": "n_a8fe51ee51",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w89",
+              "p1w90",
+              "p1w91",
+              "p1w92",
+              "p1w93",
+              "p1w94",
+              "p1w95",
+              "p1w96",
+              "p1w97"
+            ],
+            "rects": [
+              [
+                72.0,
+                361.66,
+                430.0,
+                369.66
+              ],
+              [
+                104.0,
+                371.66,
+                224.94,
+                379.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r3",
+        "note": null
+      },
+      "/transactions/3/date": {
+        "node_id": "n_a6bf54f8dd",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w98",
+              "p1w99"
+            ],
+            "rects": [
+              [
+                72.0,
+                385.66,
+                93.78,
+                393.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r4",
+        "note": null
+      },
+      "/transactions/3/description": {
+        "node_id": "n_4cbac4349b",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w100",
+              "p1w101",
+              "p1w104",
+              "p1w105"
+            ],
+            "rects": [
+              [
+                104.0,
+                385.66,
+                157.34,
+                393.66
+              ],
+              [
+                104.0,
+                395.66,
+                144.9,
+                403.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r4",
+        "note": null
+      },
+      "/transactions/3/withdrawal": {
+        "node_id": "n_6515ff77f7",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w102"
+            ],
+            "rects": [
+              [
+                275.54,
+                385.66,
+                300.0,
+                393.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r4",
+        "note": null
+      },
+      "/transactions/3/balance": {
+        "node_id": "n_1670850129",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w103"
+            ],
+            "rects": [
+              [
+                398.86,
+                385.66,
+                430.0,
+                393.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r4",
+        "note": null
+      },
+      "/transactions/3": {
+        "node_id": "n_7877287d85",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w98",
+              "p1w99",
+              "p1w100",
+              "p1w101",
+              "p1w102",
+              "p1w103",
+              "p1w104",
+              "p1w105"
+            ],
+            "rects": [
+              [
+                72.0,
+                385.66,
+                430.0,
+                393.66
+              ],
+              [
+                104.0,
+                395.66,
+                144.9,
+                403.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r4",
+        "note": null
+      },
+      "/transactions/4/date": {
+        "node_id": "n_686855a758",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w106",
+              "p1w107"
+            ],
+            "rects": [
+              [
+                72.0,
+                409.66,
+                93.78,
+                417.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r5",
+        "note": null
+      },
+      "/transactions/4/description": {
+        "node_id": "n_daddc997fd",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w108",
+              "p1w109",
+              "p1w110",
+              "p1w111",
+              "p1w114",
+              "p1w115",
+              "p1w116"
+            ],
+            "rects": [
+              [
+                104.0,
+                409.66,
+                183.15,
+                417.66
+              ],
+              [
+                104.0,
+                419.66,
+                252.5,
+                427.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r5",
+        "note": null
+      },
+      "/transactions/4/withdrawal": {
+        "node_id": "n_d1700243bc",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w112"
+            ],
+            "rects": [
+              [
+                284.43,
+                409.66,
+                300.0,
+                417.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r5",
+        "note": null
+      },
+      "/transactions/4/balance": {
+        "node_id": "n_862d433eaf",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w113"
+            ],
+            "rects": [
+              [
+                398.86,
+                409.66,
+                430.0,
+                417.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r5",
+        "note": null
+      },
+      "/transactions/4": {
+        "node_id": "n_549498fa59",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w106",
+              "p1w107",
+              "p1w108",
+              "p1w109",
+              "p1w110",
+              "p1w111",
+              "p1w112",
+              "p1w113",
+              "p1w114",
+              "p1w115",
+              "p1w116"
+            ],
+            "rects": [
+              [
+                72.0,
+                409.66,
+                430.0,
+                417.66
+              ],
+              [
+                104.0,
+                419.66,
+                252.5,
+                427.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r5",
+        "note": null
+      },
+      "/transactions/5/date": {
+        "node_id": "n_79ab4b0113",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w117",
+              "p1w118"
+            ],
+            "rects": [
+              [
+                72.0,
+                433.66,
+                93.78,
+                441.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r6",
+        "note": null
+      },
+      "/transactions/5/description": {
+        "node_id": "n_a2bee0cd35",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w119",
+              "p1w120",
+              "p1w121",
+              "p1w122",
+              "p1w125",
+              "p1w126",
+              "p1w127"
+            ],
+            "rects": [
+              [
+                104.0,
+                433.66,
+                183.15,
+                441.66
+              ],
+              [
+                104.0,
+                443.66,
+                243.6,
+                451.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r6",
+        "note": null
+      },
+      "/transactions/5/withdrawal": {
+        "node_id": "n_3f3da2ecaf",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w123"
+            ],
+            "rects": [
+              [
+                284.43,
+                433.66,
+                300.0,
+                441.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r6",
+        "note": null
+      },
+      "/transactions/5/balance": {
+        "node_id": "n_4640d5f624",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w124"
+            ],
+            "rects": [
+              [
+                398.86,
+                433.66,
+                430.0,
+                441.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r6",
+        "note": null
+      },
+      "/transactions/5": {
+        "node_id": "n_44288a6775",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w117",
+              "p1w118",
+              "p1w119",
+              "p1w120",
+              "p1w121",
+              "p1w122",
+              "p1w123",
+              "p1w124",
+              "p1w125",
+              "p1w126",
+              "p1w127"
+            ],
+            "rects": [
+              [
+                72.0,
+                433.66,
+                430.0,
+                441.66
+              ],
+              [
+                104.0,
+                443.66,
+                243.6,
+                451.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r6",
+        "note": null
+      },
+      "/transactions/6/date": {
+        "node_id": "n_30068757aa",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w128",
+              "p1w129"
+            ],
+            "rects": [
+              [
+                72.0,
+                457.66,
+                93.78,
+                465.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r7",
+        "note": null
+      },
+      "/transactions/6/description": {
+        "node_id": "n_580f8f980a",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w130",
+              "p1w131",
+              "p1w134",
+              "p1w135",
+              "p1w136"
+            ],
+            "rects": [
+              [
+                104.0,
+                457.66,
+                159.12,
+                465.66
+              ],
+              [
+                104.0,
+                467.66,
+                243.6,
+                475.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r7",
+        "note": null
+      },
+      "/transactions/6/deposit": {
+        "node_id": "n_0be267cd0a",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w132"
+            ],
+            "rects": [
+              [
+                344.43,
+                457.66,
+                360.0,
+                465.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r7",
+        "note": null
+      },
+      "/transactions/6/balance": {
+        "node_id": "n_2a2634bfe4",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w133"
+            ],
+            "rects": [
+              [
+                398.86,
+                457.66,
+                430.0,
+                465.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r7",
+        "note": null
+      },
+      "/transactions/6": {
+        "node_id": "n_2cfcc609d0",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w128",
+              "p1w129",
+              "p1w130",
+              "p1w131",
+              "p1w132",
+              "p1w133",
+              "p1w134",
+              "p1w135",
+              "p1w136"
+            ],
+            "rects": [
+              [
+                72.0,
+                457.66,
+                430.0,
+                465.66
+              ],
+              [
+                104.0,
+                467.66,
+                243.6,
+                475.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r7",
+        "note": null
+      },
+      "/transactions/7/date": {
+        "node_id": "n_06252d7393",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w137",
+              "p1w138"
+            ],
+            "rects": [
+              [
+                72.0,
+                481.66,
+                93.78,
+                489.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r8",
+        "note": null
+      },
+      "/transactions/7/description": {
+        "node_id": "n_4ebec4407c",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w139",
+              "p1w140",
+              "p1w143",
+              "p1w144",
+              "p1w145",
+              "p1w146"
+            ],
+            "rects": [
+              [
+                104.0,
+                481.66,
+                159.12,
+                489.66
+              ],
+              [
+                104.0,
+                491.66,
+                251.61,
+                499.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r8",
+        "note": null
+      },
+      "/transactions/7/deposit": {
+        "node_id": "n_8b8b8f0722",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w141"
+            ],
+            "rects": [
+              [
+                344.43,
+                481.66,
+                360.0,
+                489.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r8",
+        "note": null
+      },
+      "/transactions/7/balance": {
+        "node_id": "n_8107df5acf",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w142"
+            ],
+            "rects": [
+              [
+                398.86,
+                481.66,
+                430.0,
+                489.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r8",
+        "note": null
+      },
+      "/transactions/7": {
+        "node_id": "n_f68c42cd52",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w137",
+              "p1w138",
+              "p1w139",
+              "p1w140",
+              "p1w141",
+              "p1w142",
+              "p1w143",
+              "p1w144",
+              "p1w145",
+              "p1w146"
+            ],
+            "rects": [
+              [
+                72.0,
+                481.66,
+                430.0,
+                489.66
+              ],
+              [
+                104.0,
+                491.66,
+                251.61,
+                499.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r8",
+        "note": null
+      },
+      "/transactions/8/date": {
+        "node_id": "n_3326f26595",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w147",
+              "p1w148"
+            ],
+            "rects": [
+              [
+                72.0,
+                505.66,
+                93.78,
+                513.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r9",
+        "note": null
+      },
+      "/transactions/8/description": {
+        "node_id": "n_025833a3d8",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w149",
+              "p1w152",
+              "p1w153",
+              "p1w154"
+            ],
+            "rects": [
+              [
+                104.0,
+                505.66,
+                139.13,
+                513.66
+              ],
+              [
+                104.0,
+                515.66,
+                205.82,
+                523.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r9",
+        "note": null
+      },
+      "/transactions/8/withdrawal": {
+        "node_id": "n_21d959705b",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w150"
+            ],
+            "rects": [
+              [
+                279.98,
+                505.66,
+                300.0,
+                513.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r9",
+        "note": null
+      },
+      "/transactions/8/balance": {
+        "node_id": "n_c2ddb52818",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w151"
+            ],
+            "rects": [
+              [
+                398.86,
+                505.66,
+                430.0,
+                513.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r9",
+        "note": null
+      },
+      "/transactions/8": {
+        "node_id": "n_a79528d265",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w147",
+              "p1w148",
+              "p1w149",
+              "p1w150",
+              "p1w151",
+              "p1w152",
+              "p1w153",
+              "p1w154"
+            ],
+            "rects": [
+              [
+                72.0,
+                505.66,
+                430.0,
+                513.66
+              ],
+              [
+                104.0,
+                515.66,
+                205.82,
+                523.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r9",
+        "note": null
+      },
+      "/transactions/9/date": {
+        "node_id": "n_ac346fd241",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w155",
+              "p1w156"
+            ],
+            "rects": [
+              [
+                72.0,
+                529.66,
+                93.78,
+                537.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r10",
+        "note": null
+      },
+      "/transactions/9/description": {
+        "node_id": "n_90a208b638",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w157",
+              "p1w158",
+              "p1w159",
+              "p1w160",
+              "p1w163",
+              "p1w164",
+              "p1w165",
+              "p1w166"
+            ],
+            "rects": [
+              [
+                104.0,
+                529.66,
+                183.15,
+                537.66
+              ],
+              [
+                104.0,
+                539.66,
+                251.61,
+                547.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r10",
+        "note": null
+      },
+      "/transactions/9/withdrawal": {
+        "node_id": "n_679a53d2be",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w161"
+            ],
+            "rects": [
+              [
+                279.98,
+                529.66,
+                300.0,
+                537.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r10",
+        "note": null
+      },
+      "/transactions/9/balance": {
+        "node_id": "n_1cb9a7ec91",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w162"
+            ],
+            "rects": [
+              [
+                398.86,
+                529.66,
+                430.0,
+                537.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r10",
+        "note": null
+      },
+      "/transactions/9": {
+        "node_id": "n_355f84b0fa",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w155",
+              "p1w156",
+              "p1w157",
+              "p1w158",
+              "p1w159",
+              "p1w160",
+              "p1w161",
+              "p1w162",
+              "p1w163",
+              "p1w164",
+              "p1w165",
+              "p1w166"
+            ],
+            "rects": [
+              [
+                72.0,
+                529.66,
+                430.0,
+                537.66
+              ],
+              [
+                104.0,
+                539.66,
+                251.61,
+                547.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r10",
+        "note": null
+      },
+      "/transactions/10/date": {
+        "node_id": "n_debb51a22a",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w167",
+              "p1w168"
+            ],
+            "rects": [
+              [
+                72.0,
+                553.66,
+                93.78,
+                561.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r11",
+        "note": null
+      },
+      "/transactions/10/description": {
+        "node_id": "n_28a1295b14",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w169",
+              "p1w170",
+              "p1w171",
+              "p1w172",
+              "p1w175",
+              "p1w176",
+              "p1w177",
+              "p1w178",
+              "p1w179"
+            ],
+            "rects": [
+              [
+                104.0,
+                553.66,
+                183.15,
+                561.66
+              ],
+              [
+                104.0,
+                563.66,
+                230.26,
+                571.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r11",
+        "note": null
+      },
+      "/transactions/10/withdrawal": {
+        "node_id": "n_cdb68fdbc2",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w173"
+            ],
+            "rects": [
+              [
+                279.98,
+                553.66,
+                300.0,
+                561.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r11",
+        "note": null
+      },
+      "/transactions/10/balance": {
+        "node_id": "n_fb6aef5549",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w174"
+            ],
+            "rects": [
+              [
+                398.86,
+                553.66,
+                430.0,
+                561.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r11",
+        "note": null
+      },
+      "/transactions/10": {
+        "node_id": "n_e420faeb64",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w167",
+              "p1w168",
+              "p1w169",
+              "p1w170",
+              "p1w171",
+              "p1w172",
+              "p1w173",
+              "p1w174",
+              "p1w175",
+              "p1w176",
+              "p1w177",
+              "p1w178",
+              "p1w179"
+            ],
+            "rects": [
+              [
+                72.0,
+                553.66,
+                430.0,
+                561.66
+              ],
+              [
+                104.0,
+                563.66,
+                230.26,
+                571.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p1r11",
+        "note": null
+      },
+      "/transactions/11/date": {
+        "node_id": "n_0257902447",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w29",
+              "p2w30"
+            ],
+            "rects": [
+              [
+                72.0,
+                159.66,
+                98.23,
+                167.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r0",
+        "note": null
+      },
+      "/transactions/11/description": {
+        "node_id": "n_a6991ee22c",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w31",
+              "p2w32",
+              "p2w33",
+              "p2w34",
+              "p2w37",
+              "p2w38",
+              "p2w39",
+              "p2w40"
+            ],
+            "rects": [
+              [
+                104.0,
+                159.66,
+                183.15,
+                167.66
+              ],
+              [
+                104.0,
+                169.66,
+                274.1,
+                177.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r0",
+        "note": null
+      },
+      "/transactions/11/withdrawal": {
+        "node_id": "n_62ab416304",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w35"
+            ],
+            "rects": [
+              [
+                279.98,
+                159.66,
+                300.0,
+                167.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r0",
+        "note": null
+      },
+      "/transactions/11/balance": {
+        "node_id": "n_8c2b8ce49d",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w36"
+            ],
+            "rects": [
+              [
+                398.86,
+                159.66,
+                430.0,
+                167.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r0",
+        "note": null
+      },
+      "/transactions/11": {
+        "node_id": "n_6ac8933cef",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w29",
+              "p2w30",
+              "p2w31",
+              "p2w32",
+              "p2w33",
+              "p2w34",
+              "p2w35",
+              "p2w36",
+              "p2w37",
+              "p2w38",
+              "p2w39",
+              "p2w40"
+            ],
+            "rects": [
+              [
+                72.0,
+                159.66,
+                430.0,
+                167.66
+              ],
+              [
+                104.0,
+                169.66,
+                274.1,
+                177.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r0",
+        "note": null
+      },
+      "/transactions/12/date": {
+        "node_id": "n_a129e40930",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w41",
+              "p2w42"
+            ],
+            "rects": [
+              [
+                72.0,
+                183.66,
+                98.23,
+                191.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r1",
+        "note": null
+      },
+      "/transactions/12/description": {
+        "node_id": "n_7974ab4452",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w43",
+              "p2w44",
+              "p2w45",
+              "p2w46",
+              "p2w49",
+              "p2w50",
+              "p2w51",
+              "p2w52",
+              "p2w53",
+              "p2w54"
+            ],
+            "rects": [
+              [
+                104.0,
+                183.66,
+                183.15,
+                191.66
+              ],
+              [
+                104.0,
+                193.66,
+                247.62,
+                201.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r1",
+        "note": null
+      },
+      "/transactions/12/withdrawal": {
+        "node_id": "n_b21552b980",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w47"
+            ],
+            "rects": [
+              [
+                279.98,
+                183.66,
+                300.0,
+                191.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r1",
+        "note": null
+      },
+      "/transactions/12/balance": {
+        "node_id": "n_bf9b6b09e8",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w48"
+            ],
+            "rects": [
+              [
+                398.86,
+                183.66,
+                430.0,
+                191.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r1",
+        "note": null
+      },
+      "/transactions/12": {
+        "node_id": "n_e2c647aa0a",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w41",
+              "p2w42",
+              "p2w43",
+              "p2w44",
+              "p2w45",
+              "p2w46",
+              "p2w47",
+              "p2w48",
+              "p2w49",
+              "p2w50",
+              "p2w51",
+              "p2w52",
+              "p2w53",
+              "p2w54"
+            ],
+            "rects": [
+              [
+                72.0,
+                183.66,
+                430.0,
+                191.66
+              ],
+              [
+                104.0,
+                193.66,
+                247.62,
+                201.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r1",
+        "note": null
+      },
+      "/transactions/13/date": {
+        "node_id": "n_ef9e28c445",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w55",
+              "p2w56"
+            ],
+            "rects": [
+              [
+                72.0,
+                219.66,
+                98.23,
+                227.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r2",
+        "note": null
+      },
+      "/transactions/13/description": {
+        "node_id": "n_dd0874ead6",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w57",
+              "p2w58",
+              "p2w61",
+              "p2w62"
+            ],
+            "rects": [
+              [
+                104.0,
+                219.66,
+                157.34,
+                227.66
+              ],
+              [
+                104.0,
+                229.66,
+                144.9,
+                237.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r2",
+        "note": null
+      },
+      "/transactions/13/withdrawal": {
+        "node_id": "n_ebd543e491",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w59"
+            ],
+            "rects": [
+              [
+                275.54,
+                219.66,
+                300.0,
+                227.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r2",
+        "note": null
+      },
+      "/transactions/13/balance": {
+        "node_id": "n_2d0a9d71c4",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w60"
+            ],
+            "rects": [
+              [
+                405.54,
+                219.66,
+                430.0,
+                227.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r2",
+        "note": null
+      },
+      "/transactions/13": {
+        "node_id": "n_e24537349a",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w55",
+              "p2w56",
+              "p2w57",
+              "p2w58",
+              "p2w59",
+              "p2w60",
+              "p2w61",
+              "p2w62"
+            ],
+            "rects": [
+              [
+                72.0,
+                219.66,
+                430.0,
+                227.66
+              ],
+              [
+                104.0,
+                229.66,
+                144.9,
+                237.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r2",
+        "note": null
+      },
+      "/transactions/14/date": {
+        "node_id": "n_1e4f4a789a",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w63",
+              "p2w64"
+            ],
+            "rects": [
+              [
+                72.0,
+                243.66,
+                98.23,
+                251.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r3",
+        "note": null
+      },
+      "/transactions/14/description": {
+        "node_id": "n_f2a729527a",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w65",
+              "p2w66",
+              "p2w69",
+              "p2w70"
+            ],
+            "rects": [
+              [
+                104.0,
+                243.66,
+                157.34,
+                251.66
+              ],
+              [
+                104.0,
+                253.66,
+                144.9,
+                261.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r3",
+        "note": null
+      },
+      "/transactions/14/withdrawal": {
+        "node_id": "n_70ea55b219",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w67"
+            ],
+            "rects": [
+              [
+                275.54,
+                243.66,
+                300.0,
+                251.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r3",
+        "note": null
+      },
+      "/transactions/14/balance": {
+        "node_id": "n_a3533dd94d",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w68"
+            ],
+            "rects": [
+              [
+                405.54,
+                243.66,
+                430.0,
+                251.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r3",
+        "note": null
+      },
+      "/transactions/14": {
+        "node_id": "n_696ccfc018",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w63",
+              "p2w64",
+              "p2w65",
+              "p2w66",
+              "p2w67",
+              "p2w68",
+              "p2w69",
+              "p2w70"
+            ],
+            "rects": [
+              [
+                72.0,
+                243.66,
+                430.0,
+                251.66
+              ],
+              [
+                104.0,
+                253.66,
+                144.9,
+                261.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r3",
+        "note": null
+      },
+      "/transactions/15/date": {
+        "node_id": "n_1e5a65fa83",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w71",
+              "p2w72"
+            ],
+            "rects": [
+              [
+                72.0,
+                267.66,
+                98.23,
+                275.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r4",
+        "note": null
+      },
+      "/transactions/15/description": {
+        "node_id": "n_605f748d90",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w73",
+              "p2w74",
+              "p2w75",
+              "p2w76",
+              "p2w79",
+              "p2w80",
+              "p2w81",
+              "p2w82"
+            ],
+            "rects": [
+              [
+                104.0,
+                267.66,
+                183.15,
+                275.66
+              ],
+              [
+                104.0,
+                277.66,
+                255.17,
+                285.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r4",
+        "note": null
+      },
+      "/transactions/15/withdrawal": {
+        "node_id": "n_75baa0a606",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w77"
+            ],
+            "rects": [
+              [
+                279.98,
+                267.66,
+                300.0,
+                275.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r4",
+        "note": null
+      },
+      "/transactions/15/balance": {
+        "node_id": "n_e759172a1d",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w78"
+            ],
+            "rects": [
+              [
+                405.54,
+                267.66,
+                430.0,
+                275.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r4",
+        "note": null
+      },
+      "/transactions/15": {
+        "node_id": "n_88cf7cee81",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w71",
+              "p2w72",
+              "p2w73",
+              "p2w74",
+              "p2w75",
+              "p2w76",
+              "p2w77",
+              "p2w78",
+              "p2w79",
+              "p2w80",
+              "p2w81",
+              "p2w82"
+            ],
+            "rects": [
+              [
+                72.0,
+                267.66,
+                430.0,
+                275.66
+              ],
+              [
+                104.0,
+                277.66,
+                255.17,
+                285.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r4",
+        "note": null
+      },
+      "/transactions/16/date": {
+        "node_id": "n_bf28b33733",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w83",
+              "p2w84"
+            ],
+            "rects": [
+              [
+                72.0,
+                291.66,
+                98.23,
+                299.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r5",
+        "note": null
+      },
+      "/transactions/16/description": {
+        "node_id": "n_3d1fd47f22",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w85",
+              "p2w86",
+              "p2w89",
+              "p2w90",
+              "p2w91"
+            ],
+            "rects": [
+              [
+                104.0,
+                291.66,
+                146.24,
+                299.66
+              ],
+              [
+                104.0,
+                301.66,
+                175.58,
+                309.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r5",
+        "note": null
+      },
+      "/transactions/16/deposit": {
+        "node_id": "n_e77c09d6ea",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w87"
+            ],
+            "rects": [
+              [
+                335.54,
+                291.66,
+                360.0,
+                299.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r5",
+        "note": null
+      },
+      "/transactions/16/balance": {
+        "node_id": "n_632c68bfcd",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w88"
+            ],
+            "rects": [
+              [
+                405.54,
+                291.66,
+                430.0,
+                299.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r5",
+        "note": null
+      },
+      "/transactions/16": {
+        "node_id": "n_91766c93a6",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w83",
+              "p2w84",
+              "p2w85",
+              "p2w86",
+              "p2w87",
+              "p2w88",
+              "p2w89",
+              "p2w90",
+              "p2w91"
+            ],
+            "rects": [
+              [
+                72.0,
+                291.66,
+                430.0,
+                299.66
+              ],
+              [
+                104.0,
+                301.66,
+                175.58,
+                309.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r5",
+        "note": null
+      },
+      "/transactions/17/date": {
+        "node_id": "n_5e7fbd4d10",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w92",
+              "p2w93"
+            ],
+            "rects": [
+              [
+                72.0,
+                315.66,
+                98.23,
+                323.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r6",
+        "note": null
+      },
+      "/transactions/17/description": {
+        "node_id": "n_ab5b7b1a40",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w94",
+              "p2w95",
+              "p2w96",
+              "p2w97",
+              "p2w100",
+              "p2w101",
+              "p2w102"
+            ],
+            "rects": [
+              [
+                104.0,
+                315.66,
+                183.15,
+                323.66
+              ],
+              [
+                104.0,
+                325.66,
+                243.6,
+                333.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r6",
+        "note": null
+      },
+      "/transactions/17/withdrawal": {
+        "node_id": "n_5464f15623",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w98"
+            ],
+            "rects": [
+              [
+                284.43,
+                315.66,
+                300.0,
+                323.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r6",
+        "note": null
+      },
+      "/transactions/17/balance": {
+        "node_id": "n_ad95ee0180",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w99"
+            ],
+            "rects": [
+              [
+                405.54,
+                315.66,
+                430.0,
+                323.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r6",
+        "note": null
+      },
+      "/transactions/17": {
+        "node_id": "n_5c169774ca",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w92",
+              "p2w93",
+              "p2w94",
+              "p2w95",
+              "p2w96",
+              "p2w97",
+              "p2w98",
+              "p2w99",
+              "p2w100",
+              "p2w101",
+              "p2w102"
+            ],
+            "rects": [
+              [
+                72.0,
+                315.66,
+                430.0,
+                323.66
+              ],
+              [
+                104.0,
+                325.66,
+                243.6,
+                333.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r6",
+        "note": "identical rows exist; paired by order"
+      },
+      "/transactions/18/date": {
+        "node_id": "n_1612222682",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w103",
+              "p2w104"
+            ],
+            "rects": [
+              [
+                72.0,
+                339.66,
+                98.23,
+                347.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r7",
+        "note": null
+      },
+      "/transactions/18/description": {
+        "node_id": "n_b864eae458",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w105",
+              "p2w106",
+              "p2w109",
+              "p2w110",
+              "p2w111"
+            ],
+            "rects": [
+              [
+                104.0,
+                339.66,
+                159.12,
+                347.66
+              ],
+              [
+                104.0,
+                349.66,
+                243.6,
+                357.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r7",
+        "note": null
+      },
+      "/transactions/18/deposit": {
+        "node_id": "n_e0bcaf7dac",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w107"
+            ],
+            "rects": [
+              [
+                344.43,
+                339.66,
+                360.0,
+                347.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r7",
+        "note": null
+      },
+      "/transactions/18/balance": {
+        "node_id": "n_b357a61592",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w108"
+            ],
+            "rects": [
+              [
+                405.54,
+                339.66,
+                430.0,
+                347.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r7",
+        "note": null
+      },
+      "/transactions/18": {
+        "node_id": "n_24c159bab0",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w103",
+              "p2w104",
+              "p2w105",
+              "p2w106",
+              "p2w107",
+              "p2w108",
+              "p2w109",
+              "p2w110",
+              "p2w111"
+            ],
+            "rects": [
+              [
+                72.0,
+                339.66,
+                430.0,
+                347.66
+              ],
+              [
+                104.0,
+                349.66,
+                243.6,
+                357.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r7",
+        "note": "identical rows exist; paired by order"
+      },
+      "/transactions/19/date": {
+        "node_id": "n_df97517d81",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w112",
+              "p2w113"
+            ],
+            "rects": [
+              [
+                72.0,
+                363.66,
+                98.23,
+                371.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r8",
+        "note": null
+      },
+      "/transactions/19/description": {
+        "node_id": "n_42a140b872",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w114",
+              "p2w115",
+              "p2w116",
+              "p2w117",
+              "p2w120",
+              "p2w121",
+              "p2w122"
+            ],
+            "rects": [
+              [
+                104.0,
+                363.66,
+                183.15,
+                371.66
+              ],
+              [
+                104.0,
+                373.66,
+                243.6,
+                381.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r8",
+        "note": null
+      },
+      "/transactions/19/withdrawal": {
+        "node_id": "n_8ac5849456",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w118"
+            ],
+            "rects": [
+              [
+                284.43,
+                363.66,
+                300.0,
+                371.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r8",
+        "note": null
+      },
+      "/transactions/19/balance": {
+        "node_id": "n_9269c2b6e3",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w119"
+            ],
+            "rects": [
+              [
+                405.54,
+                363.66,
+                430.0,
+                371.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r8",
+        "note": null
+      },
+      "/transactions/19": {
+        "node_id": "n_8b5908efed",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w112",
+              "p2w113",
+              "p2w114",
+              "p2w115",
+              "p2w116",
+              "p2w117",
+              "p2w118",
+              "p2w119",
+              "p2w120",
+              "p2w121",
+              "p2w122"
+            ],
+            "rects": [
+              [
+                72.0,
+                363.66,
+                430.0,
+                371.66
+              ],
+              [
+                104.0,
+                373.66,
+                243.6,
+                381.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r8",
+        "note": "identical rows exist; paired by order"
+      },
+      "/transactions/20/date": {
+        "node_id": "n_5674cfef6b",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w123",
+              "p2w124"
+            ],
+            "rects": [
+              [
+                72.0,
+                387.66,
+                98.23,
+                395.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r9",
+        "note": null
+      },
+      "/transactions/20/description": {
+        "node_id": "n_dd16b207fe",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w125",
+              "p2w126",
+              "p2w129",
+              "p2w130",
+              "p2w131"
+            ],
+            "rects": [
+              [
+                104.0,
+                387.66,
+                159.12,
+                395.66
+              ],
+              [
+                104.0,
+                397.66,
+                243.6,
+                405.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r9",
+        "note": null
+      },
+      "/transactions/20/deposit": {
+        "node_id": "n_9fb25d614c",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w127"
+            ],
+            "rects": [
+              [
+                344.43,
+                387.66,
+                360.0,
+                395.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r9",
+        "note": null
+      },
+      "/transactions/20/balance": {
+        "node_id": "n_f11085359d",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w128"
+            ],
+            "rects": [
+              [
+                405.54,
+                387.66,
+                430.0,
+                395.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r9",
+        "note": null
+      },
+      "/transactions/20": {
+        "node_id": "n_7c943011ad",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w123",
+              "p2w124",
+              "p2w125",
+              "p2w126",
+              "p2w127",
+              "p2w128",
+              "p2w129",
+              "p2w130",
+              "p2w131"
+            ],
+            "rects": [
+              [
+                72.0,
+                387.66,
+                430.0,
+                395.66
+              ],
+              [
+                104.0,
+                397.66,
+                243.6,
+                405.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r9",
+        "note": "identical rows exist; paired by order"
+      },
+      "/transactions/21/date": {
+        "node_id": "n_a35b9f3bc1",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w132",
+              "p2w133"
+            ],
+            "rects": [
+              [
+                72.0,
+                411.66,
+                98.23,
+                419.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r10",
+        "note": null
+      },
+      "/transactions/21/description": {
+        "node_id": "n_5157ebbc5b",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w134",
+              "p2w135",
+              "p2w136",
+              "p2w137",
+              "p2w140",
+              "p2w141",
+              "p2w142",
+              "p2w143",
+              "p2w144"
+            ],
+            "rects": [
+              [
+                104.0,
+                411.66,
+                183.15,
+                419.66
+              ],
+              [
+                104.0,
+                421.66,
+                224.04,
+                429.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r10",
+        "note": null
+      },
+      "/transactions/21/withdrawal": {
+        "node_id": "n_d8b38661c9",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w138"
+            ],
+            "rects": [
+              [
+                279.98,
+                411.66,
+                300.0,
+                419.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r10",
+        "note": null
+      },
+      "/transactions/21/balance": {
+        "node_id": "n_9afcff233c",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w139"
+            ],
+            "rects": [
+              [
+                405.54,
+                411.66,
+                430.0,
+                419.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r10",
+        "note": null
+      },
+      "/transactions/21": {
+        "node_id": "n_d28623118e",
+        "status": "exact",
+        "confidence": 1.0,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 2,
+            "word_ids": [
+              "p2w132",
+              "p2w133",
+              "p2w134",
+              "p2w135",
+              "p2w136",
+              "p2w137",
+              "p2w138",
+              "p2w139",
+              "p2w140",
+              "p2w141",
+              "p2w142",
+              "p2w143",
+              "p2w144"
+            ],
+            "rects": [
+              [
+                72.0,
+                411.66,
+                430.0,
+                419.66
+              ],
+              [
+                104.0,
+                421.66,
+                224.04,
+                429.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": "p2r10",
+        "note": null
+      },
+      "/institution": {
+        "node_id": "n_26cd053a88",
+        "status": "fuzzy",
+        "confidence": 0.6429,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w24"
+            ],
+            "rects": [
+              [
+                400.0,
+                183.66,
+                475.13,
+                191.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": null,
+        "note": null
+      },
+      "/account_holder": {
+        "node_id": "n_66cb61a4de",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w2",
+              "p1w3",
+              "p1w4"
+            ],
+            "rects": [
+              [
+                60.0,
+                113.66,
+                163.11,
+                121.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": null,
+        "note": null
+      },
+      "/account_number_masked": {
+        "node_id": "n_631277358f",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w15",
+              "p1w16",
+              "p1w17"
+            ],
+            "rects": [
+              [
+                380.0,
+                137.66,
+                437.82,
+                145.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": null,
+        "note": null
+      },
+      "/account_type": {
+        "node_id": "n_47bc4e7d45",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w19",
+              "p1w20",
+              "p1w21",
+              "p1w22"
+            ],
+            "rects": [
+              [
+                79.12,
+                183.66,
+                196.53,
+                191.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": null,
+        "note": null
+      },
+      "/currency": {
+        "node_id": "n_8d6a9fba89",
+        "status": "derived",
+        "confidence": null,
+        "method": "derived",
+        "spans": [],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": null,
+        "note": "not printed in the document"
+      },
+      "/period_start": {
+        "node_id": "n_19494390cf",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w29",
+              "p1w30",
+              "p1w31"
+            ],
+            "rects": [
+              [
+                146.71,
+                209.66,
+                196.07,
+                217.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": null,
+        "note": null
+      },
+      "/period_end": {
+        "node_id": "n_d1a29bb223",
+        "status": "exact",
+        "confidence": 0.9,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w44",
+              "p1w45",
+              "p1w46"
+            ],
+            "rects": [
+              [
+                143.14,
+                242.66,
+                191.62,
+                250.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": null,
+        "note": null
+      },
+      "/opening_balance": {
+        "node_id": "n_99bd872bb8",
+        "status": "exact",
+        "confidence": 0.99,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w32"
+            ],
+            "rects": [
+              [
+                264.42,
+                209.66,
+                300.0,
+                217.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": null,
+        "note": null
+      },
+      "/closing_balance": {
+        "node_id": "n_b11f694257",
+        "status": "exact",
+        "confidence": 0.99,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w47"
+            ],
+            "rects": [
+              [
+                271.09,
+                242.66,
+                300.0,
+                250.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": null,
+        "note": null
+      },
+      "/total_withdrawals": {
+        "node_id": "n_18851e0471",
+        "status": "exact",
+        "confidence": 0.99,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w36"
+            ],
+            "rects": [
+              [
+                264.42,
+                220.66,
+                300.0,
+                228.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": null,
+        "note": null
+      },
+      "/total_deposits": {
+        "node_id": "n_59ee9dd71e",
+        "status": "exact",
+        "confidence": 0.99,
+        "method": "aligner",
+        "spans": [
+          {
+            "page": 1,
+            "word_ids": [
+              "p1w40"
+            ],
+            "rects": [
+              [
+                264.42,
+                231.66,
+                300.0,
+                239.66
+              ]
+            ]
+          }
+        ],
+        "candidates": [],
+        "evidence_line_ids": [],
+        "anchor_id": null,
+        "note": null
+      }
+    },
+    "stats": {
+      "total": 121,
+      "by_status": {
+        "exact": 119,
+        "fuzzy": 1,
+        "derived": 1
+      }
+    },
+    "layout_artifact_id": null
+  },
+  "corrections": [
+    {
+      "id": "corr_demo_1",
+      "pointer": "/transactions/0/withdrawal",
+      "node_id": "n_0400551299",
+      "op": "replace",
+      "old": "340.00",
+      "new": "344.22",
+      "user_id": "usr_admin_default",
+      "at": "2026-10-24T12:00:00Z",
+      "reason": "OCR error correction"
+    }
+  ],
+  "approval": {
+    "status": "pending",
+    "by": null,
+    "at": null
+  }
+}

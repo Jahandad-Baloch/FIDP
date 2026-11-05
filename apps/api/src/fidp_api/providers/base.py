@@ -4,22 +4,29 @@
 from abc import ABC, abstractmethod
 
 from fidp_contracts.common import ApiError
-from fidp_contracts.errors import PROVIDER_ERROR_CODE, ProviderErrorKind, make_error
+from fidp_contracts.errors import (
+    PROVIDER_ERROR_CODE,
+    FidpError,
+    ProviderErrorKind,
+    make_error,
+)
 from fidp_contracts.llm import LlmRequest, LlmResponse
 from fidp_contracts.settings import LlmProvider, LlmSelection
 from pydantic import SecretStr
 
 
-class ProviderCallError(Exception):
-    """Raised by adapters; carries the normalised kind so callers never see SDK exceptions."""
+class ProviderCallError(FidpError):
+    """Raised by adapters; carries normalized kind so callers never see vendor SDK exceptions."""
 
     def __init__(self, kind: ProviderErrorKind, message: str | None = None) -> None:
-        super().__init__(message or kind.value)
         self.kind = kind
+        err = make_error(PROVIDER_ERROR_CODE[kind], message=message or kind.value)
+        super().__init__(err)
 
     def to_api_error(self, trace_id: str | None = None) -> ApiError:
-        msg = str(self) if str(self) != self.kind.value else None
-        return make_error(PROVIDER_ERROR_CODE[self.kind], message=msg, trace_id=trace_id)
+        if trace_id and not self.api_error.trace_id:
+            return self.api_error.model_copy(update={"trace_id": trace_id})
+        return self.api_error
 
 
 class LlmProviderAdapter(ABC):

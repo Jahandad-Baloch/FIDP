@@ -1,4 +1,4 @@
-.
+
 ├── README.md
 ├── apps
 │   ├── api
@@ -24,6 +24,7 @@
 │   │   │   │   │   ├── artifacts.py
 │   │   │   │   │   ├── documents.py
 │   │   │   │   │   └── results.py
+│   │   │   │   ├── seed.py
 │   │   │   │   ├── session.py
 │   │   │   │   └── usage.py
 │   │   │   ├── dependencies.py
@@ -53,6 +54,7 @@
 │   │   │   ├── storage.py
 │   │   │   └── worker.py
 │   │   └── tests
+│   │       ├── test_airgap.py
 │   │       ├── test_backend.py
 │   │       ├── test_m3_e2e.py
 │   │       ├── test_pipeline.py
@@ -138,20 +140,46 @@
 │       ├── tsconfig.json
 │       ├── tsconfig.node.json
 │       └── vite.config.ts
-├── data/artifacts
+├── data/artifacts/usr_admin_default
+│   ├── 01
+│   │   └── 0109cce.pdf
+│   ├── 18
+│   │   └── 18a1543.pdf
+│   ├── 29
+│   │   └── 29d003.json
+│   ├── 3b
+│   │   └── 3bc1f6.json
+│   ├── 44
+│   │   └── 44a843.pdf
+│   ├── 9e
+│   │   └── 9ee1a0.pdf
+│   ├── a1
+│   │   └── a1c2ab.pdf
+│   ├── f1
+│   │   └── f18903f.pdf
+│   └── f2
+│       └── f24ba92.pdf
 ├── docker-compose.yml
 ├── docs
+│   ├── Adding-A-New-Document-Type.md
+│   ├── Architecture-Deep-Dive.md
+│   ├── Architecture-Development-And-Deployment Guide.md
+│   ├── Commercial-Offering-Catalog.md
 │   ├── Context-And-Navigation-Guide.md
-│   ├── Milestone-3-Backend-Pipeline.md
-│   ├── Milestone-4-Frontend-Core-Workspace.md
-│   ├── Milestone-5-Queue-Settings-And-Pipeline-Graph.md
-│   ├── Milestone-6.md
-│   ├── Milestone-7.md
 │   ├── PRD-FIDP.md
 │   ├── Project-Directory-Tree.txt
-│   └── Status-Summary.md
+│   └── adr
+│       ├── ADR-001-pydantic-single-source-of-truth.md
+│       ├── ADR-002-deterministic-post-hoc-alignment-llm-bbox.md
+│       ├── ADR-003-pointer-keyed-decoupled-provenance-maps.md
+│       ├── ADR-004-postgresql-work-queue.md
+│       ├── ADR-005-langgraph-pipeline-orchestration.md
+│       ├── ADR-006-server-side-fernet-secret-encryption.md
+│       └── ADR-007-optimistic-concurrency-control.md
 ├── eval
 │   ├── datasets
+│   │   ├── bank_statement_gold.json
+│   │   ├── invoice_gold.json
 │   │   ├── synthetic_invoice_acme.pdf
 │   │   ├── synthetic_invoice_nordic.pdf
 │   │   ├── synthetic_invoice_techcorp.pdf
@@ -160,6 +188,8 @@
 │   │   └── synthetic_statements.json
 │   ├── pyproject.toml
 │   ├── reports
+│   │   ├── bank_statement_scorecard.md
+│   │   ├── invoice_scorecard.md
 │   │   ├── m6_invoice_benchmark.md
 │   │   └── m6_statement_benchmark.md
 │   ├── src/fidp_eval
@@ -171,9 +201,11 @@
 │   │   └── synthetic
 │   │       ├── __init__.py
 │   │       ├── invoice.py
+│   │       ├── seed_db.py
 │   │       └── statement.py
 │   └── tests
 │       ├── test_aligner_e2e.py
+│       ├── test_benchmark_regression.py
 │       ├── test_geometry_index.py
 │       └── test_invoice_benchmark.py
 ├── package-lock.json
@@ -183,11 +215,7 @@
 │   │   ├── fixtures
 │   │   │   ├── private
 │   │   │   │   ├── bank_statement
-│   │   │   │   │   ├── June_2023_Statement.pdf
-│   │   │   │   │   └── May_2023_e-Statement.pdf
 │   │   │   │   └── invoices
-│   │   │   │       ├── Invoice-3266786091.pdf
-│   │   │   │       └── vfsglobal_receipt_page1.pdf
 │   │   │   └── public
 │   │   │       ├── bank_statement/digital
 │   │   │       │   ├── 19.jpg
@@ -239,6 +267,13 @@
 │   │   └── tests
 │   │       └── test_contracts.py
 │   └── core
+│       ├── _template
+│       │   ├── __init__.py
+│       │   ├── descriptor.py
+│       │   ├── exports.py
+│       │   ├── profile.py
+│       │   ├── schema.py
+│       │   └── validation.py
 │       ├── pyproject.toml
 │       ├── src/fidp_core
 │       │   ├── __init__.py
@@ -282,7 +317,10 @@
 │           └── test_validation_invoice.py
 ├── pyproject.toml
 ├── scripts
-│   └── export_json_schema.py
+│   ├── audit_pii_and_secrets.py
+│   ├── check_licenses.py
+│   ├── export_json_schema.py
+│   └── verify_m7.sh
 └── uv.lock
 
-67 directories, 230 files
+79 directories, 267 files

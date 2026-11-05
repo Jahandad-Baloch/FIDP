@@ -85,7 +85,7 @@ def test_pipeline_runner_end_to_end_to_needs_review(test_env):
         document_type=DocumentType.BANK_STATEMENT,
         schema_version="1.0",
         pipeline_id="bank_statement.default",
-        llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini"),
+        llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna"),
         hitl=HitlPolicy(auto_approve_when_clean=False),
     )
 

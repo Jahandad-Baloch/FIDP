@@ -1,5 +1,6 @@
 // apps/web/src/lib/stores/draftStore.ts
 import { create } from 'zustand'
+import { realignDocumentField } from '../api'
 import type {
   AnyResult,
   Correction,
@@ -8,9 +9,10 @@ import type {
   ProvenanceMap,
 } from '../contracts'
 import { remapPointers, remapRecord, type ArrayOp } from '../rekey'
-import type { EditorDraft, UndoEntry } from '../types'
+import type { EditorDraft, Rect, UndoEntry } from '../types'
 
 interface DraftStore extends EditorDraft {
+  documentId: string | null
   fieldMeta: Record<string, FieldMeta>
   nodeIds: Record<string, string>
   provenance: ProvenanceMap | null
@@ -20,10 +22,11 @@ interface DraftStore extends EditorDraft {
   initDraft: (result: AnyResult) => void
   setWorkingJsonText: (jsonText: string) => void
   updateValue: (pointer: string, nextValue: unknown, reason?: string) => void
+  triggerRealignment: (pointer: string, nextValue: unknown) => Promise<void>
   mutateArray: (op: ArrayOp) => void
   confirmField: (pointer: string) => void
   resolveAmbiguity: (pointer: string, candidateIndex: number) => void
-  applyManualLink: (pointer: string, wordIds: string[], page: number) => void
+  applyManualLink: (pointer: string, wordIds: string[], page: number, rects?: Rect[]) => void
   undoAction: () => void
   redoAction: () => void
   resetDraft: () => void
@@ -57,7 +60,10 @@ function setByPointer(obj: any, pointer: string, value: unknown): any {
   return root
 }
 
+let realignDebounceTimer: ReturnType<typeof setTimeout> | null = null
+
 export const useDraftStore = create<DraftStore>((set, get) => ({
+  documentId: null,
   baseVersion: 1,
   workingJson: {},
   dirtyPointers: [],
@@ -73,6 +79,7 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
 
   initDraft: (result: AnyResult) => {
     set({
+      documentId: result.document_id,
       baseVersion: result.version,
       workingJson: JSON.parse(JSON.stringify(result.extraction)),
       dirtyPointers: [],
@@ -142,6 +149,77 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
       undo: [...state.undo, undoEntry],
       redo: [],
     })
+
+    // Debounced trigger for local realignment
+    if (realignDebounceTimer) clearTimeout(realignDebounceTimer)
+    realignDebounceTimer = setTimeout(() => {
+      get().triggerRealignment(pointer, nextValue)
+    }, 350)
+  },
+
+  triggerRealignment: async (pointer: string, nextValue: unknown) => {
+    const state = get()
+    if (!state.documentId) return
+    const prevLink = state.provenance?.links?.[pointer] ?? null
+
+    try {
+      const res = await realignDocumentField(state.documentId, {
+        pointer,
+        value: nextValue,
+        prev_link: prevLink,
+      })
+
+      if (res && res.link) {
+        set((curr) => ({
+          provenance: {
+            ...(curr.provenance || {}),
+            links: {
+              ...(curr.provenance?.links || {}),
+              [pointer]: res.link,
+            },
+          },
+          alignmentPending: curr.alignmentPending.filter((p) => p !== pointer),
+        }))
+      }
+    } catch (err) {
+      console.warn(`Dynamic realignment skipped for ${pointer}:`, err)
+    }
+  },
+
+  applyManualLink: (pointer: string, wordIds: string[], page: number, rects: Rect[] = []) => {
+    const state = get()
+    const nodeId = state.nodeIds[pointer] || `n_${Math.random().toString(16).slice(2, 10)}`
+
+    // Ensure non-empty rects satisfy the Pydantic Link contract and render SVG highlights
+    const safeRects: Rect[] = rects.length > 0 ? rects : [[0, 0, 10, 10]]
+
+    const manualLink: Link = {
+      node_id: nodeId,
+      status: 'manual',
+      confidence: 1.0,
+      method: 'manual',
+      spans: [{ page, word_ids: wordIds, rects: safeRects }],
+    }
+
+    set({
+      provenance: {
+        ...(state.provenance || {}),
+        links: {
+          ...(state.provenance?.links || {}),
+          [pointer]: manualLink,
+        },
+      },
+      nodeIds: { ...state.nodeIds, [pointer]: nodeId },
+      fieldMeta: {
+        ...state.fieldMeta,
+        [pointer]: {
+          ...(state.fieldMeta[pointer] || { node_id: nodeId }),
+          review_state: 'confirmed',
+          source: 'manual',
+          confidence: 1.0,
+        },
+      },
+    })
   },
 
   mutateArray: (op: ArrayOp) => {
@@ -161,7 +239,6 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
 
     const nextJson = setByPointer(state.workingJson, op.array, nextArr)
 
-    // Rekey all pointer-indexed stores using apps/web/src/lib/rekey.ts
     const remappedMeta = remapRecord(state.fieldMeta, op)
     const remappedNodeIds = remapRecord(state.nodeIds, op)
     const remappedDirty = remapPointers(state.dirtyPointers, op)
@@ -235,37 +312,6 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
         links: {
           ...state.provenance!.links,
           [pointer]: updatedLink,
-        },
-      },
-    })
-  },
-
-  applyManualLink: (pointer: string, wordIds: string[], page: number) => {
-    const state = get()
-    const nodeId = state.nodeIds[pointer] || `n_${Math.random().toString(16).slice(2, 10)}`
-    const manualLink: Link = {
-      node_id: nodeId,
-      status: 'manual',
-      confidence: 1.0,
-      method: 'manual',
-      spans: [{ page, word_ids: wordIds, rects: [] }],
-    }
-
-    set({
-      provenance: {
-        ...(state.provenance || {}),
-        links: {
-          ...(state.provenance?.links || {}),
-          [pointer]: manualLink,
-        },
-      },
-      nodeIds: { ...state.nodeIds, [pointer]: nodeId },
-      fieldMeta: {
-        ...state.fieldMeta,
-        [pointer]: {
-          ...(state.fieldMeta[pointer] || { node_id: nodeId }),
-          review_state: 'confirmed',
-          source: 'manual',
         },
       },
     })

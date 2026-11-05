@@ -177,13 +177,13 @@ const MOCK_BOOTSTRAP = {
   settings: {
     user_id: 'usr_admin_default',
     default_document_type: 'auto',
-    llm: { provider: 'openai', model: 'gpt-4o-mini', temperature: 0.0 },
+    llm: { provider: 'openai', model: 'gpt-6-luna', temperature: 0.0 },
     hitl: { confidence_threshold: 0.85 },
   },
   credentials: [],
   document_types: [],
   models: [
-    { provider: 'openai', model: 'gpt-4o-mini', display_name: 'GPT-4o Mini' },
+    { provider: 'openai', model: 'gpt-6-luna', display_name: 'GPT-6 Luna' },
   ],
   pipelines: [
     {

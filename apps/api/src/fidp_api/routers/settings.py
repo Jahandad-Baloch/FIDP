@@ -40,7 +40,7 @@ def get_user_settings(
         default_settings = UserSettings(
             user_id=user_id,
             default_document_type="auto",
-            llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini"),
+            llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna"),
             hitl=HitlPolicy(),
             ui=UiPreferences(),
             updated_at=utcnow(),
@@ -81,7 +81,7 @@ def patch_user_settings(
         row = UserSettingsRow(
             user_id=user_id,
             default_document_type="auto",
-            llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini").model_dump(
+            llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna").model_dump(
                 mode="json"
             ),
             hitl=HitlPolicy().model_dump(mode="json"),

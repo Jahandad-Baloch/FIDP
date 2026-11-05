@@ -26,7 +26,7 @@ test.describe('M6: Invoice Document Ingestion, Line-Item Review & Multi-Sheet Ex
           settings: {
             user_id: 'usr_admin',
             default_document_type: 'auto',
-            llm: { provider: 'openai', model: 'gpt-4o-mini' },
+            llm: { provider: 'openai', model: 'gpt-6-luna' },
             hitl: { confidence_threshold: 0.85, auto_approve_when_clean: false },
           },
           credentials: [],

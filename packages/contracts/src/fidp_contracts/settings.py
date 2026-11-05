@@ -1,4 +1,4 @@
-# FILE: packages/contracts/src/fidp_contracts/settings.py
+# packages/contracts/src/fidp_contracts/settings.py
 """User profile, credential views, and HITL policy contracts."""
 
 from datetime import datetime
@@ -11,6 +11,7 @@ from .common import Confidence, Contract, pointer_matches
 from .doctypes.base import DocumentTypeChoice
 
 CredentialStatus = Literal["active", "invalid", "revoked"]
+ReasoningEffort = Literal["none", "low", "medium", "high", "xhigh", "max"]
 
 
 class Role(StrEnum):
@@ -23,7 +24,7 @@ class LlmProvider(StrEnum):
     OPENAI = "openai"
     ANTHROPIC = "anthropic"
     GOOGLE = "google"
-    OPENAI_COMPATIBLE = "openai_compatible"  # Ollama, vLLM, LM Studio, ...
+    OPENAI_COMPATIBLE = "openai_compatible"  # Ollama, vLLM, LM Studio, etc.
     OPENROUTER = "openrouter"  # OpenRouter AI gateway
 
 
@@ -32,7 +33,7 @@ class UserProfile(Contract):
     display_name: str
     email: str | None = None
     org_id: str | None = None
-    role: Role = Role.ADMIN  # local single-user mode defaults to admin
+    role: Role = Role.ADMIN
 
 
 class LlmSelection(Contract):
@@ -40,16 +41,18 @@ class LlmSelection(Contract):
     model: str
     temperature: float = Field(default=0.0, ge=0.0, le=2.0)
     max_output_tokens: int | None = Field(default=None, gt=0)
-    base_url: str | None = None  # only for openai_compatible
-    credential_id: str | None = None  # reference, never the key itself
+    base_url: str | None = None  # for openai_compatible & custom endpoints
+    credential_id: str | None = None
+    reasoning_effort: ReasoningEffort | None = None
+    thinking_budget: int | None = Field(default=None, ge=0)
 
 
 class HitlPolicy(Contract):
-    """Human-in-the-loop policy. Evaluated both server-side and (mirrored) in the client."""
+    """Human-in-the-loop policy evaluated both server-side and client-side."""
 
     confidence_threshold: Confidence = 0.85
-    per_field_thresholds: dict[str, Confidence] = {}  # pointer pattern -> threshold
-    always_review: list[str] = []  # pointer patterns, e.g. "/closing_balance"
+    per_field_thresholds: dict[str, Confidence] = {}
+    always_review: list[str] = []
     review_unlinked: bool = True
     review_ambiguous: bool = True
     review_fuzzy: bool = False
@@ -90,8 +93,6 @@ class UserSettingsPatch(Contract):
 
 
 class ProviderCredentialView(Contract):
-    """What the API returns. The raw key is never readable after creation."""
-
     credential_id: str
     provider: LlmProvider
     label: str
@@ -103,4 +104,4 @@ class ProviderCredentialView(Contract):
 class ProviderCredentialCreate(Contract):
     provider: LlmProvider
     label: str
-    api_key: SecretStr  # write-only
+    api_key: SecretStr

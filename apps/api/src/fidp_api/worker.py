@@ -7,10 +7,10 @@ import threading
 import time
 from typing import Any
 
-from fidp_contracts.common import new_id, utcnow
+from fidp_contracts.common import ApiError, new_id, utcnow
 from fidp_contracts.doctypes.base import DocumentType
 from fidp_contracts.documents import DocumentStatus
-from fidp_contracts.errors import ErrorCode, make_error
+from fidp_contracts.errors import error_from_exception
 from fidp_contracts.pipeline.jobs import (
     Job,
     JobKind,
@@ -18,13 +18,14 @@ from fidp_contracts.pipeline.jobs import (
     ProcessDocumentJob,
 )
 from fidp_contracts.pipeline.kinds import NodeStatus
-from fidp_contracts.pipeline.runs import RunConfigSnapshot
+from fidp_contracts.pipeline.runs import DocumentStatusEvent, RunConfigSnapshot, RunStatusEvent
 from fidp_contracts.pipeline.state import PipelineState
 from fidp_contracts.settings import HitlPolicy, LlmProvider, LlmSelection
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session, sessionmaker
 
-from fidp_api.pipeline.runner import PipelineRunner
+from fidp_api.pipeline.notify import publish_event
+from fidp_api.pipeline.runner import PipelineRunner, build_postgres_checkpointer
 from fidp_api.providers import FakeProvider, OpenAICompatibleAdapter, OpenRouterAdapter
 from fidp_api.providers.base import ProviderRegistry
 from fidp_api.storage import LocalStorage, Storage
@@ -52,6 +53,14 @@ _runner: PipelineRunner | None = None
 _storage: Storage | None = None
 
 
+class PipelineExecutionError(Exception):
+    """Raised when pipeline graph execution terminates in an error state."""
+
+    def __init__(self, api_error: ApiError) -> None:
+        super().__init__(api_error.message)
+        self.api_error = api_error
+
+
 def get_worker_registry() -> ProviderRegistry:
     global _registry
     if _registry is None:
@@ -63,9 +72,14 @@ def get_worker_registry() -> ProviderRegistry:
 
 
 def get_worker_runner() -> PipelineRunner:
+    """Factory providing the worker daemon with a persistent PostgreSQL checkpointer."""
     global _runner
     if _runner is None:
-        _runner = PipelineRunner()
+        if "postgresql" in settings.database_url:
+            checkpointer = build_postgres_checkpointer(settings.database_url)
+            _runner = PipelineRunner(checkpointer=checkpointer)
+        else:
+            _runner = PipelineRunner()
     return _runner
 
 
@@ -146,7 +160,7 @@ def execute_process_document(
             else DocumentType.BANK_STATEMENT,
             schema_version="1.0",
             pipeline_id="bank_statement.default",
-            llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini"),
+            llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna"),
             hitl=HitlPolicy(),
         )
     )
@@ -170,11 +184,22 @@ def execute_process_document(
         providers=registry,
     )
 
-    if run:
-        if final_state.error:
+    if final_state.error:
+        logger.error(
+            f"Run {payload.run_id} for document {payload.document_id} failed: "
+            f"[{final_state.error.code}] {final_state.error.message}"
+        )
+        if run:
             run.status = NodeStatus.FAILED.value
             run.error = final_state.error.model_dump(mode="json")
-        elif final_state.hitl:
+            run.finished_at = utcnow()
+        doc.error = final_state.error.model_dump(mode="json")
+        doc.updated_at = utcnow()
+        session.flush()
+        raise PipelineExecutionError(final_state.error)
+
+    if run:
+        if final_state.hitl:
             run.status = NodeStatus.WAITING_HUMAN.value
         else:
             run.status = NodeStatus.SUCCEEDED.value
@@ -208,20 +233,54 @@ def dispatch_job(
             queue.complete(session, job.job_id)
             session.commit()
             logger.info(f"Job {job.job_id} completed successfully")
+
+    # In apps/api/src/fidp_api/worker.py (inside dispatch_job exception handler)
+
     except Exception as exc:
         logger.exception(f"Job {job.job_id} encountered execution error: {exc}")
-        # Preserve original error if present in state
-        api_err = getattr(exc, "api_error", None) or make_error(
-            ErrorCode.INTERNAL, message=str(exc)
-        )
+        api_err = error_from_exception(exc)
         with session_factory() as session:
             updated_job = queue.fail(session, job.job_id, api_err)
-            if updated_job.status == JobStatus.FAILED:
+            run = None
+            doc = None
+            if hasattr(job.payload, "run_id"):
+                run = session.get(RunRow, job.payload.run_id)
+            if hasattr(job.payload, "document_id"):
                 doc = session.get(DocumentRow, job.payload.document_id)
-                if doc:
-                    doc.status = DocumentStatus.FAILED.value
-                    doc.error = api_err.model_dump(mode="json")
-                    doc.updated_at = utcnow()
+
+            if run:
+                run.status = NodeStatus.FAILED.value
+                run.error = api_err.model_dump(mode="json")
+                run.finished_at = utcnow()
+
+            if doc:
+                doc.error = api_err.model_dump(mode="json")
+                doc.updated_at = utcnow()
+                doc.status = (
+                    DocumentStatus.FAILED.value
+                    if updated_job.status == JobStatus.FAILED
+                    else DocumentStatus.QUEUED.value
+                )
+
+                publish_event(
+                    session,
+                    DocumentStatusEvent(
+                        document_id=doc.document_id,
+                        status=DocumentStatus(doc.status),
+                    ),
+                    run.run_id if run else None,
+                )
+                if run:
+                    publish_event(
+                        session,
+                        RunStatusEvent(
+                            run_id=run.run_id,
+                            document_id=doc.document_id,
+                            status=NodeStatus.FAILED,
+                        ),
+                        run.run_id,
+                    )
+
             session.commit()
     finally:
         hb.stop()

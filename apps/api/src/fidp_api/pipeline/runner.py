@@ -1,7 +1,10 @@
 # File: apps/api/src/fidp_api/pipeline/runner.py
-"""LangGraph Pipeline Runner with checkpointing and HITL gating."""
+"""LangGraph Pipeline Runner with persistent PostgreSQL checkpointing and HITL gating."""
 
-from typing import Any, LiteralString
+from __future__ import annotations
+
+import logging
+from typing import Any, LiteralString, cast
 
 from fidp_api.pipeline.context import (
     PipelineContext,
@@ -19,14 +22,18 @@ from fidp_api.pipeline.nodes import (
 )
 from fidp_api.providers.base import ProviderRegistry
 from fidp_api.storage import Storage
+from fidp_contracts.errors import error_from_exception
 from fidp_contracts.pipeline.state import PipelineState
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.checkpoint.memory import MemorySaver
 from langgraph.graph import END, StateGraph
 from sqlalchemy.orm import Session
 
+logger = logging.getLogger("fidp_pipeline_runner")
+
 
 def _route_after_hitl_gate(state: PipelineState) -> LiteralString:
-    # The hitl_gate pauses execution when state.hitl is set
+    # Pauses graph execution when state.hitl interrupt is set
     return END
 
 
@@ -52,7 +59,7 @@ def build_pipeline_graph() -> Any:
     graph.add_edge("align", "validate")
     graph.add_edge("validate", "hitl_gate")
 
-    # HITL condition
+    # HITL interrupt condition
     graph.add_conditional_edges(
         "hitl_gate",
         _route_after_hitl_gate,
@@ -62,12 +69,48 @@ def build_pipeline_graph() -> Any:
     return graph
 
 
+def build_postgres_checkpointer(database_url: str) -> BaseCheckpointSaver:
+    """Constructs a persistent PostgresSaver per the official LangGraph documentation.
+
+    Requires:
+      - autocommit=True: required for .setup() to persist tables.
+      - row_factory=dict_row: required because PostgresSaver accesses columns by name.
+    """
+    try:
+        import psycopg
+        from langgraph.checkpoint.postgres import PostgresSaver
+        from psycopg.rows import dict_row
+
+        # Normalize SQLAlchemy psycopg dialect string to standard PostgreSQL URI
+        conninfo = database_url.replace("postgresql+psycopg://", "postgresql://").replace(
+            "postgresql+asyncpg://", "postgresql://"
+        )
+
+        # Connect with official parameters.
+        # Use cast(Any, ...) to resolve Pylance's generic inference mismatch between
+        # psycopg's Connection[TupleRow] stub default and LangGraph's Connection[DictRow] requirement.
+        conn: Any = psycopg.connect(
+            conninfo,
+            autocommit=True,
+            row_factory=cast(Any, dict_row),
+            prepare_threshold=0,
+        )
+
+        checkpointer = PostgresSaver(cast(Any, conn))
+        checkpointer.setup()
+        logger.info("LangGraph persistent PostgresSaver initialized and verified.")
+        return checkpointer
+    except Exception as exc:
+        logger.warning(f"Failed to initialize PostgresSaver ({exc}); falling back to MemorySaver.")
+        return MemorySaver()
+
+
 class PipelineRunner:
     """Orchestrates pipeline execution within an ambient context."""
 
-    def __init__(self, checkpointer: Any | None = None) -> None:
+    def __init__(self, checkpointer: BaseCheckpointSaver | None = None) -> None:
+        # Default to MemorySaver for unit tests / isolation; workers inject build_postgres_checkpointer()
         self.checkpointer = checkpointer or MemorySaver()
-        # TODO Integrate PostgreSQL checkpointing
         self.graph = build_pipeline_graph().compile(
             checkpointer=self.checkpointer,
             interrupt_after=["hitl_gate"],
@@ -84,15 +127,14 @@ class PipelineRunner:
         token = set_pipeline_context(ctx)
 
         config = {"configurable": {"thread_id": state.run_id}}
+
         try:
             result_dict = self.graph.invoke(state, config=config)
             if isinstance(result_dict, PipelineState):
                 return result_dict
             return PipelineState.model_validate(result_dict)
         except Exception as exc:
-            from fidp_contracts.errors import ErrorCode, make_error
-
-            err = make_error(ErrorCode.INTERNAL, message=str(exc))
+            err = state.error or error_from_exception(exc)
             state.error = err
             return state
         finally:

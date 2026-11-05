@@ -1,5 +1,6 @@
 ## Project Directory Tree
 ```
+.
 ├── README.md
 ├── apps
 │   ├── api
@@ -25,6 +26,7 @@
 │   │   │   │   │   ├── artifacts.py
 │   │   │   │   │   ├── documents.py
 │   │   │   │   │   └── results.py
+│   │   │   │   ├── seed.py
 │   │   │   │   ├── session.py
 │   │   │   │   └── usage.py
 │   │   │   ├── dependencies.py
@@ -32,6 +34,7 @@
 │   │   │   ├── pipeline
 │   │   │   │   ├── audit.py
 │   │   │   │   ├── context.py
+│   │   │   │   ├── export.py
 │   │   │   │   ├── nodes.py
 │   │   │   │   └── runner.py
 │   │   │   ├── providers
@@ -44,6 +47,7 @@
 │   │   │   │   ├── bootstrap.py
 │   │   │   │   ├── documents.py
 │   │   │   │   ├── events.py
+│   │   │   │   ├── exports.py
 │   │   │   │   ├── results.py
 │   │   │   │   ├── runs.py
 │   │   │   │   └── settings.py
@@ -52,6 +56,7 @@
 │   │   │   ├── storage.py
 │   │   │   └── worker.py
 │   │   └── tests
+│   │       ├── test_airgap.py
 │   │       ├── test_backend.py
 │   │       ├── test_m3_e2e.py
 │   │       ├── test_pipeline.py
@@ -62,6 +67,7 @@
 │       ├── Dockerfile
 │       ├── README.md
 │       ├── e2e
+│       │   ├── invoice-processing.spec.ts
 │       │   ├── operator-journey.spec.ts
 │       │   └── workspace.spec.ts
 │       ├── index.html
@@ -81,7 +87,8 @@
 │       │   │   └── vite.svg
 │       │   ├── components
 │       │   │   ├── dialogs
-│       │   │   │   └── ConflictModal.tsx
+│       │   │   │   ├── ConflictModal.tsx
+│       │   │   │   └── ExportModal.tsx
 │       │   │   ├── editor
 │       │   │   │   ├── MonacoJsonEditor.tsx
 │       │   │   │   └── editor.css
@@ -135,21 +142,58 @@
 │       ├── tsconfig.json
 │       ├── tsconfig.node.json
 │       └── vite.config.ts
-├── data/artifacts
+├── data/artifacts/usr_admin_default
+│   ├── 01
+│   │   └── 01095080eb2a7cb7ba39da4478309df86d32d0883c6504aebaeb1bdcfd514cce.pdf
+│   ├── 18
+│   │   └── 18ad849f8597a71383f6e89dff4f6885735d29323c6c61b6594af4c4ff7c1543.pdf
+│   ├── 29
+│   │   └── 29d003177cdd4c63943e497d3a38bd4146ef957aba92e8387a1b9f4f49fbdde8.json
+│   ├── 3b
+│   │   └── 3bc1f6161e0da5fba91d2c133b37d6cedeeb87d13e1d0940c2b3f8c429c13860.json
+│   ├── 44
+│   │   └── 44a843941cc0aa4d3aef9386498449af910c3e83e0204e1b31c57780744e933c.pdf
+│   ├── 9e
+│   │   └── 9ee1a071d59ce876c0ad61b552405de433df0bb9a251de7530e4e6ec9a25c4cc.pdf
+│   ├── a1
+│   │   └── a1c2abbc54ef023ac75bc81183751e035cb7b72834510ec033f177514d3d6cdc.pdf
+│   ├── f1
+│   │   └── f18903fc2c2f7aaa840ccc418b133bbffb1f6eda0fb5a31a765ae0aa8a110a69.pdf
+│   └── f2
+│       └── f24ba921b68b5830e1d4e9d4a20f4f4a55f81a83c8e2ec4c548099b9e82541b7.pdf
 ├── docker-compose.yml
 ├── docs
+│   ├── Adding-A-New-Document-Type.md
+│   ├── Architecture-Deep-Dive.md
+│   ├── Architecture-Development-And-Deployment Guide.md
+│   ├── Commercial-Offering-Catalog.md
 │   ├── Context-And-Navigation-Guide.md
-│   ├── Milestone-3-Backend-Pipeline.md
-│   ├── Milestone-4-Frontend-Core-Workspace.md
-│   ├── Milestone-5-Queue-Settings-And-Pipeline-Graph.md
 │   ├── PRD-FIDP.md
-│   ├── Progress-And-Development-Status_M2.md
-│   ├── Progress-And-Development-Status_M3.md
-│   ├── Project-Directory-Tree copy.txt
 │   ├── Project-Directory-Tree.txt
-│   └── Status-Summary.md
+│   └── adr
+│       ├── ADR-001-pydantic-single-source-of-truth.md
+│       ├── ADR-002-deterministic-post-hoc-alignment-llm-bbox.md
+│       ├── ADR-003-pointer-keyed-decoupled-provenance-maps.md
+│       ├── ADR-004-postgresql-work-queue.md
+│       ├── ADR-005-langgraph-pipeline-orchestration.md
+│       ├── ADR-006-server-side-fernet-secret-encryption.md
+│       └── ADR-007-optimistic-concurrency-control.md
 ├── eval
+│   ├── datasets
+│   │   ├── bank_statement_gold.json
+│   │   ├── invoice_gold.json
+│   │   ├── synthetic_invoice_acme.pdf
+│   │   ├── synthetic_invoice_nordic.pdf
+│   │   ├── synthetic_invoice_techcorp.pdf
+│   │   ├── synthetic_invoices.json
+│   │   ├── synthetic_statement.pdf
+│   │   └── synthetic_statements.json
 │   ├── pyproject.toml
+│   ├── reports
+│   │   ├── bank_statement_scorecard.md
+│   │   ├── invoice_scorecard.md
+│   │   ├── m6_invoice_benchmark.md
+│   │   └── m6_statement_benchmark.md
 │   ├── src/fidp_eval
 │   │   ├── __init__.py
 │   │   ├── __main__.py
@@ -158,10 +202,14 @@
 │   │   ├── score.py
 │   │   └── synthetic
 │   │       ├── __init__.py
+│   │       ├── invoice.py
+│   │       ├── seed_db.py
 │   │       └── statement.py
 │   └── tests
 │       ├── test_aligner_e2e.py
-│       └── test_geometry_index.py
+│       ├── test_benchmark_regression.py
+│       ├── test_geometry_index.py
+│       └── test_invoice_benchmark.py
 ├── package-lock.json
 ├── package.json
 ├── packages
@@ -169,11 +217,7 @@
 │   │   ├── fixtures
 │   │   │   ├── private
 │   │   │   │   ├── bank_statement
-│   │   │   │   │   ├── June_2023_Statement.pdf
-│   │   │   │   │   └── May_2023_e-Statement.pdf
 │   │   │   │   └── invoices
-│   │   │   │       ├── Invoice-3266786091.pdf
-│   │   │   │       └── vfsglobal_receipt_page1.pdf
 │   │   │   └── public
 │   │   │       ├── bank_statement/digital
 │   │   │       │   ├── 19.jpg
@@ -225,6 +269,13 @@
 │   │   └── tests
 │   │       └── test_contracts.py
 │   └── core
+│       ├── _template
+│       │   ├── __init__.py
+│       │   ├── descriptor.py
+│       │   ├── exports.py
+│       │   ├── profile.py
+│       │   ├── schema.py
+│       │   └── validation.py
 │       ├── pyproject.toml
 │       ├── src/fidp_core
 │       │   ├── __init__.py
@@ -261,20 +312,26 @@
 │           │   ├── synthetic_index.json
 │           │   ├── synthetic_layout.json
 │           │   └── synthetic_statement.pdf
+│           ├── test_geometry_invoice.py
 │           ├── test_layout_adapter.py
 │           ├── test_review.py
 │           ├── test_validation_bank_statement.py
 │           └── test_validation_invoice.py
 ├── pyproject.toml
 ├── scripts
-│   └── export_json_schema.py
+│   ├── audit_pii_and_secrets.py
+│   ├── check_licenses.py
+│   ├── export_json_schema.py
+│   └── verify_m7.sh
 └── uv.lock
 
-65 directories, 211 files
+79 directories, 267 files
+```
 
 ## FIDP-Workspace
 ### UV Workspace (Root)
 ```
+fidp-workspace v0.1.0
 ├── fidp-api
 │   ├── alembic
 │   ├── anthropic
@@ -284,6 +341,7 @@
 │   ├── fidp-core
 │   ├── langgraph16
 │   ├── openai
+│   ├── openpyxl
 │   ├── psycopg[binary]
 │   ├── pydantic
 │   ├── pydantic-settings
@@ -319,7 +377,7 @@
 │   ├── packaging
 │   ├── pluggy
 │   └── pygments
-├── pytest-asyncio0 (group: dev)
+├── pytest-asyncio (group: dev)
 │   └── pytest
 └── ruff (group: dev)
 fidp-eval
@@ -357,203 +415,7 @@ zod
 zustand
 ```
 
-## Docker Compose (Root)
-```yml
-services:
-  postgres:
-    image: postgres:17-alpine
-    container_name: fidp_postgres
-    restart: unless-stopped
-    environment:
-      POSTGRES_USER: ${POSTGRES_USER:-fidp}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-fidp_secure_dev_password}
-      POSTGRES_DB: ${POSTGRES_DB:-fidp}
-    ports:
-      - "5432:5432"
-    volumes:
-      - postgres_data:/var/lib/postgresql/data
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-fidp} -d ${POSTGRES_DB:-fidp}"]
-      interval: 5s
-      timeout: 5s
-      retries: 5
-      start_period: 10s
-    networks:
-      - fidp_internal
 
-  api:
-    build:
-      context: .
-      dockerfile: apps/api/Dockerfile
-      target: runtime
-    container_name: fidp_api
-    restart: unless-stopped
-    command: ["uvicorn", "fidp_api.main:app", "--host", "0.0.0.0", "--port", "8000"]
-    env_file:
-      - .env
-    environment:
-      - FIDP_DATABASE_URL=postgresql+psycopg://${POSTGRES_USER:-fidp}:${POSTGRES_PASSWORD:-fidp_secure_dev_password}@postgres:5432/${POSTGRES_DB:-fidp}
-      - FIDP_STORAGE_DIR=/data/artifacts
-    ports:
-      - "8000:8000"
-    volumes:
-      - artifacts_data:/data/artifacts
-    depends_on:
-      postgres:
-        condition: service_healthy
-    healthcheck:
-      test: ["CMD-SHELL", "curl -f http://localhost:8000/api/health || exit 1"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-      start_period: 10s
-    networks:
-      - fidp_internal
-  worker:
-    build:
-      context: .
-      dockerfile: apps/api/Dockerfile
-      target: runtime
-    container_name: fidp_worker
-    restart: unless-stopped
-    command: ["python", "-m", "fidp_api.worker"]
-    env_file:
-      - .env
-    environment:
-      - FIDP_DATABASE_URL=postgresql+psycopg://${POSTGRES_USER:-fidp}:${POSTGRES_PASSWORD:-fidp_secure_dev_password}@postgres:5432/${POSTGRES_DB:-fidp}
-      - FIDP_STORAGE_DIR=/data/artifacts
-    volumes:
-      - artifacts_data:/data/artifacts
-    depends_on:
-      postgres:
-        condition: service_healthy
-      api:
-        condition: service_started
-    networks:
-      - fidp_internal
-
-  web:
-    build:
-      context: apps/web
-      dockerfile: Dockerfile
-    container_name: fidp_web
-    restart: unless-stopped
-    ports:
-      - "80:80"
-    depends_on:
-      api:
-        condition: service_healthy
-    networks:
-      - fidp_internal
-
-volumes:
-  postgres_data:
-    name: fidp_postgres_data
-  artifacts_data:
-    name: fidp_artifacts_data
-
-networks:
-  fidp_internal:
-    name: fidp_internal_network
-    driver: bridge
-```
-
-## Dockerfile (`apps/web/Dockerfile`)
-```yml
-# --- Stage 1: Build Frontend Assets ---
-FROM node:22-alpine AS builder
-
-WORKDIR /app
-
-# Cache dependencies
-COPY package.json package-lock.json ./
-RUN npm ci
-
-# Copy application sources
-COPY . .
-
-# Build production bundle
-RUN npm run build
-
-# --- Stage 2: Serve via Nginx ---
-FROM nginx:1.27-alpine AS runner
-
-# Copy customized Nginx configuration with SSE optimizations
-COPY nginx.conf /etc/nginx/nginx.conf
-
-# Copy compiled static assets from builder
-COPY --from=builder /app/dist /usr/share/nginx/html
-
-EXPOSE 80
-
-CMD ["nginx", "-g", "daemon off;"]
-```
-
-## Dockerfile (`apps/api/Dockerfile`)
-```yml
-# syntax=docker/dockerfile:1.7
-FROM ghcr.io/astral-sh/uv:0.6.2-python3.13-bookworm-slim AS builder
-
-WORKDIR /app
-
-ENV UV_COMPILE_BYTECODE=1 \
-    UV_LINK_MODE=copy \
-    PYTHONUNBUFFERED=1
-
-# Install system build dependencies
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    libpq-dev \
-    curl \
-    && rm -rf /var/lib/apt/lists/*
-
-# Copy workspace dependency manifests
-COPY pyproject.toml uv.lock ./
-COPY packages/contracts/pyproject.toml packages/contracts/
-COPY packages/core/pyproject.toml packages/core/
-COPY apps/api/pyproject.toml apps/api/
-
-# Install workspace dependencies without building source
-RUN uv sync --frozen --no-install-project --no-dev --package fidp-api
-
-# Copy source trees
-COPY packages/contracts packages/contracts
-COPY packages/core packages/core
-COPY apps/api apps/api
-
-# Sync project code into environment
-RUN uv sync --frozen --no-dev --package fidp-api
-
-# --- Runtime Stage ---
-FROM python:3.13-slim-bookworm AS runtime
-
-WORKDIR /app
-
-ENV PATH="/app/.venv/bin:$PATH" \
-    PYTHONUNBUFFERED=1 \
-    FIDP_STORAGE_DIR="/data/artifacts"
-
-# Copy uv binary into runtime from the official image
-COPY --from=ghcr.io/astral-sh/uv:0.6.2 /uv /usr/local/bin/uv
-
-# Runtime dependencies only (libpq for psycopg binary fallback, curl for healthchecks)
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    libpq5 \
-    curl \
-    && rm -rf /var/lib/apt/lists/*
-
-# Non-root service user
-RUN groupadd -g 10001 fidp && \
-    useradd -u 10001 -g fidp -s /bin/bash -m fidp && \
-    mkdir -p /data/artifacts && \
-    chown -R fidp:fidp /app /data/artifacts
-
-COPY --from=builder --chown=fidp:fidp /app /app
-
-USER fidp
-
-EXPOSE 8000
-```
 
 ## Status Verification
 ```bash

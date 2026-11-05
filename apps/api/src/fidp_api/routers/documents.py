@@ -35,7 +35,7 @@ from ..db.mapping import (
     row_to_result,
     run_from_rows,
 )
-from ..db.models import ArtifactRow, DocumentRow, ResultRow, RunNodeRow, RunRow
+from ..db.models import ArtifactRow, DocumentRow, ResultRow, RunNodeRow, RunRow, UserSettingsRow
 from ..dependencies import get_current_user_id, get_db, get_storage
 from ..storage import Storage
 
@@ -111,16 +111,40 @@ async def upload_document(
     )
     db.add(artifact_to_row(artifact))
 
-    # 3. Insert RunRow
-    effective_type = (
-        DocumentType(requested_type) if requested_type != "auto" else DocumentType.BANK_STATEMENT
+    # 3. Retrieve user settings to dynamically configure LLM and HITL policies
+    user_settings_row = (
+        db.execute(select(UserSettingsRow).where(UserSettingsRow.user_id == user_id))
+        .scalars()
+        .first()
     )
+
+    effective_type = (
+        DocumentType(requested_type)
+        if requested_type != "auto"
+        else (
+            DocumentType(user_settings_row.default_document_type)
+            if user_settings_row and user_settings_row.default_document_type != "auto"
+            else DocumentType.BANK_STATEMENT
+        )
+    )
+
+    llm_selection = (
+        LlmSelection.model_validate(user_settings_row.llm)
+        if user_settings_row and user_settings_row.llm
+        else LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna")
+    )
+    hitl_policy = (
+        HitlPolicy.model_validate(user_settings_row.hitl)
+        if user_settings_row and user_settings_row.hitl
+        else HitlPolicy(auto_approve_when_clean=False)
+    )
+
     run_cfg = RunConfigSnapshot(
         document_type=effective_type,
         schema_version="1.0",
         pipeline_id=f"{effective_type.value}.default",
-        llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini"),
-        hitl=HitlPolicy(auto_approve_when_clean=False),
+        llm=llm_selection,
+        hitl=hitl_policy,
     )
     run_row = RunRow(
         run_id=run_id,
@@ -315,7 +339,7 @@ def execute_bulk_action(
                     schema_version="1.0",
                     pipeline_id=f"{effective_type.value}.default",
                     llm=req.rerun_llm
-                    or LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini"),
+                    or LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna"),
                     hitl=HitlPolicy(auto_approve_when_clean=False),
                 )
                 run_row = RunRow(
