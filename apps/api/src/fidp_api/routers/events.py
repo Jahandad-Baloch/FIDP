@@ -1,157 +1,210 @@
 # apps/api/src/fidp_api/routers/events.py
-"""Server-Sent Events (SSE) router for real-time queue and pipeline tracking."""
+"""Server-Sent Events (SSE) router with connection-pooled event broadcasting."""
 
 import asyncio
 import json
+import logging
 from collections.abc import AsyncIterator
 from contextlib import suppress
+from typing import Annotated, Any
 
 import psycopg
-from fastapi import APIRouter, Depends, Header, Request
+from fastapi import APIRouter, Header, Request
 from fidp_contracts.common import utcnow
-from fidp_contracts.pipeline.runs import HeartbeatEvent, SseEnvelope
+from fidp_contracts.pipeline.runs import HeartbeatEvent, PipelineEvent, SseEnvelope
 from psycopg import sql
+from pydantic import TypeAdapter
 from sse_starlette.sse import EventSourceResponse
 
-from ..dependencies import get_current_user_id
-from ..settings import get_settings
-
+logger = logging.getLogger("fidp_events")
 router = APIRouter(tags=["events"])
 
-
-def _get_pg_conninfo() -> str:
-    settings = get_settings()
-    return settings.database_url.replace("postgresql+psycopg://", "postgresql://").replace(
-        "postgresql+asyncpg://", "postgresql://"
-    )
+_PIPELINE_EVENT_ADAPTER: TypeAdapter[PipelineEvent] = TypeAdapter(PipelineEvent)
 
 
-async def global_event_generator(last_event_seq: int, request: Request) -> AsyncIterator[str]:
-    """Streams system-wide workspace events (document status, results, queue changes)."""
-    settings = get_settings()
+class EventBroadcaster:
+    """Maintains a single shared listener connection and demultiplexes events to in-memory subscriber queues."""
+
+    def __init__(self) -> None:
+        self._subscribers: set[asyncio.Queue[dict[str, Any]]] = set()
+        self._task: asyncio.Task | None = None
+        self._running = False
+
+    def start(self, database_url: str) -> None:
+        if self._task is None and "postgresql" in database_url:
+            self._running = True
+            self._task = asyncio.create_task(self._listener_loop(database_url))
+
+    async def stop(self) -> None:
+        self._running = False
+        if self._task:
+            self._task.cancel()
+            with suppress(asyncio.CancelledError):
+                await self._task
+            self._task = None
+
+    def subscribe(self) -> asyncio.Queue[dict[str, Any]]:
+        q: asyncio.Queue[dict[str, Any]] = asyncio.Queue(maxsize=256)
+        self._subscribers.add(q)
+        return q
+
+    def unsubscribe(self, q: asyncio.Queue[dict[str, Any]]) -> None:
+        self._subscribers.discard(q)
+
+    def broadcast_local(self, payload: dict[str, Any]) -> None:
+        """In-process broadcast fallback for local SQLite development or mock tests."""
+        for q in list(self._subscribers):
+            with suppress(asyncio.QueueFull):
+                q.put_nowait(payload)
+
+    async def _listener_loop(self, database_url: str) -> None:
+        conninfo = database_url.replace("postgresql+psycopg://", "postgresql://").replace(
+            "postgresql+asyncpg://", "postgresql://"
+        )
+
+        while self._running:
+            try:
+                async with (
+                    await psycopg.AsyncConnection.connect(conninfo, autocommit=True) as aconn,
+                    aconn.cursor() as cur,
+                ):
+                    await cur.execute(sql.SQL("LISTEN fidp_global_events;"))
+                    await cur.execute(sql.SQL("LISTEN fidp_run_events;"))
+                    logger.info("Shared SSE Postgres listener connection initialized.")
+
+                    async for notify in aconn.notifies():
+                        if not self._running:
+                            break
+                        try:
+                            payload = json.loads(notify.payload)
+                            channel = notify.channel
+                            payload["_channel"] = channel
+                            for q in list(self._subscribers):
+                                with suppress(asyncio.QueueFull):
+                                    q.put_nowait(payload)
+                        except Exception as exc:
+                            logger.debug(f"Failed to decode broadcast notification: {exc}")
+
+            except (asyncio.CancelledError, GeneratorExit):
+                break
+            except Exception as exc:
+                logger.warning(f"Shared SSE listener disconnected ({exc}). Reconnecting in 3s...")
+                await asyncio.sleep(3.0)
+
+
+broadcaster = EventBroadcaster()
+
+
+async def global_event_generator(
+    last_event_seq: int,
+    request: Request,
+) -> AsyncIterator[str]:
+    """Streams system-wide workspace events using the shared broadcaster queue."""
     sequence = last_event_seq
+    q = broadcaster.subscribe()
 
-    if "postgresql" in settings.database_url:
-        conninfo = _get_pg_conninfo()
-        async with (
-            await psycopg.AsyncConnection.connect(conninfo, autocommit=True) as aconn,
-            aconn.cursor() as cur,
-        ):
-            await cur.execute(sql.SQL("LISTEN fidp_global_events;"))
-            await cur.execute(sql.SQL("LISTEN run_events;"))
-
-            gen = aconn.notifies()
-            while True:
-                if await request.is_disconnected():
-                    break
-                try:
-                    notify = await asyncio.wait_for(gen.__anext__(), timeout=15.0)
-                    try:
-                        payload = json.loads(notify.payload)
-                    except (json.JSONDecodeError, TypeError):
-                        continue
-
-                    sequence += 1
-                    envelope = SseEnvelope(
-                        event_id=f"global_{sequence}",
-                        sequence=sequence,
-                        ts=utcnow(),
-                        event=payload,
-                    )
-                    yield envelope.model_dump_json()
-                except TimeoutError:
-                    sequence += 1
-                    heartbeat = SseEnvelope(
-                        event_id=f"global_{sequence}",
-                        sequence=sequence,
-                        ts=utcnow(),
-                        event=HeartbeatEvent(),
-                    )
-                    yield heartbeat.model_dump_json()
-    else:
-        # SQLite / in-process fallback
+    try:
         while True:
             if await request.is_disconnected():
                 break
-            await asyncio.sleep(1.0)
-            sequence += 1
-            yield SseEnvelope(
-                event_id=f"global_{sequence}",
-                sequence=sequence,
-                ts=utcnow(),
-                event=HeartbeatEvent(),
-            ).model_dump_json()
+            try:
+                payload = await asyncio.wait_for(q.get(), timeout=15.0)
+                try:
+                    raw_payload = payload
+                    # `_channel` is an internal routing hint from EventBroadcaster; strip it
+                    # before strict Pydantic validation (Contract has extra="forbid").
+                    if isinstance(raw_payload, dict) and "_channel" in raw_payload:
+                        raw_payload = {k: v for k, v in raw_payload.items() if k != "_channel"}
+
+                    event_model: PipelineEvent = _PIPELINE_EVENT_ADAPTER.validate_python(
+                        raw_payload
+                    )
+                except Exception:
+                    continue
+
+                sequence += 1
+                envelope = SseEnvelope(
+                    event_id=f"global_{sequence}",
+                    sequence=sequence,
+                    ts=utcnow(),
+                    event=event_model,
+                )
+                yield envelope.model_dump_json()
+            except TimeoutError:
+                sequence += 1
+                heartbeat = SseEnvelope(
+                    event_id=f"global_{sequence}",
+                    sequence=sequence,
+                    ts=utcnow(),
+                    event=HeartbeatEvent(),
+                )
+                yield heartbeat.model_dump_json()
+    finally:
+        broadcaster.unsubscribe(q)
 
 
 async def run_event_generator(
-    run_id: str, last_event_seq: int, request: Request
+    run_id: str,
+    last_event_seq: int,
+    request: Request,
 ) -> AsyncIterator[str]:
-    """Streams run-specific execution events to the DAG graph visualizer."""
-    settings = get_settings()
+    """Streams targeted DAG execution events filtered by run_id from the shared broadcaster."""
     sequence = last_event_seq
-    run_channel = f"run_events_{run_id}"
+    q = broadcaster.subscribe()
 
-    if "postgresql" in settings.database_url:
-        conninfo = _get_pg_conninfo()
-        async with (
-            await psycopg.AsyncConnection.connect(conninfo, autocommit=True) as aconn,
-            aconn.cursor() as cur,
-        ):
-            await cur.execute(sql.SQL("LISTEN {};").format(sql.Identifier(run_channel)))
-            await cur.execute(sql.SQL("LISTEN run_events;"))
-
-            gen = aconn.notifies()
-            while True:
-                if await request.is_disconnected():
-                    break
-                try:
-                    notify = await asyncio.wait_for(gen.__anext__(), timeout=15.0)
-                    try:
-                        payload = json.loads(notify.payload)
-                    except (json.JSONDecodeError, TypeError):
-                        continue
-
-                    # Filter: accept if arriving on dedicated channel or if payload references run_id
-                    if notify.channel == run_channel or payload.get("run_id") == run_id:
-                        sequence += 1
-                        envelope = SseEnvelope(
-                            event_id=f"{run_id}_{sequence}",
-                            sequence=sequence,
-                            ts=utcnow(),
-                            event=payload,
-                        )
-                        yield envelope.model_dump_json()
-                except TimeoutError:
-                    sequence += 1
-                    heartbeat = SseEnvelope(
-                        event_id=f"{run_id}_{sequence}",
-                        sequence=sequence,
-                        ts=utcnow(),
-                        event=HeartbeatEvent(),
-                    )
-                    yield heartbeat.model_dump_json()
-    else:
-        # SQLite fallback
+    try:
         while True:
             if await request.is_disconnected():
                 break
-            await asyncio.sleep(0.5)
-            sequence += 1
-            yield SseEnvelope(
-                event_id=f"{run_id}_{sequence}",
-                sequence=sequence,
-                ts=utcnow(),
-                event=HeartbeatEvent(),
-            ).model_dump_json()
+            try:
+                payload = await asyncio.wait_for(q.get(), timeout=15.0)
+                is_match = (
+                    payload.get("run_id") == run_id
+                    or payload.get("node", {}).get("run_id") == run_id
+                    or payload.get("_channel") == f"run_events_{run_id}"
+                )
+                if not is_match:
+                    continue
+
+                try:
+                    raw_payload = payload
+                    # `_channel` is an internal routing hint from EventBroadcaster; strip it
+                    # before strict Pydantic validation (Contract has extra="forbid").
+                    if isinstance(raw_payload, dict) and "_channel" in raw_payload:
+                        raw_payload = {k: v for k, v in raw_payload.items() if k != "_channel"}
+
+                    event_model: PipelineEvent = _PIPELINE_EVENT_ADAPTER.validate_python(
+                        raw_payload
+                    )
+                except Exception:
+                    continue
+
+                sequence += 1
+                envelope = SseEnvelope(
+                    event_id=f"{run_id}_{sequence}",
+                    sequence=sequence,
+                    ts=utcnow(),
+                    event=event_model,
+                )
+                yield envelope.model_dump_json()
+            except TimeoutError:
+                sequence += 1
+                heartbeat = SseEnvelope(
+                    event_id=f"{run_id}_{sequence}",
+                    sequence=sequence,
+                    ts=utcnow(),
+                    event=HeartbeatEvent(),
+                )
+                yield heartbeat.model_dump_json()
+    finally:
+        broadcaster.unsubscribe(q)
 
 
-# 1. Global Workspace Stream: used by DocumentQueueTable
 @router.get("/api/v1/events")
-@router.get("/api/v1/runs/events")  # Alias matching DocumentQueueTable.tsx
+@router.get("/api/v1/runs/events")
 async def stream_global_events(
     request: Request,
-    last_event_id: str | None = Header(None, alias="Last-Event-ID"),
-    user_id: str = Depends(get_current_user_id),
+    last_event_id: Annotated[str | None, Header(alias="Last-Event-ID")] = None,
 ) -> EventSourceResponse:
     start_seq = 0
     if last_event_id and "_" in last_event_id:
@@ -164,13 +217,11 @@ async def stream_global_events(
     )
 
 
-# 2. Targeted Run Stream: used by PipelineGraphView
 @router.get("/api/v1/runs/{run_id}/events")
 async def stream_run_events(
     run_id: str,
     request: Request,
-    last_event_id: str | None = Header(None, alias="Last-Event-ID"),
-    user_id: str = Depends(get_current_user_id),
+    last_event_id: Annotated[str | None, Header(alias="Last-Event-ID")] = None,
 ) -> EventSourceResponse:
     start_seq = 0
     if last_event_id and "_" in last_event_id:

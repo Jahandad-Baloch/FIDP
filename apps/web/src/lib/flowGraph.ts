@@ -1,9 +1,12 @@
 // apps/web/src/lib/flowGraph.ts
-// PipelineDefinition (static) + PipelineRun (runtime) -> React Flow nodes/edges. Handles re-run back edges.
+// PipelineDefinition (static) + PipelineRun (runtime) -> React Flow nodes/edges. 
+// Handles re-run back edges.
 import type { PipelineDefinition, PipelineNodeState, PipelineRun } from './contracts'
 import type { FlowEdge, FlowNode } from './types'
 
-const X_STEP = 260, Y_STEP = 120
+// const X_STEP = 0;
+const Y_STEP = 140;
+const X_POS = 250;
 
 function backEdges(def: PipelineDefinition): Set<string> {
   const out = new Map<string, string[]>()
@@ -57,7 +60,7 @@ export function buildFlowGraph(def: PipelineDefinition, run?: PipelineRun | null
     rowInLayer.set(d, row + 1)
     const st = latest(run, n.node_id)
     return {
-      id: n.node_id, type: 'pipelineNode', position: { x: d * X_STEP, y: row * Y_STEP },
+      id: n.node_id, type: 'pipelineNode', position: { x: X_POS, y: d * Y_STEP },
       data: { label: n.label, kind: n.kind, status: st?.status ?? 'pending', attempt: st?.attempt ?? 0,
         latencyMs: st?.metrics?.latency_ms ?? null, error: st?.error?.message ?? null },
     }

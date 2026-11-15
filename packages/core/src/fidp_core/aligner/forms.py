@@ -36,9 +36,41 @@ _MONTHS = {
     for i, name in enumerate(_MONTH_NAMES, start=1)
     for token in (name, name[:3], "sept" if i == 9 else name[:3])
 }
+_MASK_CHARS = re.compile(r"[*•]+|x{3,}", re.IGNORECASE)
+_MONEY_LIKE = re.compile(r"[$€£¥]|\.\d{2}\b")
+_URL_OR_EMAIL = re.compile(
+    r"^(?:https?://)?(?:[a-z0-9-]+\.)+([a-z]{2,})(?:[:/?#].*)?$",
+    re.IGNORECASE,
+)
+_COMMON_SUBDOMAINS = {"www", "online", "my", "login", "portal", "banking", "secure", "mail"}
+_COMMON_TLDS = {"com", "ca", "org", "net", "io", "co", "uk", "us", "de", "fr", "bank"}
 
 
 # ---- text
+def domain_text_similarity(target: str, token: str) -> float | None:
+    """If `token` is a URL/email (e.g. 'www.scotiabank.com'), check if `target` matches its domain core."""
+    t = token.strip()
+    if "@" in t:
+        t = t.split("@", 1)[1]
+    if not _URL_OR_EMAIL.match(t):
+        return None
+
+    # Strip scheme and path, isolate host labels
+    host = re.sub(r"^https?://", "", t, flags=re.IGNORECASE).split("/", 1)[0].split(":", 1)[0]
+    labels = [p.lower() for p in host.split(".") if p]
+    core = [p for p in labels if p not in _COMMON_SUBDOMAINS and p not in _COMMON_TLDS]
+    if not core:
+        return None
+
+    target_compact = _compact(target)
+    if len(target_compact) < 4:
+        return None
+
+    if target_compact == "".join(core) or target_compact in core:
+        return 0.97
+    return None
+
+
 def norm_text(text: str) -> str:
     """Casefold, strip accents and punctuation, collapse whitespace."""
     t = unicodedata.normalize("NFKD", unicodedata.normalize("NFKC", text).casefold())
@@ -56,12 +88,61 @@ def _compact(text: str) -> str:
     return "".join(ch for ch in norm_text(text) if ch.isalnum())
 
 
+def has_mask(text: str) -> bool:
+    """True when the identifier contains masking tokens (e.g. '****', '***', 'XXXX')."""
+    return bool(_MASK_CHARS.search(text))
+
+
+def _masked_id_match(masked: str, plain: str) -> bool:
+    """Check whether `plain` is an unmasked match for `masked` (e.g. '****4682' vs '00026 02746 82')."""
+    if _MONEY_LIKE.search(plain):
+        return False
+
+    # Normalize while preserving mask runs as a '\x00' wildcard sentinel
+    normed = unicodedata.normalize("NFKD", unicodedata.normalize("NFKC", masked).casefold())
+    normed = "".join(ch for ch in normed if not unicodedata.combining(ch))
+    sentinel_str = _MASK_CHARS.sub("\x00", normed)
+    pattern_str = re.sub(
+        r"\x00+", "\x00", "".join(ch for ch in sentinel_str if ch.isalnum() or ch == "\x00")
+    )
+
+    visible = pattern_str.replace("\x00", "")
+    # Require >= 3 visible characters so short trailing digits don't cause false positives
+    if len(visible) < 3:
+        return False
+
+    cp = _compact(plain)
+    if len(cp) <= len(visible):
+        return False
+
+    # If the visible identifier is purely numeric (e.g. '4682'), reject candidates
+    # containing multi-letter alphabetic prose tokens (e.g. 'OTTAWA', 'ON').
+    if visible.isdigit():
+        tokens = [t for t in plain.split() if not _MASK_CHARS.fullmatch(t)]
+        if any(tok.isalpha() and len(tok) >= 2 for tok in tokens):
+            return False
+
+    regex_parts = [re.escape(part) for part in pattern_str.split("\x00")]
+    rx = "^" + ".+".join(regex_parts) + "$"
+    return re.fullmatch(rx, cp) is not None
+
+
 def id_similarity(a: str, b: str) -> float:
-    """0..1 similarity of identifiers; spacing, dashes and mask characters are ignored."""
+    """0..1 similarity of identifiers; spacing, dashes and mask characters are handled."""
     ca, cb = _compact(a), _compact(b)
     if not ca or not cb:
         return 0.0
-    return 1.0 if ca == cb else fuzz.ratio(ca, cb) / 100
+    if ca == cb:
+        return 1.0
+
+    # If exactly one side is masked, evaluate wildcard pattern match
+    a_masked, b_masked = has_mask(a), has_mask(b)
+    if a_masked and not b_masked and _masked_id_match(a, b):
+        return 1.0
+    if b_masked and not a_masked and _masked_id_match(b, a):
+        return 1.0
+
+    return fuzz.ratio(ca, cb) / 100
 
 
 # ---- amounts

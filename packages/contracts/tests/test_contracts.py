@@ -127,6 +127,10 @@ def test_status_transitions():
     assert can_transition(DocumentStatus.PROCESSING, DocumentStatus.NEEDS_REVIEW)
     assert not can_transition(DocumentStatus.UPLOADED, DocumentStatus.APPROVED)
     assert all(s in ALLOWED_TRANSITIONS for s in DocumentStatus)
+    # Assert self-transitions are valid operational updates (Phase B fix)
+    assert can_transition(DocumentStatus.APPROVED, DocumentStatus.APPROVED)
+    assert can_transition(DocumentStatus.IN_REVIEW, DocumentStatus.IN_REVIEW)
+    assert can_transition(DocumentStatus.NEEDS_REVIEW, DocumentStatus.NEEDS_REVIEW)
 
 
 def test_effective_type():

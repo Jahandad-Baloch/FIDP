@@ -16,7 +16,7 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
 )
-from sqlalchemy.orm import Mapped, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base, JSONType, UtcDateTime
 
@@ -133,6 +133,10 @@ class ResultRow(Base):
     document_id: Mapped[str] = mapped_column(ForeignKey("documents.document_id"), index=True)
     run_id: Mapped[str] = mapped_column(String(64))
     version: Mapped[int] = mapped_column(Integer)
+    correction_rows: Mapped[list["CorrectionRow"]] = relationship(
+        back_populates="result",
+        passive_deletes=True,
+    )
     parent_version: Mapped[int | None] = mapped_column(Integer, nullable=True)
     document_type: Mapped[str] = mapped_column(String(32))
     schema_version: Mapped[str] = mapped_column(String(16))
@@ -153,6 +157,7 @@ class CorrectionRow(Base):
     id: Mapped[str] = mapped_column(String(64), primary_key=True)
     document_id: Mapped[str] = mapped_column(ForeignKey("documents.document_id"), index=True)
     result_id: Mapped[str] = mapped_column(ForeignKey("results.result_id"), index=True)
+    result: Mapped["ResultRow"] = relationship(back_populates="correction_rows")
     kind: Mapped[str] = mapped_column(String(8), default="value")
     pointer: Mapped[str] = mapped_column(Text)
     node_id: Mapped[str] = mapped_column(String(32))
@@ -177,6 +182,7 @@ class JobRow(Base):
     run_after: Mapped[datetime] = mapped_column(UtcDateTime)
     locked_by: Mapped[str | None] = mapped_column(String(100), nullable=True)
     locked_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
+    fence_token: Mapped[int] = mapped_column(Integer, default=1)
     last_error: Mapped[dict | None] = mapped_column(JSONType, nullable=True)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime)
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime)

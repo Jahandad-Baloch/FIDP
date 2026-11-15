@@ -31,16 +31,20 @@ ALLOWED_TRANSITIONS: dict[DocumentStatus, set[DocumentStatus]] = {
         S.CANCELLED,
         S.QUEUED,
     },  # S.QUEUED enables retryable backoff
-    S.NEEDS_REVIEW: {S.IN_REVIEW, S.QUEUED, S.APPROVED, S.CANCELLED},  # QUEUED = re-run
-    S.IN_REVIEW: {S.NEEDS_REVIEW, S.APPROVED, S.QUEUED, S.CANCELLED},
-    S.APPROVED: {S.EXPORTED, S.IN_REVIEW, S.QUEUED},
-    S.EXPORTED: {S.IN_REVIEW, S.QUEUED},
+    S.NEEDS_REVIEW: {S.NEEDS_REVIEW, S.IN_REVIEW, S.QUEUED, S.APPROVED, S.CANCELLED},
+    S.IN_REVIEW: {S.IN_REVIEW, S.NEEDS_REVIEW, S.APPROVED, S.QUEUED, S.CANCELLED},
+    # Allow S.APPROVED -> S.APPROVED self-transitions when saving edits on approved documents
+    S.APPROVED: {S.APPROVED, S.EXPORTED, S.IN_REVIEW, S.QUEUED},
+    S.EXPORTED: {S.EXPORTED, S.IN_REVIEW, S.QUEUED},
     S.FAILED: {S.QUEUED},
     S.CANCELLED: {S.QUEUED},
 }
 
 
 def can_transition(src: DocumentStatus, dst: DocumentStatus) -> bool:
+    # Self-transitions are valid operational updates (new version, pointer updates)
+    if src == dst:
+        return True
     return dst in ALLOWED_TRANSITIONS[src]
 
 

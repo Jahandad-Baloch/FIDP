@@ -1,6 +1,8 @@
 // apps/web/src/components/viewer/HighlightLayer.tsx
+
 import React, { useMemo } from 'react'
 import type { ProvenanceMap } from '../../lib/contracts'
+import { toScreenRect } from '../../lib/coordinateTransforms'
 import { highlightsFor } from '../../lib/provenance'
 import { useSelectionStore } from '../../lib/stores/selectionStore'
 
@@ -10,6 +12,7 @@ interface HighlightLayerProps {
   pageHeight: number // PDF points
   renderedWidth: number // Canvas pixels
   renderedHeight: number // Canvas pixels
+  rotation?: 0 | 90 | 180 | 270
   provenance?: ProvenanceMap
 }
 
@@ -19,20 +22,22 @@ export const HighlightLayer: React.FC<HighlightLayerProps> = ({
   pageHeight,
   renderedWidth,
   renderedHeight,
+  rotation = 0,
   provenance,
 }) => {
   const selection = useSelectionStore()
 
-  // Compute active highlights for this selection and provenance map
   const highlights = useMemo(() => {
     if (!provenance?.links) return []
     const all = highlightsFor(selection, provenance.links)
     return all.filter((h) => h.page === page)
   }, [selection, provenance, page])
 
-  // Coordinate projection scaling factors: PDF points -> Viewport Pixels
-  const scaleX = renderedWidth / (pageWidth || 1)
-  const scaleY = renderedHeight / (pageHeight || 1)
+  // Canonical scale based on unrotated page dimension
+  const scale =
+    rotation === 90 || rotation === 270
+      ? renderedWidth / (pageHeight || 1)
+      : renderedWidth / (pageWidth || 1)
 
   return (
     <svg
@@ -47,11 +52,14 @@ export const HighlightLayer: React.FC<HighlightLayerProps> = ({
       }}
     >
       {highlights.map((h) => {
-        const [x0, top, x1, bottom] = h.rect
-        const x = x0 * scaleX
-        const y = top * scaleY
-        const width = (x1 - x0) * scaleX
-        const height = (bottom - top) * scaleY
+        // P1-7 FIX: Apply rotation affine transformation
+        const { left, top, width, height } = toScreenRect(
+          h.rect,
+          pageWidth,
+          pageHeight,
+          rotation,
+          scale
+        )
 
         const classes = [
           'pdf-highlight',
@@ -65,8 +73,8 @@ export const HighlightLayer: React.FC<HighlightLayerProps> = ({
         return (
           <rect
             key={h.key}
-            x={x}
-            y={y}
+            x={left}
+            y={top}
             width={width}
             height={height}
             className={classes}

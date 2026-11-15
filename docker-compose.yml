@@ -1,4 +1,14 @@
 services:
+  init-storage:
+    image: alpine:latest
+    container_name: fidp_init_storage
+    user: "0:0"
+    command: ["sh", "-c", "mkdir -p /data/artifacts && chown -R 10001:10001 /data/artifacts && chmod -R 775 /data/artifacts"]
+    volumes:
+      - ./data/artifacts:/data/artifacts
+    networks:
+      - fidp_internal
+
   postgres:
     image: postgres:17-alpine
     container_name: fidp_postgres
@@ -36,8 +46,10 @@ services:
     ports:
       - "8000:8000"
     volumes:
-      - artifacts_data:/data/artifacts
+      - ./data/artifacts:/data/artifacts
     depends_on:
+      init-storage:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
     healthcheck:
@@ -48,6 +60,7 @@ services:
       start_period: 10s
     networks:
       - fidp_internal
+
   worker:
     build:
       context: .
@@ -62,12 +75,14 @@ services:
       - FIDP_DATABASE_URL=postgresql+psycopg://${POSTGRES_USER:-fidp}:${POSTGRES_PASSWORD:-fidp_secure_dev_password}@postgres:5432/${POSTGRES_DB:-fidp}
       - FIDP_STORAGE_DIR=/data/artifacts
     volumes:
-      - artifacts_data:/data/artifacts
+      - ./data/artifacts:/data/artifacts
     depends_on:
+      init-storage:
+        condition: service_completed_successfully
       postgres:
         condition: service_healthy
       api:
-        condition: service_started
+        condition: service_healthy
     networks:
       - fidp_internal
 
@@ -88,8 +103,6 @@ services:
 volumes:
   postgres_data:
     name: fidp_postgres_data
-  artifacts_data:
-    name: fidp_artifacts_data
 
 networks:
   fidp_internal:

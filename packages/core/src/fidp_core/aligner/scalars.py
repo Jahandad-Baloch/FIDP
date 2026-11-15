@@ -12,6 +12,8 @@ from fidp_contracts.provenance import LinkStatus
 from .forms import (
     amounts_equal,
     date_match,
+    domain_text_similarity,
+    has_mask,
     id_similarity,
     norm_text,
     parse_partial_date,
@@ -148,18 +150,30 @@ def collect(view: LayoutView, binding: ScalarBinding, value, cfg: AlignerConfig)
     else:  # text | id
         target = str(value)
         n = max(1, len(norm_text(target).split()))
+        is_masked_id = t == "id" and has_mask(target)
+        min_size = 1 if is_masked_id else max(1, n - 1)
+        max_size = max(n + 1, 5) if is_masked_id else (n + 1)
         sim = id_similarity if t == "id" else text_similarity
         for seg in view.layout.segments:
             ln = view.line[seg.line]
             if ln.region in (WordRegion.FURNITURE, WordRegion.TABLE_HEADER):
                 continue
             ws = [view.word[i] for i in seg.word_ids]
-            best = (0.0, 0, 0)
-            for size in range(max(1, n - 1), n + 2):
+            best: tuple[float, int, int, str | None] = (0.0, 0, 0, None)
+            for size in range(min_size, min(max_size, len(ws)) + 1):
                 for a in range(0, len(ws) - size + 1):
-                    s = sim(target, " ".join(w.text for w in ws[a : a + size]))
-                    if s > best[0] + 1e-9:
-                        best = (s, a, a + size)
+                    phrase = " ".join(w.text for w in ws[a : a + size])
+                    s = sim(target, phrase)
+                    note: str | None = None
+                    if t == "text" and size == 1:
+                        dom_s = domain_text_similarity(target, ws[a].text)
+                        if dom_s is not None and dom_s > s:
+                            s = dom_s
+                            note = "matched domain in URL"
+                    if s > best[0] + 1e-9 or (
+                        is_masked_id and s >= 1.0 - 1e-9 and s >= best[0] - 1e-9
+                    ):
+                        best = (s, a, a + size, note)
             if best[0] >= cfg.scalar_min:
                 out.append(
                     _make(
@@ -169,6 +183,7 @@ def collect(view: LayoutView, binding: ScalarBinding, value, cfg: AlignerConfig)
                         "scan",
                         binding,
                         labels,
+                        note=best[3],
                     )
                 )
     return out
@@ -228,9 +243,17 @@ def align_scalar(
         else (lambda c: (c.page, c.line_idx, c.x0)),
     )
     exact = chosen.origin in ("kv", "scan") and chosen.quality >= cfg.exact_text
+    # Using c.score for ranking/disambiguation, but report exact quality (1.0)
+    # when an exact match has valid context (>= 0.8) so scalars are not
+    # penalized below strict HITL thresholds (e.g. 95%).
+    confidence = (
+        round(min(1.0, chosen.quality), 4)
+        if (exact and chosen.context >= 0.8)
+        else round(min(0.99, chosen.score), 4)
+    )
     return ScalarResult(
         LinkStatus.EXACT if exact else LinkStatus.FUZZY,
-        round(min(0.99, chosen.score), 4),
+        confidence,
         chosen.word_ids,
         note=chosen.note,
     )

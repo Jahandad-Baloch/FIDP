@@ -2,47 +2,55 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, master]
   pull_request:
-    branches: [main]
+    branches: [main, master]
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  backend-lint-test:
-    name: Backend Lint, Format, Types & Tests
+  # =========================================================================
+  # 1. Backend Linting, Formatting, Typing, Layering & Pytest
+  # =========================================================================
+  backend-quality:
+    name: Backend Quality (Ruff, Mypy, Layering & Pytest)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install uv and setup Python 3.13
-        uses: astral-sh/setup-uv@v3
+      - name: Install uv and configure cache
+        uses: astral-sh/setup-uv@v5
         with:
           version: "0.6.2"
-          python-version: "3.13"
           enable-cache: true
 
-      - name: Install workspace dependencies
-        run: uv sync --all-packages
+      - name: Set up Python 3.13
+        run: uv python install 3.13
 
-      - name: Run Ruff (Lint)
-        run: uv run ruff check .
+      - name: Install workspace dependencies
+        run: uv sync --all-packages --dev
 
       - name: Run Ruff (Format Check)
         run: uv run ruff format --check .
 
+      - name: Run Ruff (Lint)
+        run: uv run ruff check .
+
       - name: Run Mypy (Type Checking)
-        run: uv run mypy --strict packages/contracts packages/core apps/api
+        run: uv run mypy --strict packages/contracts packages/core apps/api eval
 
       - name: Check Import Layering Architecture
         run: uv run lint-imports
 
-      - name: Run Pytest Suite
-        run: uv run pytest --cov=packages --cov=apps/api -v
+      - name: Run Pytest Suite with Coverage
+        run: uv run pytest packages/core apps/api eval -v --cov=packages --cov=apps/api --durations=10
 
+  # =========================================================================
+  # 2. Strict Schema Drift & TypeScript Contract Parity
+  # =========================================================================
   contract-drift-check:
     name: Enforce Contract Drift & Generated TypeScript Parity
     runs-on: ubuntu-latest
@@ -50,87 +58,133 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: "npm"
           cache-dependency-path: apps/web/package-lock.json
 
-      - name: Install uv and Python 3.13
-        uses: astral-sh/setup-uv@v3
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
         with:
-          python-version: "3.13"
+          version: "0.6.2"
+          enable-cache: true
+
+      - name: Set up Python 3.13
+        run: uv python install 3.13
 
       - name: Install workspace dependencies
-        run: uv sync --all-packages
+        run: uv sync --all-packages --dev
 
-      - name: Re-generate JSON Schemas
-        run: |
-          uv run python scripts/export_json_schema.py build/contracts.schema.json --check
+      - name: Verify JSON Schema Generation Integrity (--check)
+        run: uv run python scripts/export_json_schema.py --check
 
-      - name: Verify TypeScript Contracts Parity
+      - name: Re-generate Schemas and Verify TypeScript Contracts Parity
         run: |
+          mkdir -p build
+          uv run python scripts/export_json_schema.py build/contracts.schema.json
           cd apps/web
           npm ci
           npx json-schema-to-typescript -i ../../build/contracts.schema.json -o src/lib/contracts.d.ts --unreachableDefinitions
-          git diff --exit-code src/lib/contracts.d.ts || (echo "Error: TypeScript contracts.d.ts is out of sync with Pydantic contracts. Run export and commit." && exit 1)
+          git diff --exit-code src/lib/contracts.d.ts || (echo "Error: TypeScript contracts.d.ts is out of sync with Pydantic contracts. Run 'uv run python scripts/export_json_schema.py' and commit." && exit 1)
 
-  frontend-check:
-    name: Frontend Lint & TypeScript Check
+  # =========================================================================
+  # 3. Frontend Lint, Typecheck & Production Build
+  # =========================================================================
+  frontend-quality:
+    name: Frontend Quality (ESLint, TSC & Vite Build)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
+      - name: Set up Node.js 22
         uses: actions/setup-node@v4
         with:
           node-version: "22"
           cache: "npm"
           cache-dependency-path: apps/web/package-lock.json
 
-      - name: Install npm dependencies
-        run: |
-          cd apps/web
-          npm ci
+      - name: Install frontend dependencies
+        working-directory: apps/web
+        run: npm ci
 
       - name: Run ESLint
-        run: |
-          cd apps/web
-          npm run lint
+        working-directory: apps/web
+        run: npm run lint
 
       - name: Run TypeScript Compiler Check
-        run: |
-          cd apps/web
-          npx tsc --noEmit
+        working-directory: apps/web
+        run: npx tsc --noEmit
 
+      - name: Build Production Vite Bundle
+        working-directory: apps/web
+        run: npm run build
+
+  # =========================================================================
+  # 4. Dependency License & Security Audit (NFR-SEC-7)
+  # =========================================================================
   license-audit:
-    name: Audit Dependency Licenses (Assert Zero AGPL per NFR-SEC-7)
+    name: License Audit (Zero AGPL Compliance per NFR-SEC-7)
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Install uv and Python 3.13
-        uses: astral-sh/setup-uv@v3
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
         with:
-          python-version: "3.13"
+          version: "0.6.2"
+          enable-cache: true
 
-      - name: Install Python dependencies
+      - name: Set up Python 3.13
+        run: uv python install 3.13
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: apps/web/package-lock.json
+
+      - name: Audit Python Licenses
         run: |
           uv sync --all-packages
           uv pip install pip-licenses
-
-      - name: Scan Python Licenses
-        run: |
-          # Fails if any AGPL or Affero license is found (specifically guarding against PyMuPDF / fitz)
+          # Reject AGPL / Affero licenses
           uv run pip-licenses --fail-on="AGPL;GNU Affero;AGPLv3;AGPLv3+"
-          # Explicit assert that PyMuPDF is not installed
+          # Explicit assert guarding against accidental PyMuPDF / fitz installation
           python -c "import importlib.util, sys; sys.exit(1) if importlib.util.find_spec('fitz') or importlib.util.find_spec('pymupdf') else sys.exit(0)"
+          # Run custom licensing script if present
+          if [ -f scripts/check_licenses.py ]; then uv run python scripts/check_licenses.py; fi
 
-      - name: Scan Node.js Licenses
+      - name: Audit Node.js Production Licenses
         run: |
           cd apps/web
           npm ci
           npx license-checker --production --failOn "AGPL-1.0;AGPL-3.0;AGPL-3.0-only;AGPL-3.0-or-later"
+
+  # =========================================================================
+  # 5. Containerization & Volume Permission Integrity
+  # =========================================================================
+  container-integrity:
+    name: Container Integrity (Docker Build & Volume Pre-Flight)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build API Docker Image
+        run: docker build -t fidp-api:ci -f apps/api/Dockerfile .
+
+      - name: Build Web Docker Image
+        run: docker build -t fidp-web:ci -f apps/web/Dockerfile apps/web
+
+      - name: Test Docker Compose Storage Initializer
+        run: |
+          docker compose up -d init-storage
+          docker compose ps
+          # Assert /data/artifacts is owned by UID 10001
+          docker compose run --rm api ls -ld /data/artifacts
+          docker compose down

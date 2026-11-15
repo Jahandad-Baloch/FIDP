@@ -22,12 +22,13 @@ class ResultRepository:
 
         row = result_to_row(result)
         self.s.add(row)
+        self.s.flush()
 
         c_rows = corrections_to_rows(result)
-        for c in c_rows:
-            self.s.add(c)
+        if c_rows:
+            self.s.add_all(c_rows)
+            self.s.flush()
 
-        self.s.flush()
         return row_to_result(row, c_rows)
 
     def get_current(self, user_id: str, document_id: str) -> AnyResult | None:

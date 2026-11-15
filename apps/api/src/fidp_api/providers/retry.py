@@ -1,7 +1,10 @@
 # File: apps/api/src/fidp_api/providers/retry.py
 """Bounded self-correcting schema retry loop for LLM extractions."""
 
+from __future__ import annotations
+
 import json
+from typing import Any
 
 from fidp_contracts.doctypes import DocumentType
 from fidp_contracts.doctypes.registry import EXTRACTION_MODELS
@@ -27,6 +30,7 @@ def extract_with_schema_retry(
 
     If schema validation fails, feeds the validation error back to the model
     up to `max_repairs` times before raising ProviderCallError.
+    Handles sidecar evidence without extra_forbidden validation errors.
     """
     model_cls = EXTRACTION_MODELS[doc_type]
     json_schema = model_cls.model_json_schema()
@@ -71,10 +75,43 @@ def extract_with_schema_retry(
                 continue
 
         try:
-            validated = model_cls.model_validate(parsed_data)
+            # P0-7 FIX: Handle both LlmExtractionEnvelope structure and flat sidecar evidence
+            raw_evidence: dict[str, Any] = {}
+            raw_confidence: dict[str, Any] = {}
+            target_data: Any = parsed_data
+
+            if isinstance(parsed_data, dict):
+                # Check if model returned envelope structure: {"extraction": {...}, "evidence": {...}}
+                if "extraction" in parsed_data and isinstance(parsed_data["extraction"], dict):
+                    target_data = parsed_data["extraction"]
+                    if isinstance(parsed_data.get("evidence"), dict):
+                        raw_evidence = parsed_data["evidence"]
+                    if isinstance(parsed_data.get("self_confidence"), dict):
+                        raw_confidence = parsed_data["self_confidence"]
+                else:
+                    # Flat format: pop sidecars before model_cls validation to avoid extra_forbidden
+                    target_data = dict(parsed_data)
+                    if "evidence" in target_data:
+                        raw_evidence = target_data.pop("evidence")
+                    if "self_confidence" in target_data:
+                        raw_confidence = target_data.pop("self_confidence")
+
+            # Validate extraction against strict model contract
+            validated = model_cls.model_validate(target_data)
+
+            # Preserve parsed envelope on response object so nodes.py extracts evidence
+            clean_evidence = raw_evidence if isinstance(raw_evidence, dict) else {}
+            clean_confidence = raw_confidence if isinstance(raw_confidence, dict) else {}
+
+            envelope_dict = {
+                "extraction": validated.model_dump(mode="json"),
+                "evidence": clean_evidence,
+                "self_confidence": clean_confidence,
+            }
+
             accumulated_response = LlmResponse(
                 content=resp.content,
-                parsed=parsed_data,
+                parsed=envelope_dict,
                 reasoning=resp.reasoning,
                 usage=total_usage,
                 latency_ms=total_latency_ms,

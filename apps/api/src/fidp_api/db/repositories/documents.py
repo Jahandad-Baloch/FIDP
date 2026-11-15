@@ -104,7 +104,8 @@ class DocumentRepository:
         )
 
         curr = DocumentStatus(row.status)
-        if not can_transition(curr, new_status):
+        # Validate transition only if status is actually changing
+        if curr != new_status and not can_transition(curr, new_status):
             raise ValueError(
                 f"Illegal document status transition: {curr.value} -> {new_status.value}"
             )

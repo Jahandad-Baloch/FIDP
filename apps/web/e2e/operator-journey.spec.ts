@@ -1,4 +1,5 @@
 // apps/web/e2e/operator-journey.spec.ts
+
 import { Buffer } from 'node:buffer'
 import { test, expect } from '@playwright/test'
 
@@ -8,13 +9,13 @@ const MOCK_BOOTSTRAP = {
   settings: {
     user_id: 'usr_admin_default',
     default_document_type: 'auto',
-    llm: { provider: 'openai', model: 'gpt-6-luna', temperature: 0.0 },
+    llm: { provider: 'openai', model: 'gpt-4o-mini', temperature: 0.0 },
     hitl: { confidence_threshold: 0.85 },
   },
   credentials: [],
   document_types: [],
   models: [
-    { provider: 'openai', model: 'gpt-6-luna', display_name: 'GPT-6 Luna' },
+    { provider: 'openai', model: 'gpt-4o-mini', display_name: 'GPT-4o Mini' },
   ],
   pipelines: [
     {
@@ -49,6 +50,13 @@ const MOCK_RUN = {
   run_id: 'run_test_statement',
   document_id: 'doc_test_statement',
   status: 'waiting_human',
+  config: {
+    document_type: 'bank_statement',
+    schema_version: '1.0',
+    pipeline_id: 'bank_statement.default',
+    llm: { provider: 'openai', model: 'gpt-4o-mini' },
+    hitl: { confidence_threshold: 0.85 },
+  },
   nodes: [
     { node_id: 'ingest', kind: 'ingest', status: 'succeeded', metrics: { latency_ms: 12 } },
     { node_id: 'geometry', kind: 'geometry', status: 'succeeded', metrics: { latency_ms: 85 } },
@@ -69,7 +77,38 @@ test.describe('M5: Operator Journey & Queue Management', () => {
       await route.fulfill({ status: 200, json: { status: 'ok', version: '0.1.0', database: true, queue_depth: 0 } })
     })
 
-    await page.route('**/api/v1/documents**', async (route) => {
+    // Mock document detail endpoint for graph view resolution
+    await page.route('**/api/v1/documents/doc_test_statement', async (route) => {
+      await route.fulfill({
+        status: 200,
+        json: {
+          record: {
+            document_id: 'doc_test_statement',
+            user_id: 'usr_admin_default',
+            filename: 'statement_batch_01.pdf',
+            size_bytes: 4096,
+            sha256: 'abc987654321',
+            status: 'needs_review',
+            current_run_id: 'run_test_statement',
+            uploaded_at: new Date().toISOString(),
+            updated_at: new Date().toISOString(),
+          },
+          current_run: {
+            run_id: 'run_test_statement',
+            status: 'waiting_human',
+          },
+          artifacts: [],
+        },
+      })
+    })
+
+    // Mock document runs lineage query
+    await page.route('**/api/v1/documents/doc_test_statement/runs', async (route) => {
+      await route.fulfill({ status: 200, json: [MOCK_RUN] })
+    })
+
+    // Document collection intake & list endpoint (strictly scoped to /api/v1/documents with optional query string)
+    await page.route(/\/api\/v1\/documents(\?.*)?$/, async (route) => {
       const method = route.request().method()
       if (method === 'POST') {
         uploaded = true
@@ -87,6 +126,7 @@ test.describe('M5: Operator Journey & Queue Management', () => {
             sha256: 'abc987654321',
             status: 'queued',
             requested_type: 'bank_statement',
+            current_run_id: 'run_test_statement',
             uploaded_at: new Date().toISOString(),
             updated_at: new Date().toISOString(),
           },
@@ -102,6 +142,7 @@ test.describe('M5: Operator Journey & Queue Management', () => {
                 sha256: 'abc987654321',
                 status: currentStatus,
                 requested_type: 'bank_statement',
+                current_run_id: 'run_test_statement',
                 uploaded_at: new Date().toISOString(),
                 updated_at: new Date().toISOString(),
               },
@@ -174,6 +215,12 @@ test.describe('M5: Operator Journey & Queue Management', () => {
 
     await page.getByRole('button', { name: 'Settings' }).click()
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
+
+    // Switch to Credentials Vault tab if tabs are present
+    const credsTab = page.getByRole('button', { name: /Credentials Vault/i })
+    if (await credsTab.isVisible()) {
+      await credsTab.click()
+    }
 
     await page.getByRole('button', { name: 'Add Credential' }).click()
     await page.getByLabel('Label').fill('Production OpenAI')

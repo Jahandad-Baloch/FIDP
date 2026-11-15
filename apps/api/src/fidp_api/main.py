@@ -4,27 +4,28 @@
 import logging
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
+from typing import Any
 
-from fastapi import FastAPI, status
+from fastapi import FastAPI, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
 from fidp_contracts.views import HealthStatus
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
 
-from .db import SessionLocal, engine, models  # noqa: F401 - registers tables on Base.metadata
+from .db import SessionLocal, engine
 from .db.base import Base
-from .routers import bootstrap, documents, events, exports, results, runs, settings
+from .routers import auth, bootstrap, documents, events, exports, models, results, runs, settings
+from .routers.events import broadcaster
 from .settings import get_settings
+from .tracing import init_opentelemetry, parse_traceparent, set_trace_context
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("fidp_api")
-
 app_settings = get_settings()
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
-    """Startup and shutdown lifecycle: ensures database tables exist."""
     logger.info("Initializing database schema...")
     try:
         Base.metadata.create_all(bind=engine)
@@ -32,9 +33,13 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     except Exception as exc:
         logger.error(f"Failed to initialize database tables: {exc}")
 
-    # Ensure storage directory exists
     app_settings.storage_dir.mkdir(parents=True, exist_ok=True)
+    broadcaster.start(app_settings.database_url)
+    init_opentelemetry(app)
+
     yield
+
+    await broadcaster.stop()
     engine.dispose()
 
 
@@ -44,6 +49,31 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+
+@app.middleware("http")
+async def trace_id_middleware(request: Request, call_next: Any) -> Response:
+    """Extracts or generates W3C trace ID and sets X-Trace-ID header on responses."""
+    traceparent = request.headers.get("traceparent")
+    x_trace_id = request.headers.get("x-trace-id")
+
+    if traceparent:
+        trace_id, span_id = parse_traceparent(traceparent)
+    elif x_trace_id:
+        trace_id, span_id = x_trace_id.strip(), None
+    else:
+        trace_id, span_id = parse_traceparent(None)
+
+    tokens = set_trace_context(trace_id, span_id)
+    try:
+        response: Response = await call_next(request)
+        response.headers["X-Trace-ID"] = trace_id
+        return response
+    finally:
+        from .tracing import reset_trace_context
+
+        reset_trace_context(tokens)
+
+
 # CORS configuration
 app.add_middleware(
     CORSMiddleware,
@@ -51,9 +81,11 @@ app.add_middleware(
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
+    expose_headers=["X-Trace-ID", "Content-Disposition"],
 )
 
 # Router registration
+app.include_router(auth.router)
 app.include_router(documents.router)
 app.include_router(results.router)
 app.include_router(events.router)
@@ -61,22 +93,46 @@ app.include_router(runs.router)
 app.include_router(bootstrap.router)
 app.include_router(settings.router)
 app.include_router(exports.router)
+app.include_router(models.router)
 
 
-@app.get("/api/health", response_model=HealthStatus, status_code=status.HTTP_200_OK)
-def health_check() -> HealthStatus:
+@app.get("/api/health", response_model=HealthStatus)
+def health_check(response: Response) -> HealthStatus:
     """Service and database health probe used by Docker and load balancers."""
     db_ok = False
+    queue_depth = 0
     try:
         with SessionLocal() as session:
             session.execute(text("SELECT 1"))
             db_ok = True
+            try:
+                depth_result = session.execute(
+                    text("SELECT count(*) FROM jobs WHERE status IN ('queued', 'running')")
+                ).scalar()
+                queue_depth = depth_result or 0
+            except Exception:
+                pass
     except SQLAlchemyError as exc:
         logger.warning(f"Database health check probe failed: {exc}")
+
+    if not db_ok:
+        response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
 
     return HealthStatus(
         status="ok" if db_ok else "degraded",
         version="0.1.0",
         database=db_ok,
-        queue_depth=0,
+        queue_depth=queue_depth,
     )
+
+
+@app.get("/api/health/live", status_code=status.HTTP_200_OK)
+def liveness_check() -> dict[str, str]:
+    """Process liveness probe."""
+    return {"status": "ok"}
+
+
+@app.get("/api/health/ready", response_model=HealthStatus)
+def readiness_check(response: Response) -> HealthStatus:
+    """Readiness probe checking downstream database availability."""
+    return health_check(response)

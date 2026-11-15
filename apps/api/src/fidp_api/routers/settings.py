@@ -5,6 +5,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from fidp_contracts.common import new_id, utcnow
+from fidp_contracts.doctypes import DocumentType, DocumentTypeChoice
 from fidp_contracts.settings import (
     HitlPolicy,
     LlmProvider,
@@ -26,6 +27,16 @@ router = APIRouter(prefix="/api/v1/settings", tags=["settings"])
 vault = CredentialVault()
 
 
+def _to_doc_type_choice(val: str | None) -> DocumentTypeChoice:
+    """Type-safe conversion from ORM string to DocumentTypeChoice union."""
+    if not val or val == "auto":
+        return "auto"
+    try:
+        return DocumentType(val)
+    except ValueError:
+        return "auto"
+
+
 @router.get("", response_model=UserSettings)
 def get_user_settings(
     db: Annotated[Session, Depends(get_db)],
@@ -40,7 +51,7 @@ def get_user_settings(
         default_settings = UserSettings(
             user_id=user_id,
             default_document_type="auto",
-            llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna"),
+            llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini"),
             hitl=HitlPolicy(),
             ui=UiPreferences(),
             updated_at=utcnow(),
@@ -58,7 +69,7 @@ def get_user_settings(
 
     return UserSettings(
         user_id=row.user_id,
-        default_document_type=row.default_document_type,  # type: ignore
+        default_document_type=_to_doc_type_choice(row.default_document_type),
         llm=LlmSelection.model_validate(row.llm),
         hitl=HitlPolicy.model_validate(row.hitl),
         ui=UiPreferences.model_validate(row.ui),
@@ -81,7 +92,7 @@ def patch_user_settings(
         row = UserSettingsRow(
             user_id=user_id,
             default_document_type="auto",
-            llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna").model_dump(
+            llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini").model_dump(
                 mode="json"
             ),
             hitl=HitlPolicy().model_dump(mode="json"),
@@ -91,7 +102,11 @@ def patch_user_settings(
         db.add(row)
 
     if patch.default_document_type is not None:
-        row.default_document_type = patch.default_document_type
+        row.default_document_type = (
+            patch.default_document_type.value
+            if isinstance(patch.default_document_type, DocumentType)
+            else str(patch.default_document_type)
+        )
     if patch.llm is not None:
         row.llm = patch.llm.model_dump(mode="json")
     if patch.hitl is not None:
@@ -104,7 +119,7 @@ def patch_user_settings(
 
     return UserSettings(
         user_id=row.user_id,
-        default_document_type=row.default_document_type,  # type: ignore
+        default_document_type=_to_doc_type_choice(row.default_document_type),
         llm=LlmSelection.model_validate(row.llm),
         hitl=HitlPolicy.model_validate(row.hitl),
         ui=UiPreferences.model_validate(row.ui),

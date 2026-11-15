@@ -132,8 +132,16 @@ const MOCK_RESULT = {
   corrections: [],
 }
 
+
 test.describe('M4: Frontend Core Workspace Sync & Review', () => {
   test.beforeEach(async ({ page }) => {
+    await page.route('**/api/health', async (route) => {
+      await route.fulfill({
+        status: 200,
+        json: { status: 'ok', version: '0.1.0', database: true, queue_depth: 0 },
+      })
+    })
+
     await page.route('**/api/v1/documents/doc_test_statement', async (route) => {
       await route.fulfill({ status: 200, json: MOCK_DOC_DETAIL })
     })

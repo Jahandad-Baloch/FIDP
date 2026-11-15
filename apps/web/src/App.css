@@ -1,4 +1,5 @@
 /* apps/web/src/App.css */
+
 html, body, #root {
   margin: 0;
   padding: 0;
@@ -10,23 +11,32 @@ html, body, #root {
   color: #f1f5f9;
 }
 
+/* Workspace Container: Contained within app-content */
 .workspace-container {
   display: flex;
   flex-direction: column;
-  width: 100vw;
-  height: calc(100vh - 52px); /* Subtract top bar height */
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
   overflow: hidden;
+  position: relative;
 }
 
 .workspace-main {
   display: flex;
-  flex: 1;
+  flex-direction: row;
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  width: 100%;
   overflow: hidden;
   position: relative;
 }
 
 .pane {
   height: 100%;
+  min-height: 0 !important;
+  min-width: 0 !important;
   overflow: hidden;
   position: relative;
   display: flex;
@@ -38,9 +48,24 @@ html, body, #root {
 }
 
 .pane-editor {
-  border-right: 1px solid #1f2937;
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  display: flex;
+  flex-direction: column;
   background-color: #1e1e1e;
 }
+
+/* Monaco Pane Container */
+.monaco-pane-container {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  width: 100%;
+  height: 100%;
+  position: relative;
+  overflow: hidden;
+}
+
 
 /* Draggable Split Divider */
 .pane-resizer {
@@ -80,28 +105,83 @@ html, body, #root {
   color: #f4f4f5;
 }
 
+/* Viewport Toggle Pills in Workspace Sub-Bar */
+.view-toggle-pill {
+  background: #1f2937;
+  border: 1px solid #374151;
+  color: #94a3b8;
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 12px;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: all 0.15s;
+}
+
+.view-toggle-pill:hover {
+  background: #2d3748;
+  color: #f3f4f6;
+}
+
+.view-toggle-pill.active {
+  background: #1e3a8a;
+  border-color: #3b82f6;
+  color: #bfdbfe;
+  font-weight: 600;
+}
+
 /* Collapsed Opener Button Strip */
 .collapsed-tab-btn {
-  width: 36px;
-  background: #18181b;
+  width: 38px;
+  background: #131722;
   border: none;
-  border-left: 1px solid #27272a;
-  color: #a1a1aa;
+  border-right: 1px solid #1f2937;
+  border-left: 1px solid #1f2937;
+  color: #94a3b8;
   cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  font-size: 10px;
+  font-size: 11px;
+  font-weight: 600;
   writing-mode: vertical-rl;
   text-orientation: mixed;
-  padding: 12px 0;
+  padding: 16px 0;
   gap: 8px;
+  transition: background 0.15s;
 }
 
 .collapsed-tab-btn:hover {
-  background: #27272a;
+  background: #1e293b;
   color: #ffffff;
+}
+
+.sidebar-wrapper {
+  height: 100%;
+  min-height: 0 !important;
+  display: flex;
+  flex-direction: column;
+}
+
+.review-sidebar {
+  width: 320px;
+  height: 100%;
+  min-height: 0 !important;
+  display: flex;
+  flex-direction: column;
+}
+
+.review-items-list {
+  flex: 1 1 0% !important;
+  min-height: 0 !important;
+  overflow-y: auto !important; /* Ensures the review cards list scrolls cleanly */
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
 
 .sidebar-collapse-toggle {

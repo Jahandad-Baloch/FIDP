@@ -5,9 +5,10 @@ import './pipeline.css'
 
 interface RunMetricsPanelProps {
   run: PipelineRun | null
+  onClose?: () => void
 }
 
-export const RunMetricsPanel: React.FC<RunMetricsPanelProps> = ({ run }) => {
+export const RunMetricsPanel: React.FC<RunMetricsPanelProps> = ({ run, onClose }) => {
   if (!run) return null
 
   const nodes = run.nodes ?? []
@@ -23,14 +24,34 @@ export const RunMetricsPanel: React.FC<RunMetricsPanelProps> = ({ run }) => {
     }
   })
 
-  // Estimated Cost based on standard GPT-6-luna catalog baseline ($0.15/1M in, $0.60/1M out)
+  // Estimated Cost based on standard GPT-4o-mini catalog baseline ($0.15/1M in, $0.60/1M out)
   const cost = ((totalTokensIn * 0.15 + totalTokensOut * 0.60) / 1_000_000).toFixed(5)
   const maxNodeLatency = Math.max(...nodes.map((n) => n.metrics?.latency_ms ?? 0), 1)
 
   return (
     <aside className="run-metrics-panel">
       <div className="metrics-panel-header">
-        <h4>Run Metrics & Cost</h4>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', width: '100%' }}>
+          <h4>Run Metrics & Cost</h4>
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              style={{
+                background: 'transparent',
+                border: 'none',
+                color: '#94a3b8',
+                cursor: 'pointer',
+                fontSize: '16px',
+                padding: '0 4px',
+                lineHeight: 1,
+              }}
+              title="Close Metrics Panel"
+            >
+              &times;
+            </button>
+          )}
+        </div>
         <span className="file-meta">Run: {run.run_id.slice(-8)}</span>
       </div>
 

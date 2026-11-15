@@ -60,7 +60,72 @@ function setByPointer(obj: any, pointer: string, value: unknown): any {
   return root
 }
 
-let realignDebounceTimer: ReturnType<typeof setTimeout> | null = null
+// Key debounce timers by pointer so rapid multi-field edits are never dropped
+const realignDebounceTimers = new Map<string, ReturnType<typeof setTimeout>>()
+
+/** Traverses nested JSON objects and returns map of { pointer: stringifiedValue }. */
+function extractLeafValues(obj: unknown, base = ''): Map<string, string> {
+  const leaves = new Map<string, string>()
+  if (obj === null || obj === undefined || typeof obj !== 'object') {
+    leaves.set(base, String(obj))
+    return leaves
+  }
+  if (Array.isArray(obj)) {
+    obj.forEach((v, idx) => {
+      const childLeaves = extractLeafValues(v, `${base}/${idx}`)
+      childLeaves.forEach((val, k) => leaves.set(k, val))
+    })
+    return leaves
+  }
+  Object.entries(obj as Record<string, unknown>).forEach(([k, v]) => {
+    const escaped = k.replace(/~/g, '~0').replace(/\//g, '~1')
+    const childLeaves = extractLeafValues(v, `${base}/${escaped}`)
+    childLeaves.forEach((val, leafKey) => leaves.set(leafKey, val))
+  })
+  return leaves
+}
+
+const newCorrectionId = () => `c_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+
+/**
+ * One correction per field per draft session.
+ *
+ * Corrections are append-only rows with globally unique ids. Typing a value
+ * character-by-character must not emit one row per keystroke, and corrections
+ * inherited from the loaded version must never be rewritten — they are already
+ * persisted. The first edit of a field records the original value; later edits of
+ * the same field update that session entry's `new` value in place.
+ */
+function upsertCorrection(
+  list: Correction[],
+  persistedIds: Set<string>,
+  pointer: string,
+  nodeId: string,
+  oldValue: unknown,
+  newValue: unknown,
+  reason: string,
+): Correction[] {
+  const next = [...list]
+  for (let i = next.length - 1; i >= 0; i--) {
+    const c = next[i]!
+    if (c.pointer === pointer && !persistedIds.has(c.id)) {
+      next[i] = { ...c, node_id: nodeId, new: newValue, at: new Date().toISOString() }
+      return next
+    }
+  }
+  next.push({
+    id: newCorrectionId(),
+    pointer,
+    node_id: nodeId,
+    op: 'replace',
+    old: oldValue,
+    new: newValue,
+    user_id: 'usr_current',
+    at: new Date().toISOString(),
+    reason,
+  })
+  return next
+}
 
 export const useDraftStore = create<DraftStore>((set, get) => ({
   documentId: null,
@@ -95,12 +160,66 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
     })
   },
 
+  // Detect direct edits in Monaco, record one correction per field, and re-align
   setWorkingJsonText: (jsonText: string) => {
     try {
       const parsed = JSON.parse(jsonText)
-      set({ workingJson: parsed })
+      const state = get()
+      const oldLeaves = extractLeafValues(state.workingJson)
+      const newLeaves = extractLeafValues(parsed)
+
+      const changedPointers: string[] = []
+      const nextFieldMeta = { ...state.fieldMeta }
+      const nextNodeIds = { ...state.nodeIds }
+      const persistedIds = new Set((state.originalResult?.corrections ?? []).map((c) => c.id))
+      let nextCorrections = state.corrections
+
+      newLeaves.forEach((nextVal, ptr) => {
+        const prevVal = oldLeaves.get(ptr)
+        if (prevVal !== undefined && prevVal !== nextVal) {
+          changedPointers.push(ptr)
+          const nodeId = nextNodeIds[ptr] || `n_${Math.random().toString(16).slice(2, 10)}`
+          nextNodeIds[ptr] = nodeId
+          nextCorrections = upsertCorrection(
+            nextCorrections,
+            persistedIds,
+            ptr,
+            nodeId,
+            prevVal,
+            nextVal,
+            'Monaco editor direct JSON edit',
+          )
+          nextFieldMeta[ptr] = {
+            ...(nextFieldMeta[ptr] || { node_id: nodeId }),
+            review_state: 'edited',
+            source: 'manual',
+            confidence: 1.0,
+          }
+        }
+      })
+
+      set({
+        workingJson: parsed,
+        fieldMeta: nextFieldMeta,
+        nodeIds: nextNodeIds,
+        dirtyPointers: Array.from(new Set([...state.dirtyPointers, ...changedPointers])),
+        alignmentPending: Array.from(new Set([...state.alignmentPending, ...changedPointers])),
+        corrections: nextCorrections,
+      })
+
+      // Trigger debounced realignment for changed fields
+      changedPointers.forEach((ptr) => {
+        const existingTimer = realignDebounceTimers.get(ptr)
+        if (existingTimer) clearTimeout(existingTimer)
+        const timer = setTimeout(() => {
+          realignDebounceTimers.delete(ptr)
+          const leafVal = getByPointer(parsed, ptr)
+          get().triggerRealignment(ptr, leafVal)
+        }, 400)
+        realignDebounceTimers.set(ptr, timer)
+      })
     } catch {
-      // Keep working text even if temporarily malformed
+      // Keep working text even if temporarily malformed during typing
     }
   },
 
@@ -111,21 +230,19 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
 
     const nextJson = setByPointer(state.workingJson, pointer, nextValue)
     const nodeId = state.nodeIds[pointer] || `n_${Math.random().toString(16).slice(2, 10)}`
-
-    const correction: Correction = {
-      id: `c_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+    const persistedIds = new Set((state.originalResult?.corrections ?? []).map((c) => c.id))
+    const nextCorrections = upsertCorrection(
+      state.corrections,
+      persistedIds,
       pointer,
-      node_id: nodeId,
-      op: 'replace',
-      old: prevValue,
-      new: nextValue,
-      user_id: 'usr_current',
-      at: new Date().toISOString(),
-      reason: reason || 'Reviewer manual edit',
-    }
+      nodeId,
+      prevValue,
+      nextValue,
+      reason || 'Reviewer manual edit',
+    )
 
     const undoEntry: UndoEntry = {
-      id: correction.id,
+      id: newCorrectionId(),
       label: `Edit ${pointer}`,
       patch: [{ op: 'replace', path: pointer, value: nextValue }],
       inverse: [{ op: 'replace', path: pointer, value: prevValue }],
@@ -143,32 +260,32 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
       workingJson: nextJson,
       dirtyPointers: Array.from(new Set([...state.dirtyPointers, pointer])),
       alignmentPending: Array.from(new Set([...state.alignmentPending, pointer])),
-      corrections: [...state.corrections, correction],
+      corrections: nextCorrections,
       fieldMeta: { ...state.fieldMeta, [pointer]: updatedMeta },
       nodeIds: { ...state.nodeIds, [pointer]: nodeId },
       undo: [...state.undo, undoEntry],
       redo: [],
     })
 
-    // Debounced trigger for local realignment
-    if (realignDebounceTimer) clearTimeout(realignDebounceTimer)
-    realignDebounceTimer = setTimeout(() => {
+    const existingTimer = realignDebounceTimers.get(pointer)
+    if (existingTimer) clearTimeout(existingTimer)
+    const timer = setTimeout(() => {
+      realignDebounceTimers.delete(pointer)
       get().triggerRealignment(pointer, nextValue)
     }, 350)
+    realignDebounceTimers.set(pointer, timer)
   },
 
   triggerRealignment: async (pointer: string, nextValue: unknown) => {
     const state = get()
     if (!state.documentId) return
     const prevLink = state.provenance?.links?.[pointer] ?? null
-
     try {
       const res = await realignDocumentField(state.documentId, {
         pointer,
         value: nextValue,
         prev_link: prevLink,
       })
-
       if (res && res.link) {
         set((curr) => ({
           provenance: {
@@ -192,7 +309,6 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
 
     // Ensure non-empty rects satisfy the Pydantic Link contract and render SVG highlights
     const safeRects: Rect[] = rects.length > 0 ? rects : [[0, 0, 10, 10]]
-
     const manualLink: Link = {
       node_id: nodeId,
       status: 'manual',
@@ -238,7 +354,6 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
     }
 
     const nextJson = setByPointer(state.workingJson, op.array, nextArr)
-
     const remappedMeta = remapRecord(state.fieldMeta, op)
     const remappedNodeIds = remapRecord(state.nodeIds, op)
     const remappedDirty = remapPointers(state.dirtyPointers, op)
@@ -277,7 +392,6 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
     const state = get()
     const meta = state.fieldMeta[pointer]
     const nodeId = state.nodeIds[pointer] || meta?.node_id || `n_${Math.random().toString(16).slice(2, 10)}`
-
     set({
       fieldMeta: {
         ...state.fieldMeta,
@@ -295,7 +409,6 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
     const state = get()
     const link = state.provenance?.links?.[pointer]
     if (!link || link.status !== 'ambiguous' || !link.candidates?.[candidateIndex]) return
-
     const chosen = link.candidates[candidateIndex]!
     const updatedLink: Link = {
       ...link,
@@ -305,7 +418,6 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
       candidates: [],
       note: `Resolved ambiguous candidate index ${candidateIndex}`,
     }
-
     set({
       provenance: {
         ...state.provenance!,
@@ -321,14 +433,12 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
     const state = get()
     if (state.undo.length === 0) return
     const entry = state.undo[state.undo.length - 1]!
-
     let nextJson = state.workingJson
     for (const inv of entry.inverse) {
       if (inv.op === 'replace') {
         nextJson = setByPointer(nextJson, inv.path, inv.value)
       }
     }
-
     set({
       workingJson: nextJson,
       undo: state.undo.slice(0, -1),
@@ -340,14 +450,12 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
     const state = get()
     if (state.redo.length === 0) return
     const entry = state.redo[state.redo.length - 1]!
-
     let nextJson = state.workingJson
     for (const p of entry.patch) {
       if (p.op === 'replace') {
         nextJson = setByPointer(nextJson, p.path, p.value)
       }
     }
-
     set({
       workingJson: nextJson,
       undo: [...state.undo, entry],

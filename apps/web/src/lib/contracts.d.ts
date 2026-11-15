@@ -171,8 +171,8 @@ export type JobPayload = ProcessDocumentJob | ExportJob | WebhookDeliveryJob;
  * via the `definition` "JobStatus".
  */
 export type JobStatus = "queued" | "running" | "succeeded" | "failed" | "cancelled";
-export type WordRegion = "other" | "furniture" | "table_header" | "table" | "label" | "value";
-export type WordRegion1 = "other" | "furniture" | "table_header" | "table" | "label" | "value";
+export type WordRegion = "other" | "furniture" | "margin" | "table_header" | "table" | "label" | "value";
+export type WordRegion1 = "other" | "furniture" | "margin" | "table_header" | "table" | "label" | "value";
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "PipelineEvent".
@@ -223,7 +223,7 @@ export type WebhookDeliveryStatus1 = "pending" | "delivered" | "failed" | "aband
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "WordRegion".
  */
-export type WordRegion2 = "other" | "furniture" | "table_header" | "table" | "label" | "value";
+export type WordRegion2 = "other" | "furniture" | "margin" | "table_header" | "table" | "label" | "value";
 
 /**
  * FIDP wire contracts (generated from Pydantic; do not edit).
@@ -1510,6 +1510,7 @@ export interface ProcessDocumentJob {
   document_id: string;
   run_id: string;
   user_id: string;
+  trace_id?: string | null;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -1632,6 +1633,10 @@ export interface TableColumn {
   label?: string | null;
   x_anchor?: number | null;
   align?: "left" | "right";
+  x0?: number | null;
+  x1?: number | null;
+  header_word_ids?: string[];
+  implicit?: boolean;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -1656,7 +1661,7 @@ export interface TableRow {
     [k: string]: TableCell;
   };
   values?: {
-    [k: string]: string;
+    [k: string]: string | null;
   };
   checks?: {
     [k: string]: boolean;
@@ -1669,8 +1674,10 @@ export interface TableRow {
  */
 export interface TableCell {
   text: string;
-  word_ids: string[];
-  rects: [number, number, number, number][];
+  word_ids?: string[];
+  rects?: [number, number, number, number][];
+  bbox?: [number, number, number, number] | null;
+  empty?: boolean;
 }
 /**
  * Everything the viewer needs for one page. Tables carry only this page's rows.
@@ -1790,6 +1797,7 @@ export interface LlmResponse {
   } | null;
   reasoning?: string | null;
   usage?: TokenUsage1;
+  cost_usd?: number | null;
   latency_ms?: number;
   finish_reason?: string | null;
 }

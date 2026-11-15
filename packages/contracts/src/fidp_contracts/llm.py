@@ -40,6 +40,7 @@ class LlmResponse(Contract):
     parsed: dict[str, Any] | None = None
     reasoning: str | None = None
     usage: TokenUsage = TokenUsage()
+    cost_usd: float | None = None
     latency_ms: int = 0
     finish_reason: str | None = None
 

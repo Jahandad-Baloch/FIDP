@@ -10,6 +10,7 @@ from .common import Contract, Rect
 class WordRegion(StrEnum):
     OTHER = "other"
     FURNITURE = "furniture"
+    MARGIN = "margin"  # v2: barcodes, edge noise, crop marks outside table boundaries
     TABLE_HEADER = "table_header"
     TABLE = "table"
     LABEL = "label"
@@ -35,7 +36,7 @@ class LayoutWord(Contract):
     line: str
     seg: str
     region: WordRegion = WordRegion.OTHER
-    role: str | None = None  # date | desc | withdrawn | ... | label | value
+    role: str | None = None  # date | desc | withdrawn | deposited | balance | label | value
     ref: str | None = None  # owning table row / key-value id
 
 
@@ -65,12 +66,20 @@ class TableColumn(Contract):
     label: str | None = None
     x_anchor: float | None = None
     align: Literal["left", "right"] = "left"
+    # v2: header geometry bounds and tracking
+    x0: float | None = None
+    x1: float | None = None
+    header_word_ids: list[str] = []
+    implicit: bool = False
 
 
 class TableCell(Contract):
     text: str
-    word_ids: list[str]
-    rects: list[Rect]  # one per physical line the cell spans
+    word_ids: list[str] = []
+    rects: list[Rect] = []  # one per physical line the cell spans (empty if cell is empty)
+    # v2: union bbox or placeholder bounding interval for empty cells
+    bbox: Rect | None = None
+    empty: bool = False
 
 
 class TableRow(Contract):
@@ -81,7 +90,8 @@ class TableRow(Contract):
     bbox: Rect
     band: Rect  # full-width band for row highlight / hit-test
     cells: dict[str, TableCell] = {}
-    values: dict[str, str] = {}  # normalized decimals / dates as strings
+    # v2: values are nullable (e.g. withdrawn is None on a deposit transaction)
+    values: dict[str, str | None] = {}
     checks: dict[str, bool] = {}
     warnings: list[str] = []
 
@@ -106,7 +116,7 @@ class KeyValue(Contract):
 
 
 class LayoutIndex(Contract):
-    version: int = 1
+    version: int = 2
     pages: list[LayoutPage]
     words: list[LayoutWord]
     lines: list[LayoutLine]

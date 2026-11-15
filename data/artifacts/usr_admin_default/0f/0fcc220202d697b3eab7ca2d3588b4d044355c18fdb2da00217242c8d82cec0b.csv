@@ -1,0 +1,8 @@
+Institution,Account holder,Account,Account type,Currency,Period start,Period end,Opening balance,Closing balance,Total withdrawals,Total deposits
+Scotiabank,MR JAHANDAD JAHANDAD,90266 03346 85,Preferred Package,CAD,2026-06-18,2026-07-17,59.48,418.03,16.95,375.5
+
+--- Sheet: Transactions ---
+Date,Description,Withdrawal,Deposit,Balance
+2026-07-03,Canada Essentials Benefit Canada,0.0,281.0,340.48
+2026-07-10,Provincial Payment Canada,0.0,94.5,434.98
+2026-07-17,Service charge Monthly Fees,16.95,0.0,418.03

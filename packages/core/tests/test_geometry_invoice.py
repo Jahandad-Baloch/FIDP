@@ -87,6 +87,9 @@ def invoice_index(tmp_path: Path) -> GeometryIndex:
     return GeometryIndex.build(str(pdf_path))
 
 
+# packages/core/tests/test_geometry_invoice.py (Lines 91-103)
+
+
 def test_invoice_table_and_rows_detected(invoice_index: GeometryIndex):
     assert invoice_index.table_kind == "line_items"
     assert len(invoice_index.rows) == 3
@@ -97,7 +100,9 @@ def test_invoice_table_and_rows_detected(invoice_index: GeometryIndex):
     assert "amount" in first_row.cells
     assert "Cloud Hosting" in first_row.cells["desc"].text
     assert "Includes 24/7" in first_row.cells["desc"].text
-    assert Decimal(first_row.values["amount"]) == Decimal("300.00")
+    amt_val = first_row.values.get("amount")
+    assert amt_val is not None
+    assert Decimal(amt_val) == Decimal("300.00")
 
 
 def test_invoice_summary_key_values(invoice_index: GeometryIndex):

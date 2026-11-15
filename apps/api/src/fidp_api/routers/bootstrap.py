@@ -31,27 +31,27 @@ router = APIRouter(prefix="/api/v1/bootstrap", tags=["bootstrap"])
 DEFAULT_MODELS: list[ModelCatalogEntry] = [
     ModelCatalogEntry(
         provider=LlmProvider.OPENAI,
-        model="gpt-6-luna",
-        display_name="GPT-6 Luna",
+        model="gpt-4o-mini",
+        display_name="GPT-4o Mini",
         supports_structured_output=True,
-        supports_native_pdf=True,
-        local=False,
-        max_context_tokens=128000,
-        input_cost_per_mtok=2.50,
-        output_cost_per_mtok=10.00,
-        cached_input_cost_per_mtok=1.25,
-    ),
-    ModelCatalogEntry(
-        provider=LlmProvider.OPENAI,
-        model="gpt-6-luna",
-        display_name="GPT-6 Luna",
-        supports_structured_output=True,
-        supports_native_pdf=True,
+        supports_native_pdf=False,
         local=False,
         max_context_tokens=128000,
         input_cost_per_mtok=0.15,
         output_cost_per_mtok=0.60,
         cached_input_cost_per_mtok=0.075,
+    ),
+    ModelCatalogEntry(
+        provider=LlmProvider.OPENAI,
+        model="gpt-4o",
+        display_name="GPT-4o",
+        supports_structured_output=True,
+        supports_native_pdf=False,
+        local=False,
+        max_context_tokens=128000,
+        input_cost_per_mtok=2.50,
+        output_cost_per_mtok=10.00,
+        cached_input_cost_per_mtok=1.25,
     ),
     ModelCatalogEntry(
         provider=LlmProvider.ANTHROPIC,
@@ -67,8 +67,8 @@ DEFAULT_MODELS: list[ModelCatalogEntry] = [
     ),
     ModelCatalogEntry(
         provider=LlmProvider.OPENAI_COMPATIBLE,
-        model="mistralai/mistral-large-4-0",
-        display_name="Mistral Large 4.0 (Local)",
+        model="nvidia/nemotron-3.5-super-vl:free",
+        display_name="Nemotron 3.5 Super VL",
         supports_structured_output=True,
         supports_native_pdf=True,
         local=True,
@@ -78,8 +78,8 @@ DEFAULT_MODELS: list[ModelCatalogEntry] = [
     ),
     ModelCatalogEntry(
         provider=LlmProvider.OPENROUTER,
-        model="mistralai/mistral-large-4-0",
-        display_name="Mistral Large 4.0",
+        model="nvidia/nemotron-3.5-super-vl:free",
+        display_name="Nemotron 3.5 Super VL",
         supports_structured_output=True,
         supports_native_pdf=True,
         local=False,
@@ -96,6 +96,8 @@ def get_bootstrap(
     db: Annotated[Session, Depends(get_db)],
     user_id: Annotated[str, Depends(get_current_user_id)],
 ) -> BootstrapResponse:
+    mutated = False
+
     user_row = db.execute(select(UserRow).where(UserRow.user_id == user_id)).scalars().first()
     if not user_row:
         user_row = UserRow(
@@ -106,6 +108,7 @@ def get_bootstrap(
         )
         db.add(user_row)
         db.flush()
+        mutated = True
 
     user_profile = UserProfile(
         user_id=user_row.user_id,
@@ -124,7 +127,7 @@ def get_bootstrap(
         settings_obj = UserSettings(
             user_id=user_id,
             default_document_type="auto",
-            llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna"),
+            llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini"),
             hitl=HitlPolicy(),
             ui=UiPreferences(),
             updated_at=utcnow(),
@@ -139,6 +142,11 @@ def get_bootstrap(
         )
         db.add(settings_row)
         db.flush()
+        mutated = True
+
+    # Ensure created user and settings rows are committed to DB
+    if mutated:
+        db.commit()
 
     user_settings = UserSettings(
         user_id=settings_row.user_id,

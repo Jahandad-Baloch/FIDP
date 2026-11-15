@@ -149,6 +149,7 @@ def job_from_row(row: JobRow) -> Job:
             "run_after",
             "locked_by",
             "locked_at",
+            "fence_token",
             "last_error",
             "created_at",
             "updated_at",

@@ -76,11 +76,20 @@ def align_document(
             for f, fr in res.fields.items():
                 p = f"{ip}/{f}"
                 ptype[p] = b.fields[f].type
+                spans = _spans(view, fr.word_ids)
+                field_status = fr.status
+                # If an exact/fuzzy result has no physical words/spans, coerce to UNLINKED
+                if (
+                    field_status in (LinkStatus.EXACT, LinkStatus.FUZZY, LinkStatus.MANUAL)
+                    and not spans
+                ):
+                    field_status = LinkStatus.UNLINKED
+
                 links[p] = Link(
                     node_id=nid(p),
-                    status=fr.status,
-                    confidence=fr.confidence,
-                    spans=_spans(view, fr.word_ids),
+                    status=field_status,
+                    confidence=fr.confidence if field_status != LinkStatus.UNLINKED else None,
+                    spans=spans,
                     anchor_id=res.row.id if res.row else None,
                     note=fr.note,
                     evidence_line_ids=sorted(_evidence_for(evidence, p)),
@@ -94,11 +103,16 @@ def align_document(
             n_matched += 1
             fr_all = list(res.fields.values())
             clean = all(x.status == LinkStatus.EXACT for x in fr_all)
+            row_spans = _spans(view, view.row_word_ids(res.row))
+            row_status = LinkStatus.EXACT if clean else LinkStatus.FUZZY
+            if not row_spans:
+                row_status = LinkStatus.UNLINKED
+
             links[ip] = Link(
                 node_id=nid(ip),
-                status=LinkStatus.EXACT if clean else LinkStatus.FUZZY,
+                status=row_status,
                 confidence=_agg_conf([x.confidence for x in fr_all]) or round(res.score, 4),
-                spans=_spans(view, view.row_word_ids(res.row)),
+                spans=row_spans,
                 anchor_id=res.row.id,
                 note=(
                     "identical rows exist; paired by order"
@@ -151,6 +165,7 @@ def scalar_link(
 
     if r.status == LinkStatus.AMBIGUOUS:
         cands = [Candidate(spans=view.spans_for(wids)) for wids in r.candidates]
+        cands = [c for c in cands if c.spans]  # prune empty candidate groups
         if len(cands) >= 2:
             return Link(
                 node_id=node_id,
@@ -160,17 +175,22 @@ def scalar_link(
                 evidence_line_ids=evidence_line_ids,
                 candidates=cands[: cfg.max_ambiguous_candidates],
             )
-        if r.candidates:
+        if cands:
             r.status = LinkStatus.FUZZY
-            r.word_ids = r.candidates[0]
+            r.word_ids = [w for s in cands[0].spans for w in s.word_ids]
         else:
             r.status = LinkStatus.UNLINKED
 
+    spans = _spans(view, r.word_ids)
+    status = r.status
+    if status in (LinkStatus.EXACT, LinkStatus.FUZZY, LinkStatus.MANUAL) and not spans:
+        status = LinkStatus.UNLINKED
+
     return Link(
         node_id=node_id,
-        status=r.status,
-        confidence=r.confidence,
-        spans=_spans(view, r.word_ids),
+        status=status,
+        confidence=r.confidence if status != LinkStatus.UNLINKED else None,
+        spans=spans,
         note=r.note,
         evidence_line_ids=evidence_line_ids,
     )

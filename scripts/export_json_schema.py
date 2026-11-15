@@ -1,3 +1,4 @@
+# File: scripts/export_json_schema.py
 """Export JSON Schemas for the FIDP data models.
 
 Two files are written:
@@ -486,7 +487,7 @@ def main(argv: list[str] | None = None) -> int:
         default=DEFAULT_ALL_OUT,
         help=f"all-models schema (default: {DEFAULT_ALL_OUT.relative_to(ROOT)})",
     )
-    ap.add_argument("--skip-all", action="store_true", help="only write the wire schema")
+    ap.add_argument("--build-all", action="store_true", help="only write the wire schema")
     ap.add_argument(
         "--mode",
         choices=["validation", "serialization"],
@@ -529,7 +530,7 @@ def main(argv: list[str] | None = None) -> int:
     # ---- all models -----------------------------------------------------------------------------
     all_warn: list[str] = []
     all_found = wire
-    if not args.skip_all:
+    if args.build_all:
         all_found = Discovered()
         all_found.merge(wire)
         all_found.merge(load_packages(EXTRA_PACKAGES, optional=True))

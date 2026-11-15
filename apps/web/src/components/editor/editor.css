@@ -1,28 +1,26 @@
 /* apps/web/src/components/editor/editor.css */
-
 .monaco-pane-container {
+  flex: 1 1 0%;
+  min-height: 0;
   width: 100%;
-  height: 100%;
   position: relative;
-  background-color: #1e1e1e;
+  overflow: hidden;
+  background: var(--editor-bg);
 }
 
-/* Active Line Highlight from PDF sync */
 .selected-json-line {
-  background-color: rgba(59, 130, 246, 0.25) !important;
-  border-left: 3px solid #3b82f6;
+  background-color: rgba(217, 166, 72, 0.16) !important;
+  border-left: 3px solid var(--brass);
 }
-
 .selected-json-glyph {
-  background: #3b82f6;
+  background: var(--brass);
   width: 8px !important;
   margin-left: 3px;
   border-radius: 2px;
 }
 
-/* Review Badge in Editor Gutter */
 .review-gutter-badge {
-  background: #f59e0b;
+  background: var(--amber);
   width: 8px !important;
   height: 8px !important;
   border-radius: 50%;
@@ -30,13 +28,11 @@
   margin-left: 4px;
 }
 
-/* Validation Check Failures */
 .validation-error-inline {
-  text-decoration: underline wavy #ef4444;
+  text-decoration: underline wavy var(--red);
 }
-
 .validation-error-glyph {
-  background: #ef4444;
+  background: var(--red);
   width: 8px !important;
   height: 8px !important;
   border-radius: 2px;

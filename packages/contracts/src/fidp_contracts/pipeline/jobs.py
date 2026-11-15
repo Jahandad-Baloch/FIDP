@@ -45,6 +45,7 @@ class ProcessDocumentJob(Contract):
     document_id: str
     run_id: str
     user_id: str
+    trace_id: str | None = None
 
 
 class ExportJob(Contract):
@@ -79,6 +80,8 @@ class Job[PayloadT: JobPayload](Contract):
     run_after: datetime
     locked_by: str | None = None
     locked_at: datetime | None = None
+    # B-01 FIX: Monotonically increasing lease fence token to prevent split-brain updates
+    fence_token: int = 1
     last_error: ApiError | None = None
     created_at: datetime
     updated_at: datetime

@@ -75,8 +75,7 @@ uv sync --all-packages
 uv run python -c "import fidp_contracts, fidp_core, fidp_api, fidp_eval; print('Workspace OK')"
 
 # 3. Run formatters and linters
-uv run ruff check --fix .
-uv run ruff format .
+uv run ruff check --fix . && uv run ruff format .
 
 # 4. Run static type checking across the entire monorepo
 uv run mypy . --exclude-gitignore

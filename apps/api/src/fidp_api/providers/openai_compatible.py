@@ -84,12 +84,13 @@ class OpenAICompatibleAdapter(LlmProviderAdapter):
 
         # 4. Structured Outputs Configuration (JSON Schema vs JSON Object)
         if request.json_schema:
+            strict_schema = to_openai_strict_json_schema(request.json_schema)
             payload["response_format"] = {
                 "type": "json_schema",
                 "json_schema": {
                     "name": "extraction_schema",
                     "strict": True,
-                    "schema": request.json_schema,
+                    "schema": strict_schema,
                 },
             }
         else:
@@ -113,17 +114,38 @@ class OpenAICompatibleAdapter(LlmProviderAdapter):
             self._handle_http_error(res)
 
         data = res.json()
-        choice = data.get("choices", [{}])[0]
-        msg = choice.get("message", {})
-        raw_content = msg.get("content", "") or ""
-        finish_reason = choice.get("finish_reason")
+        raw_content = ""
+        finish_reason = None
+        reasoning_text = None
+        parsed_json: dict[str, Any] | None = None
 
-        # 5. Extract Thought / Reasoning traces
-        reasoning_text = (
-            msg.get("reasoning") or msg.get("reasoning_content") or choice.get("reasoning")
-        )
+        # 5. Parse 'output' array response structure (e.g. Nemotron, OpenRouter)
+        if "output" in data and isinstance(data["output"], list):
+            for item in data["output"]:
+                item_type = item.get("type")
+                if item_type == "reasoning":
+                    for c in item.get("content", []):
+                        if c.get("text"):
+                            reasoning_text = c["text"]
+                elif item_type in ("message", "output_text") or item.get("role") == "assistant":
+                    finish_reason = item.get("status")
+                    for c in item.get("content", []):
+                        if c.get("text"):
+                            raw_content = c["text"]
+                        if c.get("parsed"):
+                            parsed_json = c["parsed"]
 
-        # Parse in-band <think>...</think> XML blocks (e.g. DeepSeek-R1, Ollama)
+        # 6. Parse standard OpenAI 'choices' response structure
+        elif "choices" in data and isinstance(data["choices"], list) and len(data["choices"]) > 0:
+            choice = data["choices"][0]
+            msg = choice.get("message", {})
+            raw_content = msg.get("content", "") or ""
+            finish_reason = choice.get("finish_reason")
+            reasoning_text = (
+                msg.get("reasoning") or msg.get("reasoning_content") or choice.get("reasoning")
+            )
+
+        # 7. Extract in-band <think>...</think> tags if reasoning was embedded in text
         cleaned_content = raw_content
         think_match = re.search(r"<think>(.*?)</think>", raw_content, flags=re.DOTALL)
         if think_match:
@@ -134,20 +156,20 @@ class OpenAICompatibleAdapter(LlmProviderAdapter):
                 r"<think>.*?</think>", "", raw_content, flags=re.DOTALL
             ).strip()
 
-        # Handle truncated <think> blocks
         if "<think>" in cleaned_content and "</think>" not in cleaned_content:
             parts = cleaned_content.split("<think>", 1)
             if not reasoning_text:
                 reasoning_text = parts[1].strip()
             cleaned_content = parts[0].strip()
 
-        parsed_json: dict[str, Any] | None = None
-        try:
-            parsed_json = json.loads(cleaned_content)
-        except Exception:
-            parsed_json = None
+        # Parse JSON if not already provided in response
+        if parsed_json is None:
+            try:
+                parsed_json = json.loads(cleaned_content)
+            except Exception:
+                parsed_json = None
 
-        # 6. Parse Token Usage & Reasoning Tokens
+        # 8. Token usage, reasoning tokens & direct reported cost
         usage_data = data.get("usage", {})
         completion_details = (
             usage_data.get("completion_tokens_details")
@@ -158,11 +180,20 @@ class OpenAICompatibleAdapter(LlmProviderAdapter):
             usage_data.get("prompt_tokens_details") or usage_data.get("input_tokens_details") or {}
         )
 
+        reasoning_tokens = (
+            completion_details.get("reasoning_tokens")
+            or usage_data.get("output_tokens_details", {}).get("reasoning_tokens", 0)
+            or 0
+        )
+
+        cost_val = usage_data.get("cost")
+        cost_usd = float(cost_val) if cost_val is not None else None
+
         usage = TokenUsage(
-            input_tokens=usage_data.get("prompt_tokens", 0),
-            output_tokens=usage_data.get("completion_tokens", 0),
+            input_tokens=usage_data.get("input_tokens") or usage_data.get("prompt_tokens", 0),
+            output_tokens=usage_data.get("output_tokens") or usage_data.get("completion_tokens", 0),
             cached_input_tokens=prompt_details.get("cached_tokens", 0),
-            reasoning_tokens=completion_details.get("reasoning_tokens", 0),
+            reasoning_tokens=reasoning_tokens,
         )
 
         return LlmResponse(
@@ -170,6 +201,7 @@ class OpenAICompatibleAdapter(LlmProviderAdapter):
             parsed=parsed_json,
             reasoning=reasoning_text,
             usage=usage,
+            cost_usd=cost_usd,
             latency_ms=latency_ms,
             finish_reason=finish_reason,
         )
@@ -204,6 +236,89 @@ class OpenAICompatibleAdapter(LlmProviderAdapter):
         if isinstance(exc, httpx.TimeoutException):
             return ProviderErrorKind.TIMEOUT
         return ProviderErrorKind.UNAVAILABLE
+
+
+def to_openai_strict_json_schema(raw_schema: dict[str, Any]) -> dict[str, Any]:
+    """Recursively transform a Pydantic JSON schema into OpenAI Structured Outputs strict mode.
+
+    OpenAI strict mode rules:
+    1. Every object must have 'additionalProperties': False.
+    2. Every object with 'properties' must have 'required' containing ALL keys in 'properties'.
+    3. 'default' fields are strictly forbidden everywhere.
+    4. Optional unions with null (e.g. anyOf with null) must be clean and not have defaults.
+    """
+    schema: dict[str, Any] = json.loads(json.dumps(raw_schema))
+
+    def _clean_node(node: Any) -> None:
+        if not isinstance(node, dict):
+            return
+
+        # 1. Remove 'default' key if present
+        node.pop("default", None)
+
+        # 2. Objects with properties: require all properties and disallow additional properties
+        if "properties" in node and isinstance(node["properties"], dict):
+            node["additionalProperties"] = False
+            node["required"] = list(node["properties"].keys())
+            for child in node["properties"].values():
+                _clean_node(child)
+        elif node.get("type") == "object":
+            if not isinstance(node.get("additionalProperties"), bool):
+                node["additionalProperties"] = False
+            if "properties" not in node:
+                node["properties"] = {}
+                node["required"] = []
+
+        # 3. Clean sub-definitions ($defs / definitions)
+        for defs_key in ("$defs", "definitions"):
+            if defs_key in node and isinstance(node[defs_key], dict):
+                for def_schema in node[defs_key].values():
+                    _clean_node(def_schema)
+
+        # 4. Clean combinators (anyOf, allOf, oneOf)
+        for comb in ("anyOf", "allOf", "oneOf"):
+            if comb in node and isinstance(node[comb], list):
+                # Simplify anyOf: [{"type": T}, {"type": "null"}] when applicable
+                if comb == "anyOf" and len(node["anyOf"]) == 2:
+                    types = [b.get("type") for b in node["anyOf"] if isinstance(b, dict)]
+                    if "null" in types:
+                        other = next(
+                            (
+                                b
+                                for b in node["anyOf"]
+                                if isinstance(b, dict) and b.get("type") != "null"
+                            ),
+                            None,
+                        )
+                        if (
+                            other
+                            and other.get("type")
+                            and isinstance(other["type"], str)
+                            and len(other) == 1
+                        ):
+                            node["type"] = [other["type"], "null"]
+                            node.pop("anyOf", None)
+                            return
+
+                for branch in node.get(comb, []):
+                    _clean_node(branch)
+
+        # 5. Clean array items
+        if "items" in node:
+            if isinstance(node["items"], dict):
+                _clean_node(node["items"])
+            elif isinstance(node["items"], list):
+                for it in node["items"]:
+                    _clean_node(it)
+
+    _clean_node(schema)
+    return schema
+
+
+class OpenAIAdapter(OpenAICompatibleAdapter):
+    """Adapter for OpenAI routing gateway."""
+
+    provider = LlmProvider.OPENAI
 
 
 class OpenRouterAdapter(OpenAICompatibleAdapter):

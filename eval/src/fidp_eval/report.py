@@ -25,8 +25,6 @@ def render_markdown(run: EvalRun) -> str:
         if len(latencies) >= 20
         else (f"{max(latencies):.1f}ms" if latencies else "N/A")
     )
-    # eval/src/fidp_eval/report.py
-    # (Lines 24-58)
 
     lines = [
         f"### Evaluation `{run.run_id}` on `{run.dataset_id}` ({total_cases} documents, IoU >= {run.iou_threshold})",

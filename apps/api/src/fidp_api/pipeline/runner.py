@@ -1,5 +1,5 @@
-# File: apps/api/src/fidp_api/pipeline/runner.py
-"""LangGraph Pipeline Runner with persistent PostgreSQL checkpointing and HITL gating."""
+# apps/api/src/fidp_api/pipeline/runner.py
+"""LangGraph pipeline execution runner with clean checkpointing and audit persistence."""
 
 from __future__ import annotations
 
@@ -31,14 +31,20 @@ from sqlalchemy.orm import Session
 
 logger = logging.getLogger("fidp_pipeline_runner")
 
+__all__ = [
+    "PipelineRunner",
+    "build_pipeline_graph",
+    "build_postgres_checkpointer",
+    "get_pipeline_runner",
+]
+
 
 def _route_after_hitl_gate(state: PipelineState) -> LiteralString:
-    # Pauses graph execution when state.hitl interrupt is set
     return END
 
 
 def build_pipeline_graph() -> Any:
-    """Builds and compiles the StateGraph for document processing."""
+    """Builds and compiles the StateGraph for document processing matching catalog topology."""
     graph = StateGraph(PipelineState)
 
     # Register nodes
@@ -50,7 +56,7 @@ def build_pipeline_graph() -> Any:
     graph.add_node("validate", node_validate)
     graph.add_node("hitl_gate", node_hitl_gate)
 
-    # Add edges
+    # Topological execution order: ingest -> geometry -> classify -> extract -> align -> validate
     graph.set_entry_point("ingest")
     graph.add_edge("ingest", "geometry")
     graph.add_edge("geometry", "classify")
@@ -59,7 +65,6 @@ def build_pipeline_graph() -> Any:
     graph.add_edge("align", "validate")
     graph.add_edge("validate", "hitl_gate")
 
-    # HITL interrupt condition
     graph.add_conditional_edges(
         "hitl_gate",
         _route_after_hitl_gate,
@@ -70,25 +75,16 @@ def build_pipeline_graph() -> Any:
 
 
 def build_postgres_checkpointer(database_url: str) -> BaseCheckpointSaver:
-    """Constructs a persistent PostgresSaver per the official LangGraph documentation.
-
-    Requires:
-      - autocommit=True: required for .setup() to persist tables.
-      - row_factory=dict_row: required because PostgresSaver accesses columns by name.
-    """
+    """Constructs a persistent PostgresSaver if PostgreSQL is configured, with graceful fallback to MemorySaver."""
     try:
         import psycopg
         from langgraph.checkpoint.postgres import PostgresSaver
         from psycopg.rows import dict_row
 
-        # Normalize SQLAlchemy psycopg dialect string to standard PostgreSQL URI
         conninfo = database_url.replace("postgresql+psycopg://", "postgresql://").replace(
             "postgresql+asyncpg://", "postgresql://"
         )
 
-        # Connect with official parameters.
-        # Use cast(Any, ...) to resolve Pylance's generic inference mismatch between
-        # psycopg's Connection[TupleRow] stub default and LangGraph's Connection[DictRow] requirement.
         conn: Any = psycopg.connect(
             conninfo,
             autocommit=True,
@@ -98,10 +94,13 @@ def build_postgres_checkpointer(database_url: str) -> BaseCheckpointSaver:
 
         checkpointer = PostgresSaver(cast(Any, conn))
         checkpointer.setup()
-        logger.info("LangGraph persistent PostgresSaver initialized and verified.")
+        logger.info("LangGraph persistent PostgresSaver initialized.")
         return checkpointer
     except Exception as exc:
-        logger.warning(f"Failed to initialize PostgresSaver ({exc}); falling back to MemorySaver.")
+        logger.warning(
+            f"PostgresSaver initialization skipped ({exc}); using in-memory checkpointing. "
+            "Execution states are persisted in RunNodeRow."
+        )
         return MemorySaver()
 
 
@@ -109,7 +108,6 @@ class PipelineRunner:
     """Orchestrates pipeline execution within an ambient context."""
 
     def __init__(self, checkpointer: BaseCheckpointSaver | None = None) -> None:
-        # Default to MemorySaver for unit tests / isolation; workers inject build_postgres_checkpointer()
         self.checkpointer = checkpointer or MemorySaver()
         self.graph = build_pipeline_graph().compile(
             checkpointer=self.checkpointer,
@@ -132,10 +130,57 @@ class PipelineRunner:
             result_dict = self.graph.invoke(state, config=config)
             if isinstance(result_dict, PipelineState):
                 return result_dict
-            return PipelineState.model_validate(result_dict)
+            if not isinstance(result_dict, dict):
+                return PipelineState.model_validate(result_dict)
+
+            # LangGraph may attach internal keys (e.g. "__interrupt__") that
+            # violate PipelineState's `extra="forbid"`. Filter to known fields.
+            allowed = set(PipelineState.model_fields.keys())
+            for f in PipelineState.model_fields.values():
+                if f.alias:
+                    allowed.add(f.alias)
+            filtered = {k: v for k, v in result_dict.items() if k in allowed}
+
+            try:
+                snapshot = self.graph.get_state(config)
+                if snapshot and getattr(snapshot, "values", None):
+                    candidate = PipelineState.model_validate(snapshot.values)
+                    if candidate.hitl is not None or candidate.error is None:
+                        return candidate
+            except Exception:
+                pass
+
+            return PipelineState.model_validate(filtered)
+
         except Exception as exc:
+            # HITL pause may raise GraphInterrupt depending on the LangGraph version.
+            try:
+                snapshot = self.graph.get_state(config)
+                if snapshot and getattr(snapshot, "values", None):
+                    paused = PipelineState.model_validate(snapshot.values)
+                    if paused.hitl is not None:
+                        return paused
+            except Exception:
+                pass
+
             err = state.error or error_from_exception(exc)
             state.error = err
             return state
+
         finally:
             reset_pipeline_context(token)
+
+
+_runner: PipelineRunner | None = None
+
+
+def get_pipeline_runner(database_url: str | None = None) -> PipelineRunner:
+    """Process-safe singleton factory for PipelineRunner."""
+    global _runner
+    if _runner is None:
+        if database_url and "postgresql" in database_url:
+            checkpointer = build_postgres_checkpointer(database_url)
+            _runner = PipelineRunner(checkpointer=checkpointer)
+        else:
+            _runner = PipelineRunner(checkpointer=MemorySaver())
+    return _runner

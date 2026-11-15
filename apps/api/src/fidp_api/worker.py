@@ -2,6 +2,7 @@
 """Background worker daemon: processes queue jobs via PostgreSQL SKIP LOCKED."""
 
 import logging
+import os
 import signal
 import threading
 import time
@@ -25,16 +26,21 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from fidp_api.pipeline.notify import publish_event
-from fidp_api.pipeline.runner import PipelineRunner, build_postgres_checkpointer
+from fidp_api.pipeline.runner import (
+    PipelineRunner,
+    build_postgres_checkpointer,  # noqa: F401 - re-exported for test suites
+    get_pipeline_runner,
+)
 from fidp_api.providers import FakeProvider, OpenAICompatibleAdapter, OpenRouterAdapter
 from fidp_api.providers.base import ProviderRegistry
+from fidp_api.providers.openai_compatible import OpenAIAdapter
 from fidp_api.storage import LocalStorage, Storage
+from fidp_api.tracing import reset_trace_context, set_trace_context
 
 from .db import (
     models,  # noqa: F401
     queue,
 )
-from .db.base import Base
 from .db.models import DocumentRow, RunRow
 from .settings import get_settings
 
@@ -65,21 +71,20 @@ def get_worker_registry() -> ProviderRegistry:
     global _registry
     if _registry is None:
         _registry = ProviderRegistry()
-        _registry.register(FakeProvider())
+        if os.environ.get("FIDP_USE_FAKE_LLM", "").lower() in ("true", "1"):
+            _registry.register(FakeProvider())
+        else:
+            _registry.register(OpenAIAdapter())
         _registry.register(OpenAICompatibleAdapter())
         _registry.register(OpenRouterAdapter())
     return _registry
 
 
 def get_worker_runner() -> PipelineRunner:
-    """Factory providing the worker daemon with a persistent PostgreSQL checkpointer."""
+    """Factory providing the worker daemon with a pipeline runner."""
     global _runner
     if _runner is None:
-        if "postgresql" in settings.database_url:
-            checkpointer = build_postgres_checkpointer(settings.database_url)
-            _runner = PipelineRunner(checkpointer=checkpointer)
-        else:
-            _runner = PipelineRunner()
+        _runner = get_pipeline_runner(settings.database_url)
     return _runner
 
 
@@ -90,30 +95,22 @@ def get_worker_storage() -> Storage:
     return _storage
 
 
-def _handle_signal(signum: int, frame: Any) -> None:
-    global _running
-    logger.info("Termination signal received. Shutting down worker gracefully...")
-    _running = False
-
-
-signal.signal(signal.SIGINT, _handle_signal)
-signal.signal(signal.SIGTERM, _handle_signal)
-
-
 class HeartbeatThread(threading.Thread):
-    """Periodically sends heartbeats to refresh job lock in PostgreSQL."""
+    """Periodically sends heartbeats to refresh job lock in PostgreSQL with fence checking."""
 
     def __init__(
         self,
         session_factory: sessionmaker[Session],
         job_id: str,
         worker_id: str,
+        fence_token: int,
         interval_s: float,
     ) -> None:
         super().__init__(daemon=True)
         self.session_factory = session_factory
         self.job_id = job_id
         self.worker_id = worker_id
+        self.fence_token = fence_token
         self.interval_s = interval_s
         self.stop_event = threading.Event()
 
@@ -121,10 +118,17 @@ class HeartbeatThread(threading.Thread):
         while not self.stop_event.wait(self.interval_s):
             try:
                 with self.session_factory() as session:
-                    ok = queue.heartbeat(session, self.job_id, self.worker_id)
+                    ok = queue.heartbeat(
+                        session,
+                        self.job_id,
+                        self.worker_id,
+                        fence_token=self.fence_token,
+                    )
                     session.commit()
                     if not ok:
-                        logger.warning(f"Heartbeat failed for job {self.job_id} (lease lost)")
+                        logger.warning(
+                            f"Heartbeat failed for job {self.job_id} (lease or fence token lost). Terminating worker thread."
+                        )
                         break
             except Exception as exc:
                 logger.error(f"Error executing heartbeat for job {self.job_id}: {exc}")
@@ -139,72 +143,139 @@ def execute_process_document(
     payload: ProcessDocumentJob,
     storage: Storage | None = None,
 ) -> None:
-    logger.info(
-        f"Processing document {payload.document_id} for user {payload.user_id} (run_id={payload.run_id})"
-    )
+    # Propagate trace context from job payload to worker thread
+    trace_id = payload.trace_id or job.job_id
+    tokens = set_trace_context(trace_id)
 
-    doc = (
-        session.execute(select(DocumentRow).where(DocumentRow.document_id == payload.document_id))
-        .scalars()
-        .one()
-    )
-
-    run = session.execute(select(RunRow).where(RunRow.run_id == payload.run_id)).scalars().first()
-
-    config = (
-        RunConfigSnapshot.model_validate(run.config)
-        if run
-        else RunConfigSnapshot(
-            document_type=DocumentType(doc.requested_type)
-            if doc.requested_type != "auto"
-            else DocumentType.BANK_STATEMENT,
-            schema_version="1.0",
-            pipeline_id="bank_statement.default",
-            llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna"),
-            hitl=HitlPolicy(),
+    try:
+        logger.info(
+            f"Processing document {payload.document_id} for user {payload.user_id} "
+            f"(run_id={payload.run_id}, job_id={job.job_id}, trace_id={trace_id})"
         )
-    )
 
-    initial_state = PipelineState(
-        run_id=payload.run_id,
-        document_id=payload.document_id,
-        user_id=payload.user_id,
-        config=config,
-        source_artifact_id=doc.source_artifact_id or "",
-    )
-
-    runner = get_worker_runner()
-    registry = get_worker_registry()
-    storage_inst = storage or get_worker_storage()
-
-    final_state = runner.run(
-        state=initial_state,
-        session=session,
-        storage=storage_inst,
-        providers=registry,
-    )
-
-    if final_state.error:
-        logger.error(
-            f"Run {payload.run_id} for document {payload.document_id} failed: "
-            f"[{final_state.error.code}] {final_state.error.message}"
+        doc = (
+            session.execute(
+                select(DocumentRow).where(DocumentRow.document_id == payload.document_id)
+            )
+            .scalars()
+            .one()
         )
+
+        run = (
+            session.execute(select(RunRow).where(RunRow.run_id == payload.run_id)).scalars().first()
+        )
+
+        fallback_type: DocumentType = (
+            DocumentType(doc.requested_type)
+            if doc.requested_type and doc.requested_type != "auto"
+            else DocumentType.BANK_STATEMENT
+        )
+
+        config = (
+            RunConfigSnapshot.model_validate(run.config)
+            if run and run.config
+            else RunConfigSnapshot(
+                document_type=fallback_type,
+                schema_version="1.0",
+                pipeline_id=f"{fallback_type.value}.default",
+                llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini"),
+                hitl=HitlPolicy(),
+            )
+        )
+
+        initial_state = PipelineState(
+            run_id=payload.run_id,
+            document_id=payload.document_id,
+            user_id=payload.user_id,
+            config=config,
+            source_artifact_id=doc.source_artifact_id or "",
+        )
+
+        runner = get_worker_runner()
+        registry = get_worker_registry()
+        storage_inst = storage or get_worker_storage()
+
+        final_state = runner.run(
+            state=initial_state,
+            session=session,
+            storage=storage_inst,
+            providers=registry,
+        )
+
+        # ── HITL pause is a *success* outcome, not a failure ─────────────────────
+        if final_state.hitl is not None:
+            if run:
+                run.status = NodeStatus.WAITING_HUMAN.value
+                run.finished_at = utcnow()
+            session.flush()
+            session.commit()  # explicit; don't rely on dispatch_job
+            logger.info(
+                "Run %s paused at HITL gate; document %s awaiting review",
+                payload.run_id,
+                payload.document_id,
+            )
+            return
+
+        # Defensive: even if `hitl` is absent, a committed `NEEDS_REVIEW` from
+        # node_hitl_gate means the pipeline effectively succeeded.
+        session.flush()
+        latest_doc = (
+            session.execute(
+                select(DocumentRow).where(DocumentRow.document_id == payload.document_id)
+            )
+            .scalars()
+            .one()
+        )
+        if (
+            latest_doc.status == DocumentStatus.NEEDS_REVIEW.value
+            and latest_doc.current_result_id
+            and final_state.error is None
+        ):
+            if run:
+                run.status = NodeStatus.WAITING_HUMAN.value
+                run.finished_at = utcnow()
+            session.commit()
+            return
+
+        if final_state.error:
+            logger.error(
+                f"Run {payload.run_id} for document {payload.document_id} failed: "
+                f"[{final_state.error.code}] {final_state.error.message}"
+            )
+            session.rollback()
+            doc = (
+                session.execute(
+                    select(DocumentRow).where(DocumentRow.document_id == payload.document_id)
+                )
+                .scalars()
+                .one()
+            )
+            run = (
+                session.execute(select(RunRow).where(RunRow.run_id == payload.run_id))
+                .scalars()
+                .first()
+            )
+
+            if run:
+                run.status = NodeStatus.FAILED.value
+                run.error = final_state.error.model_dump(mode="json")
+                run.finished_at = utcnow()
+            doc.status = DocumentStatus.FAILED.value
+            doc.error = final_state.error.model_dump(mode="json")
+            doc.updated_at = utcnow()
+            session.commit()
+            raise PipelineExecutionError(final_state.error)
+
         if run:
-            run.status = NodeStatus.FAILED.value
-            run.error = final_state.error.model_dump(mode="json")
+            if final_state.hitl:
+                run.status = NodeStatus.WAITING_HUMAN.value
+            else:
+                run.status = NodeStatus.SUCCEEDED.value
             run.finished_at = utcnow()
-        doc.error = final_state.error.model_dump(mode="json")
-        doc.updated_at = utcnow()
-        session.flush()
-        raise PipelineExecutionError(final_state.error)
+            session.flush()
 
-    if run:
-        if final_state.hitl:
-            run.status = NodeStatus.WAITING_HUMAN.value
-        else:
-            run.status = NodeStatus.SUCCEEDED.value
-        run.finished_at = utcnow()
-        session.flush()
+    finally:
+        reset_trace_context(tokens)
 
 
 def dispatch_job(
@@ -213,11 +284,11 @@ def dispatch_job(
     worker_id: str,
     storage: Storage | None = None,
 ) -> None:
-    """Dispatches a job with an active heartbeat thread and error recording."""
     hb = HeartbeatThread(
         session_factory=session_factory,
         job_id=job.job_id,
         worker_id=worker_id,
+        fence_token=job.fence_token,
         interval_s=min(settings.worker_heartbeat_interval_s, 10.0),
     )
     hb.start()
@@ -230,11 +301,14 @@ def dispatch_job(
             else:
                 logger.warning(f"Unhandled job kind: {job.kind.value}")
 
-            queue.complete(session, job.job_id)
+            queue.complete(
+                session,
+                job.job_id,
+                worker_id=worker_id,
+                fence_token=job.fence_token,
+            )
             session.commit()
-            logger.info(f"Job {job.job_id} completed successfully")
-
-    # In apps/api/src/fidp_api/worker.py (inside dispatch_job exception handler)
+            logger.info(f"Job {job.job_id} completed successfully (fence={job.fence_token})")
 
     except Exception as exc:
         logger.exception(f"Job {job.job_id} encountered execution error: {exc}")
@@ -287,12 +361,20 @@ def dispatch_job(
         hb.join(timeout=1.0)
 
 
+def _install_signal_handlers() -> None:
+    def _handle_signal(signum: int, frame: Any) -> None:
+        global _running
+        logger.info("Termination signal received. Shutting down worker gracefully...")
+        _running = False
+
+    signal.signal(signal.SIGINT, _handle_signal)
+    signal.signal(signal.SIGTERM, _handle_signal)
+
+
 def run_worker(worker_id: str | None = None) -> None:
+    _install_signal_handlers()
     worker_id = worker_id or new_id("worker")
     logger.info(f"FIDP Worker daemon started. ID: {worker_id}")
-
-    with SessionLocal() as session:
-        Base.metadata.create_all(bind=engine)
 
     while _running:
         try:

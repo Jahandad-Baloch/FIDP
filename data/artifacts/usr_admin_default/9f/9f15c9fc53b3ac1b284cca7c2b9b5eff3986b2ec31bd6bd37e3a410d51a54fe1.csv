@@ -1,0 +1,16 @@
+Institution,Account holder,Account,Account type,Currency,Period start,Period end,Opening balance,Closing balance,Total withdrawals,Total deposits
+Scotiabank,MR JAHANDAD JAHANDAD,********4685,Preferred Package,CAD,2024-08-18,2024-09-17,870.39,1544.66,2703.9,3378.17
+
+--- Sheet: Transactions ---
+Date,Description,Withdrawal,Deposit,Balance
+2024-09-03,Insurance - Westland Express Insurance,22.31,,848.08
+2024-09-05,Credit Card/LOC payment,10.0,,838.08
+2024-09-05,Point of sale purchase - Gpos Royal Scissors Ottawa ONCA,31.19,,806.89
+2024-09-09,Point of sale purchase - Gpos Deacon Brodies Ottawa ONCA,24.86,,782.03
+2024-09-09,Point of sale purchase - Gpos Sq *Mr.Fez Ottawa ONCA,14.07,,767.96
+2024-09-09,Deposit - 25451786 Free Interac E-Transfer,,2000.0,2767.96
+2024-09-09,MB-Transfer to Credit Card,1200.0,,1567.96
+2024-09-09,Withdrawal - 28569203 Free Interac E-Transfer,1370.0,,197.96
+2024-09-10,Provincial Payment Canada,,90.0,287.96
+2024-09-10,Point of sale purchase - Opos 22.60 Openai *Chatgp+1415879968CAUS,31.47,,256.49
+2024-09-13,Payroll dep. - Uottawa,,1288.17,1544.66

@@ -29,14 +29,14 @@ export const llmSelectionSchema = z.object({
 })
 
 export const hitlPolicySchema = z.object({
-  confidence_threshold: unit,
-  per_field_thresholds: z.record(pointerPattern, unit),
-  always_review: z.array(pointerPattern),
-  review_unlinked: z.boolean(),
-  review_ambiguous: z.boolean(),
-  review_fuzzy: z.boolean(),
-  review_failed_checks: z.boolean(),
-  auto_approve_when_clean: z.boolean(),
+  confidence_threshold: unit.default(0.85),
+  per_field_thresholds: z.record(pointerPattern, unit).default({}),
+  always_review: z.array(pointerPattern).default([]),
+  review_unlinked: z.boolean().default(true),
+  review_ambiguous: z.boolean().default(true),
+  review_fuzzy: z.boolean().default(false),
+  review_failed_checks: z.boolean().default(true),
+  auto_approve_when_clean: z.boolean().default(false),
 })
 
 export const uiPreferencesSchema = z.object({

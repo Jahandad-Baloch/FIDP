@@ -1,0 +1,269 @@
+## Terminal 1
+```bash
+(fidp-workspace) baloch@Baloch:~/projects/idp/fidp$ docker compose up -d postgres
+[+] up 1/1
+ ✔ Container fidp_postgres Started                                                                0.2s
+(fidp-workspace) baloch@Baloch:~/projects/idp/fidp$ uv run uvicorn fidp_api.main:app --host 0.0.0.0 --port 8000 --reload
+INFO:     Will watch for changes in these directories: ['/home/baloch/projects/idp/fidp']
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     Started reloader process [8254] using WatchFiles
+INFO:     Started server process [8256]
+INFO:     Waiting for application startup.
+INFO:fidp_api:Initializing database schema...
+INFO:fidp_api:Database schema initialized successfully.
+INFO:fidp_tracing:OpenTelemetry exporter disabled. Using native W3C trace context propagation.
+INFO:     Application startup complete.
+INFO:fidp_events:Shared SSE Postgres listener connection initialized.
+INFO:     127.0.0.1:59644 - "GET /api/v1/runs/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59640 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59626 - "GET /api/v1/documents?limit=20 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59658 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59672 - "GET /api/v1/documents?limit=20 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:44542 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:50376 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53098 - "POST /api/v1/documents/bulk HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53102 - "GET /api/v1/documents?limit=20 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53110 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53114 - "GET /api/v1/bootstrap HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53130 - "GET /api/v1/bootstrap HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53144 - "GET /api/v1/settings/credentials HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53158 - "GET /api/v1/settings/credentials HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53164 - "DELETE /api/v1/settings/credentials/cred_d99b8be90d8c HTTP/1.1" 204 No Content
+INFO:     127.0.0.1:53166 - "GET /api/v1/settings/credentials HTTP/1.1" 200 OK
+INFO:     127.0.0.1:53174 - "GET /api/v1/bootstrap HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34236 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34252 - "POST /api/v1/settings/credentials HTTP/1.1" 201 Created
+INFO:     127.0.0.1:34258 - "GET /api/v1/bootstrap HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52200 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:59676 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55776 - "PATCH /api/v1/settings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55786 - "GET /api/v1/bootstrap HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55800 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55224 - "PATCH /api/v1/settings HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55230 - "GET /api/v1/bootstrap HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55236 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55238 - "GET /api/v1/settings/credentials HTTP/1.1" 200 OK
+INFO:     127.0.0.1:55244 - "GET /api/v1/settings/credentials HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54556 - "GET /api/v1/runs/events HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54560 - "GET /api/v1/documents?limit=20 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54576 - "GET /api/v1/documents?limit=20 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54580 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33808 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:47634 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:43600 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:37324 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:33432 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:48250 - "GET /api/health HTTP/1.1" 200 OK
+
+```
+
+## Terminal 2
+```bash
+(fidp-workspace) baloch@Baloch:~/projects/idp/fidp$ uv run python -m fidp_api.db.seed
+--> Initializing schema on database...
+--> 1. Seeding default operator user & settings...
+--> 2. Loading Bank Statement demo fixtures...
+--> 3. Loading Invoice demo fixtures...
+Database successfully seeded in <15ms with static pre-baked fixtures.
+(fidp-workspace) baloch@Baloch:~/projects/idp/fidp$ uv run python -m fidp_api.worker
+2026-11-12 10:01:13,895 [INFO] fidp_worker: FIDP Worker daemon started. ID: worker_6427e6fc58c4
+
+
+
+```
+
+## Terminal 3
+```bash
+(fidp-workspace) baloch@Baloch:~/projects/idp/fidp$ cd apps/web
+(fidp-workspace) baloch@Baloch:~/projects/idp/fidp/apps/web$ npm run dev
+npm notice run fidp-web@0.1.0 dev
+npm notice run vite
+
+  VITE v8.3.5  ready in 223 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: use --host to expose
+  ➜  press h + enter to show help
+
+```
+
+
+## Frontend Workspace
+### Document Queue
+```
+Document Queue
+Triage intake, inspect execution status, and review extractions.
+
+
+↑
+Upload Documents
+All
+Queued
+Processing
+Needs Review
+Approved
+Failed
+	
+Filename	Type	Status	Review Summary	Uploaded At
+	
+Bank Statement Uzma Sohrab.pdf
+7020 KB · 1 pg
+bank_statement	needs_review	
+clean
+11/12/2026, 10:05:37 AM
+	
+Acme_Invoice_INV-2026-9042.pdf
+2 KB · 1 pg
+invoice	approved	
+clean
+10/24/2026, 8:00:00 AM
+	
+Scotiabank_Statement_April_2023.pdf
+4 KB · 2 pg
+bank_statement	needs_review	
+2 pending
+1 checks failed
+10/24/2026, 8:00:00 AM
+```
+
+### Pipeline Visualizer
+```
+...
+Align to PDF
+kind: align
+SUCCEEDED
+11ms
+
+Validate
+kind: validate
+SUCCEEDED
+19ms
+
+Human review
+kind: hitl_gate
+WAITING_HUMAN
+11ms
+
+Export
+kind: export
+PENDING
+
+Metrics & Cost
+Run Metrics & Cost
+×
+Run: b8e87301
+Tokens In
+0
+Tokens Out
+0
+Total Latency
+7.56s
+Est. Cost
+$0.00000
+Node Latencies
+ingest
+26ms
+geometry
+34ms
+classify
+12ms
+extract
+7448ms
+align
+11ms
+validate
+19ms
+hitl_gate
+11ms
+
+```
+
+### Review Workspace
+```
+FIDP / Workspace (doc_0af86f09ff3c)
+API: ok
+Bank Statement Uzma Sohrab.pdf
+needs_review
+v1
+Export
+Save Changes
+Save & Approve
+Approve
+Rerun
+Reject
+Reasoning
+VIEW PANELS:
+PDF Viewport ✓
+JSON Editor ✓
+Review Queue ✓
+Refresh
+
+Source Document View
+Hide PDF
+Prev
+
+Page 1 of 3
+Next
+
+Structured Extraction JSON (v1)
+"""
+{
+  "institution": null,
+  "account_holder": null,
+  "account_number_masked": null,
+  "account_type": null,
+  "currency": null,
+  "period_start": null,
+  "period_end": null,
+  "opening_balance": null,
+  "closing_balance": null,
+  "total_withdrawals": null,
+  "total_deposits": null,
+  "transactions": []
+}
+
+"""
+
+Review Queue
+0 pending
+All (0)
+All fields reconciled and confirmed.
+
+Reasoning
+
+Model Reasoning & Audit Trace
+
+Model
+nvidia/nemotron-3.5-super-vl:free
+Tokens
+612 out / 218 in
+Latency
+7410ms
+Cost
+N/A
+Chain of Thought Reasoning
+The user wants me to extract bank statement details from layout lines, but they haven't provided any layout lines yet. The message says "Layout Lines:" followed by nothing. I need to ask for the layout lines or indicate that no data was provided. However, looking at the instruction, I should return a JSON object matching the BankStatementExtraction schema. But without data, I cannot extract anything. Wait, let me re-read. The user provided: "Layout Lines: " It seems empty. I should probably respond asking for the layout lines, or provide an empty/default JSON structure. But the system prompt says "Extract bank statement transactions and summary figures accurately." and "Return the JSON object matching the BankStatementExtraction schema." Since there are no layout lines, I cannot extract any transactions or balances. I should inform the user that no layout lines were provided. But maybe I should provide a template? No, the rules are strict about extracting from provided data. Actually, looking carefully, the user might have forgotten to paste the content. I should ask them to provide the layout lines. However, as an AI assistant, I should respond helpfully. Let me provide a message indicating that no layout lines were provided and ask for them. But wait, the instruction says "Return the JSON object matching the BankStatementExtraction schema." If I return an empty JSON, that might be acceptable? No, that would be hallucinating or providing empty data. Let me check if there's any hidden content. The user message is: "Extract bank statement details from the layout lines below. Layout Lines: " It's definitely empty. I will respond by stating that no layout lines were provided and request the data. I won't fabricate a JSON response since I have no source data to extract from, and fabricating would violate the accuracy rule. Actually, I can provide a JSON with empty arrays and null fields, but that seems less helpful than asking for the data. Let me just ask for the layout lines. Wait, I need to be careful. The system prompt sets me up as an extraction engine. If I just say "please provide data," that's the correct response when no data is given. Let me draft a concise response: "No layout lines were provided. Please paste the bank statement layout lines so I can extract the transactions and summary figures." But maybe the user expects me to handle empty input gracefully with a JSON? The schema isn't explicitly shown, but from context it likely has opening_balance, closing_balance, and transactions array. Without data, I can't fill it. I'll ask for the data.
+
+
+
+
+
+```
+
+
+## Terminal 1 Continued
+```bash
+
+```
+
+
+## Terminal 2 Continued
+```bash
+
+```
+
+
+## Terminal 3 Continued
+```bash
+
+```

@@ -67,8 +67,10 @@ def setup_db(test_db_engine, test_storage):
 
     app.dependency_overrides[get_db] = override_get_db
 
-    # Initialize schema
+    # Clean stale tables from previous test runs, then initialize schema with fence_token column
+    Base.metadata.drop_all(bind=test_db_engine)
     Base.metadata.create_all(bind=test_db_engine)
+
     with test_session_factory() as session:
         user = session.get(UserRow, "usr_admin_default")
         if not user:

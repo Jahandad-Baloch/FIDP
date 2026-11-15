@@ -1,6 +1,6 @@
 // apps/web/src/components/review/ReviewQueueSidebar.tsx
-import React, { useEffect, useMemo, useState, useCallback } from 'react'
-import { AlertCircle } from 'lucide-react'
+import React, { useEffect, useMemo, useState, useCallback, useRef } from 'react'
+import { AlertCircle, ListFilter, PanelRightClose } from 'lucide-react'
 import type { DocumentTypeDescriptor, HitlPolicy } from '../../lib/contracts'
 import { computeReviewItems, summarize, type ReviewItem, type ReviewReason } from '../../lib/review'
 import { useDraftStore } from '../../lib/stores/draftStore'
@@ -11,6 +11,7 @@ interface ReviewQueueSidebarProps {
   policy?: HitlPolicy
   descriptors?: DocumentTypeDescriptor[]
   onFocusEditor?: (pointer: string) => void
+  onCollapse?: () => void
 }
 
 const DEFAULT_POLICY: HitlPolicy = {
@@ -26,56 +27,46 @@ export const ReviewQueueSidebar: React.FC<ReviewQueueSidebarProps> = ({
   policy = DEFAULT_POLICY,
   descriptors = [],
   onFocusEditor,
+  onCollapse,
 }) => {
-  const { fieldMeta, nodeIds, provenance, originalResult, confirmField, resolveAmbiguity } =
-    useDraftStore()
+  const { fieldMeta, nodeIds, provenance, originalResult, confirmField, resolveAmbiguity } = useDraftStore()
   const selection = useSelectionStore()
   const selectPointer = useSelectionStore((s) => s.selectPointer)
   const [filterReason, setFilterReason] = useState<ReviewReason | 'all'>('all')
+  const listRef = useRef<HTMLDivElement | null>(null)
 
-  // Find descriptor matching the active document type
   const activeDescriptor = useMemo(() => {
     if (!originalResult?.document_type || !descriptors.length) return null
     return descriptors.find((d) => d.type === originalResult.document_type) ?? null
   }, [originalResult?.document_type, descriptors])
 
-  // Resolve human-friendly labels (e.g. /line_items/0/amount -> "Line item amount")
-  const getFieldLabel = useCallback(
-    (pointer: string): string => {
-      if (!activeDescriptor?.field_labels) return pointer
-      if (activeDescriptor.field_labels[pointer]) {
-        return activeDescriptor.field_labels[pointer]
-      }
-      for (const [pattern, label] of Object.entries(activeDescriptor.field_labels)) {
-        const regex = new RegExp('^' + pattern.replace(/\*/g, '[^/]+') + '$')
-        if (regex.test(pointer)) {
-          return label
-        }
-      }
-      return pointer
-    },
-    [activeDescriptor]
-  )
+  const getFieldLabel = useCallback((pointer: string): string => {
+    if (!activeDescriptor?.field_labels) return pointer
+    if (activeDescriptor.field_labels[pointer]) return activeDescriptor.field_labels[pointer]
+    for (const [pattern, label] of Object.entries(activeDescriptor.field_labels)) {
+      const regex = new RegExp('^' + pattern.replace(/\*/g, '[^/]+') + '$')
+      if (regex.test(pointer)) return label
+    }
+    return pointer
+  }, [activeDescriptor])
 
-  // Compute review items via TypeScript parity engine
-  const reviewItems = useMemo(() => {
-    return computeReviewItems(
-      {
-        field_meta: fieldMeta,
-        node_ids: nodeIds,
-        provenance: provenance || undefined,
-        validation: originalResult?.validation,
-      },
-      policy
-    )
-  }, [fieldMeta, nodeIds, provenance, originalResult?.validation, policy])
+  const reviewItems = useMemo(() => computeReviewItems(
+    {
+      field_meta: fieldMeta,
+      node_ids: nodeIds,
+      provenance: provenance || undefined,
+      validation: originalResult?.validation,
+      extraction: originalResult?.extraction,
+    },
+    policy,
+  ), [fieldMeta, nodeIds, provenance, originalResult?.validation, originalResult?.extraction, policy])
 
   const summary = useMemo(() => summarize(reviewItems), [reviewItems])
 
-  // Failed arithmetic/validation checks
-  const failedChecks = useMemo(() => {
-    return originalResult?.validation?.checks?.filter((c) => c.status === 'failed') || []
-  }, [originalResult?.validation?.checks])
+  const failedChecks = useMemo(
+    () => originalResult?.validation?.checks?.filter((c) => c.status === 'failed') || [],
+    [originalResult?.validation?.checks],
+  )
 
   const filteredItems = useMemo(() => {
     if (filterReason === 'all') return reviewItems
@@ -87,31 +78,33 @@ export const ReviewQueueSidebar: React.FC<ReviewQueueSidebarProps> = ({
     return filteredItems.findIndex((it) => it.pointer === selection.pointer)
   }, [filteredItems, selection.pointer])
 
-  // Select item across PDF and Editor
-  const handleSelectItem = useCallback(
-    (item: ReviewItem) => {
-      const link = provenance?.links?.[item.pointer]
-      const wordIds = link?.spans?.flatMap((s) => s.word_ids) ?? []
-      selectPointer(item.pointer, item.node_id, wordIds, 'review')
-    },
-    [provenance, selectPointer]
-  )
+  const handleSelectItem = useCallback((item: ReviewItem) => {
+    const link = provenance?.links?.[item.pointer]
+    const wordIds = link?.spans?.flatMap((s) => s.word_ids) ?? []
+    selectPointer(item.pointer, item.node_id, wordIds, 'review')
+  }, [provenance, selectPointer])
 
-  const handlePointerJump = useCallback(
-    (pointer: string) => {
-      const link = provenance?.links?.[pointer]
-      const wordIds = link?.spans?.flatMap((s) => s.word_ids) ?? []
-      const nodeId = nodeIds[pointer] ?? null
-      selectPointer(pointer, nodeId, wordIds, 'review')
-    },
-    [provenance, nodeIds, selectPointer]
-  )
+  const handlePointerJump = useCallback((pointer: string) => {
+    const link = provenance?.links?.[pointer]
+    const wordIds = link?.spans?.flatMap((s) => s.word_ids) ?? []
+    selectPointer(pointer, nodeIds[pointer] ?? null, wordIds, 'review')
+  }, [provenance, nodeIds, selectPointer])
 
-  // Keyboard navigation shortcuts: J, K, C, E, 1..4
+  useEffect(() => {
+    if (!selection.pointer || !listRef.current) return
+    const el = listRef.current.querySelector(`[data-ptr="${CSS.escape(selection.pointer)}"]`)
+    el?.scrollIntoView({ block: 'nearest' })
+  }, [selection.pointer])
+
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement
-      if (['INPUT', 'TEXTAREA'].includes(target.tagName) || target.isContentEditable) return
+      if (
+        ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) ||
+        target.isContentEditable ||
+        target.closest('.monaco-editor') ||
+        document.querySelector('.scrim')
+      ) return
       if (filteredItems.length === 0) return
 
       if (e.key === 'j' || e.key === 'J') {
@@ -123,64 +116,44 @@ export const ReviewQueueSidebar: React.FC<ReviewQueueSidebarProps> = ({
         const prev = activeIndex === -1 ? filteredItems.length - 1 : Math.max(0, activeIndex - 1)
         if (filteredItems[prev]) handleSelectItem(filteredItems[prev])
       } else if (e.key === 'c' || e.key === 'C') {
-        if (selection.pointer) {
-          e.preventDefault()
-          confirmField(selection.pointer)
-        }
+        if (selection.pointer) { e.preventDefault(); confirmField(selection.pointer) }
       } else if (e.key === 'e' || e.key === 'E') {
-        if (selection.pointer) {
-          e.preventDefault()
-          onFocusEditor?.(selection.pointer)
-        }
+        if (selection.pointer) { e.preventDefault(); onFocusEditor?.(selection.pointer) }
       } else if (['1', '2', '3', '4'].includes(e.key)) {
-        if (selection.pointer) {
-          const candIdx = parseInt(e.key, 10) - 1
-          resolveAmbiguity(selection.pointer, candIdx)
-        }
+        if (selection.pointer) resolveAmbiguity(selection.pointer, parseInt(e.key, 10) - 1)
       }
     }
-
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [activeIndex, filteredItems, selection.pointer, confirmField, handleSelectItem, onFocusEditor, resolveAmbiguity])
 
   return (
-    <aside className="review-sidebar review-sidebar-container">
-      <div className="review-sidebar-header">
-        <div className="flex items-center justify-between w-full">
-          <h3>Review Queue</h3>
-          <span className="pending-pill">{summary.pending} pending</span>
+    <aside className="rq" aria-label="Review queue">
+      <div className="rq-head">
+        <h3><ListFilter width={13} height={13} /> Review Queue</h3>
+        <div className="rq-head-right">
+          <span className={`pending-pill ${summary.pending === 0 ? 'zero' : ''}`}>{summary.pending} pending</span>
+          {onCollapse && (
+            <button type="button" className="icon-btn" onClick={onCollapse} title="Hide review queue" aria-label="Hide review queue">
+              <PanelRightClose width={14} height={14} />
+            </button>
+          )}
         </div>
-        {activeDescriptor && (
-          <div className="text-[11px] text-slate-400 font-medium pt-1">
-            Type: <span className="text-indigo-400">{activeDescriptor.label}</span>
-          </div>
-        )}
       </div>
+      {activeDescriptor && (
+        <div className="rq-type">Type: <b>{activeDescriptor.label}</b></div>
+      )}
 
-      {/* Validation Issue Alerts */}
       {failedChecks.length > 0 && (
-        <div className="p-3 border-b border-slate-800 bg-rose-500/5 space-y-2">
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-rose-400 uppercase tracking-wider">
-            <AlertCircle className="w-3.5 h-3.5" />
-            Validation Issues ({failedChecks.length})
-          </div>
+        <div className="rq-alerts">
+          <div className="rq-alerts-title"><AlertCircle width={12} height={12} /> Validation issues ({failedChecks.length})</div>
           {failedChecks.map((check) => (
-            <div
-              key={check.id}
-              className="p-2 rounded bg-rose-500/10 border border-rose-500/20 text-xs"
-            >
-              <div className="font-medium text-rose-300">{check.message}</div>
+            <div key={check.id} className="rq-alert">
+              <div className="rq-alert-msg">{check.message}</div>
               {check.pointers && check.pointers.length > 0 && (
-                <div className="flex flex-wrap gap-1 mt-1.5">
+                <div className="rq-alert-ptrs">
                   {check.pointers.map((ptr) => (
-                    <button
-                      key={ptr}
-                      type="button"
-                      onClick={() => handlePointerJump(ptr)}
-                      className="px-1.5 py-0.5 rounded bg-rose-900/40 hover:bg-rose-900/70 text-rose-200 text-[10px] font-mono transition-colors"
-                      title={`Jump to ${ptr}`}
-                    >
+                    <button key={ptr} type="button" className="link-chip" onClick={() => handlePointerJump(ptr)} title={`Jump to ${ptr}`}>
                       {getFieldLabel(ptr)}
                     </button>
                   ))}
@@ -191,120 +164,76 @@ export const ReviewQueueSidebar: React.FC<ReviewQueueSidebarProps> = ({
         </div>
       )}
 
-      {/* Triage filter pills */}
-      <div className="review-filter-bar">
-        <button
-          type="button"
-          className={`filter-chip ${filterReason === 'all' ? 'active' : ''}`}
-          onClick={() => setFilterReason('all')}
-        >
+      <div className="rq-filters">
+        <button type="button" className={`fchip ${filterReason === 'all' ? 'on' : ''}`} onClick={() => setFilterReason('all')}>
           All ({summary.pending})
         </button>
         {summary.low_confidence > 0 && (
-          <button
-            type="button"
-            className={`filter-chip low_confidence ${filterReason === 'low_confidence' ? 'active' : ''}`}
-            onClick={() => setFilterReason('low_confidence')}
-          >
+          <button type="button" className={`fchip ${filterReason === 'low_confidence' ? 'on' : ''}`} onClick={() => setFilterReason('low_confidence')}>
             Confidence ({summary.low_confidence})
           </button>
         )}
         {summary.ambiguous > 0 && (
-          <button
-            type="button"
-            className={`filter-chip ambiguous ${filterReason === 'ambiguous' ? 'active' : ''}`}
-            onClick={() => setFilterReason('ambiguous')}
-          >
+          <button type="button" className={`fchip ${filterReason === 'ambiguous' ? 'on' : ''}`} onClick={() => setFilterReason('ambiguous')}>
             Ambiguous ({summary.ambiguous})
           </button>
         )}
         {summary.unlinked > 0 && (
-          <button
-            type="button"
-            className={`filter-chip unlinked ${filterReason === 'unlinked' ? 'active' : ''}`}
-            onClick={() => setFilterReason('unlinked')}
-          >
+          <button type="button" className={`fchip ${filterReason === 'unlinked' ? 'on' : ''}`} onClick={() => setFilterReason('unlinked')}>
             Unlinked ({summary.unlinked})
           </button>
         )}
         {summary.failed_checks > 0 && (
-          <button
-            type="button"
-            className={`filter-chip failed_check ${filterReason === 'failed_check' ? 'active' : ''}`}
-            onClick={() => setFilterReason('failed_check')}
-          >
+          <button type="button" className={`fchip ${filterReason === 'failed_check' ? 'on' : ''}`} onClick={() => setFilterReason('failed_check')}>
             Errors ({summary.failed_checks})
           </button>
         )}
       </div>
 
-      <div className="review-items-list">
+      <div className="rq-list" ref={listRef}>
         {filteredItems.length === 0 ? (
-          <div className="review-empty-state">All fields reconciled and confirmed.</div>
+          <div className="rq-empty">✓ All fields reconciled and confirmed.</div>
         ) : (
           filteredItems.map((item) => {
             const isSelected = item.pointer === selection.pointer
             const meta = fieldMeta[item.pointer]
             const link = provenance?.links?.[item.pointer]
-            const humanLabel = getFieldLabel(item.pointer)
-
             return (
               <div
                 key={item.pointer}
-                className={`review-card ${isSelected ? 'selected' : ''}`}
+                className={`rq-card ${isSelected ? 'sel' : ''}`}
+                data-ptr={item.pointer}
                 data-testid={`review-card-${item.pointer}`}
                 onClick={() => handleSelectItem(item)}
               >
-                <div className="card-top">
-                  <span className="card-pointer font-medium text-slate-200" title={item.pointer}>
-                    {humanLabel}
-                  </span>
+                <div className="rq-card-top">
+                  <span className="rq-label" title={item.pointer}>{getFieldLabel(item.pointer)}</span>
                   <button
-                    type="button"
-                    className="confirm-btn"
-                    title="Confirm value (C)"
-                    onClick={(e) => {
-                      e.stopPropagation()
-                      confirmField(item.pointer)
-                    }}
+                    type="button" className="btn-confirm" title="Confirm value (C)"
+                    onClick={(e) => { e.stopPropagation(); confirmField(item.pointer) }}
                   >
                     Confirm
                   </button>
                 </div>
-
-                <div className="text-[11px] font-mono text-slate-400 truncate mt-0.5">
-                  {item.pointer}
-                </div>
-
-                <div className="card-reasons mt-2">
+                <div className="rq-pointer">{item.pointer}</div>
+                <div className="rq-reasons">
                   {item.reasons.map((r) => (
-                    <span key={r} className={`reason-badge badge-${r}`}>
-                      {r.replace('_', ' ')}
-                    </span>
+                    <span key={r} className={`rbadge rb-${r}`}>{r.replace(/_/g, ' ')}</span>
                   ))}
                   {meta?.confidence != null && (
-                    <span className="confidence-tag">
-                      conf: {(meta.confidence * 100).toFixed(0)}%
-                    </span>
+                    <span className="conf-tag">{(meta.confidence * 100).toFixed(0)}%</span>
                   )}
                 </div>
-
-                {/* Candidate picker for ambiguous items */}
                 {link?.status === 'ambiguous' && link.candidates && link.candidates.length > 0 && (
-                  <div className="candidate-picker">
-                    <span className="candidate-title">Ambiguity Candidates (Press 1..4):</span>
-                    <div className="candidate-buttons">
+                  <div className="rq-cands">
+                    <span className="rq-cands-title">Ambiguity candidates (press 1–4):</span>
+                    <div className="rq-cands-btns">
                       {link.candidates.map((cand, idx) => (
                         <button
-                          key={idx}
-                          type="button"
-                          className="candidate-choice-btn"
-                          onClick={(e) => {
-                            e.stopPropagation()
-                            resolveAmbiguity(item.pointer, idx)
-                          }}
+                          key={idx} type="button" className="cand-btn"
+                          onClick={(e) => { e.stopPropagation(); resolveAmbiguity(item.pointer, idx) }}
                         >
-                          Choice {idx + 1} ({((cand.score ?? 0) * 100).toFixed(0)}%)
+                          Choice {idx + 1} · {((cand.score ?? 0) * 100).toFixed(0)}%
                         </button>
                       ))}
                     </div>
@@ -316,11 +245,11 @@ export const ReviewQueueSidebar: React.FC<ReviewQueueSidebarProps> = ({
         )}
       </div>
 
-      <div className="keyboard-shortcuts-footer">
-        <span><b>J</b>/<b>K</b> Navigate</span>
-        <span><b>C</b> Confirm</span>
-        <span><b>E</b> Focus Editor</span>
-        <span><b>1..4</b> Pick</span>
+      <div className="rq-foot">
+        <span><span className="kbd">J</span>/<span className="kbd">K</span> navigate</span>
+        <span><span className="kbd">C</span> confirm</span>
+        <span><span className="kbd">E</span> editor</span>
+        <span><span className="kbd">1-4</span> pick</span>
       </div>
     </aside>
   )

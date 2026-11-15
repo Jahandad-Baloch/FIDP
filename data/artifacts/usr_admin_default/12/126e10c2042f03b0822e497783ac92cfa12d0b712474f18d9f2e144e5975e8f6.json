@@ -1,0 +1,1967 @@
+{
+  "result_id": "res_9cab0adc5222",
+  "document_id": "doc_65dbac725e49",
+  "run_id": "run_10f173443ae0",
+  "version": 2,
+  "parent_version": 1,
+  "document_type": "bank_statement",
+  "schema_version": "1.0",
+  "created_at": "2026-11-12T17:09:17.248833Z",
+  "created_by": "usr_admin_default",
+  "document_info": {
+    "page_count": 3,
+    "issuer": "Scotiabank",
+    "currency": "CAD",
+    "language": null,
+    "document_date": "2026-08-17",
+    "identifiers": {
+      "account_number": "****4682"
+    }
+  },
+  "extraction": {
+    "institution": "Scotiabank",
+    "account_holder": "MRS UZMA SOHRAB",
+    "account_number_masked": "****4682",
+    "account_type": "Preferred Package",
+    "currency": "CAD",
+    "period_start": "2026-07-18",
+    "period_end": "2026-08-17",
+    "opening_balance": "887.92",
+    "closing_balance": "390.00",
+    "total_withdrawals": "2559.71",
+    "total_deposits": "2061.79",
+    "transactions": [
+      {
+        "date": "2026-07-20",
+        "description": "Point of sale purchase Gpos Food Basics 100 Ottawa ONCA",
+        "withdrawal": "26.61",
+        "deposit": null,
+        "balance": "861.31"
+      },
+      {
+        "date": "2026-07-20",
+        "description": "Withdrawal 59271088 Free Interac E-Transfer",
+        "withdrawal": "372.75",
+        "deposit": null,
+        "balance": "488.56"
+      },
+      {
+        "date": "2026-07-23",
+        "description": "Point of sale purchase Apos Food Basics 100 Ottawa ONCA",
+        "withdrawal": "68.75",
+        "deposit": null,
+        "balance": "419.81"
+      },
+      {
+        "date": "2026-07-23",
+        "description": "Point of sale purchase Gpos Food Basics 100 Ottawa ONCA",
+        "withdrawal": "8.46",
+        "deposit": null,
+        "balance": "411.35"
+      },
+      {
+        "date": "2026-07-23",
+        "description": "Point of sale purchase Gpos Food Basics 100 Ottawa ONCA",
+        "withdrawal": "2.25",
+        "deposit": null,
+        "balance": "409.10"
+      },
+      {
+        "date": "2026-07-24",
+        "description": "Point of sale purchase Opos Lucky Mobile Mississaugaonca",
+        "withdrawal": "22.60",
+        "deposit": null,
+        "balance": "386.50"
+      },
+      {
+        "date": "2026-07-25",
+        "description": "Point of sale purchase Gpos KFC # 1470 Ottawa ONCA",
+        "withdrawal": "5.07",
+        "deposit": null,
+        "balance": "381.43"
+      },
+      {
+        "date": "2026-07-27",
+        "description": "Point of sale purchase Gpos Massine'S Y.I.G Ottawa ONCA",
+        "withdrawal": "6.44",
+        "deposit": null,
+        "balance": "374.99"
+      },
+      {
+        "date": "2026-07-30",
+        "description": "Point of sale purchase Opos Mango Vapes Ottawa ONCA",
+        "withdrawal": "70.85",
+        "deposit": null,
+        "balance": "304.14"
+      },
+      {
+        "date": "2026-07-30",
+        "description": "Point of sale purchase Apos Food Basics 100 Ottawa ONCA",
+        "withdrawal": "53.92",
+        "deposit": null,
+        "balance": "250.22"
+      },
+      {
+        "date": "2026-07-30",
+        "description": "Misc. payment Ptc Akhtar",
+        "withdrawal": "1500.90",
+        "deposit": null,
+        "balance": "1751.12"
+      },
+      {
+        "date": "2026-08-03",
+        "description": "Withdrawal 91913348 Free Interac E-Transfer",
+        "withdrawal": "1464.91",
+        "deposit": null,
+        "balance": "286.21"
+      },
+      {
+        "date": "2026-08-03",
+        "description": "Point of sale purchase Gpos Food Basics 100 Ottawa ONCA",
+        "withdrawal": "16.21",
+        "deposit": null,
+        "balance": "270.00"
+      },
+      {
+        "date": "2026-08-03",
+        "description": "Point of sale purchase Opos Uber Canada/ Ubertriptoronto ONCA",
+        "withdrawal": "5.52",
+        "deposit": null,
+        "balance": "264.48"
+      },
+      {
+        "date": "2026-08-03",
+        "description": "Point of sale purchase Gpos Dollarama #1467 Ottawa ONCA",
+        "withdrawal": "26.56",
+        "deposit": null,
+        "balance": "237.92"
+      },
+      {
+        "date": "2026-08-03",
+        "description": "Point of sale purchase Gpos Shoppers Drug M Ottawa ONCA",
+        "withdrawal": "93.81",
+        "deposit": null,
+        "balance": "144.11"
+      },
+      {
+        "date": "2026-08-03",
+        "description": "Deposit 95797782 Free Interac E-Transfer",
+        "withdrawal": null,
+        "deposit": "1.00",
+        "balance": "145.11"
+      },
+      {
+        "date": "2026-08-03",
+        "description": "Deposit 95834694 Free Interac E-Transfer",
+        "withdrawal": null,
+        "deposit": "500.00",
+        "balance": "645.11"
+      },
+      {
+        "date": "2026-08-05",
+        "description": "Point of sale purchase Gpos The Oz Store Ottawa ONCA",
+        "withdrawal": "26.56",
+        "deposit": null,
+        "balance": "618.55"
+      },
+      {
+        "date": "2026-08-07",
+        "description": "Point of sale purchase Gpos Tim Hortons #37 Ottawa ONCA",
+        "withdrawal": "18.69",
+        "deposit": null,
+        "balance": "599.86"
+      },
+      {
+        "date": "2026-08-08",
+        "description": "Point of sale purchase Gpos Palermo Express Ottawa ONCA",
+        "withdrawal": "4.19",
+        "deposit": null,
+        "balance": "595.67"
+      },
+      {
+        "date": "2026-08-10",
+        "description": "Point of sale purchase Gpos Food Basics 100 Ottawa ONCA",
+        "withdrawal": "38.70",
+        "deposit": null,
+        "balance": "556.97"
+      },
+      {
+        "date": "2026-08-10",
+        "description": "Point of sale purchase Opos Coinamatic Mississaugaonca",
+        "withdrawal": "25.25",
+        "deposit": null,
+        "balance": "531.72"
+      },
+      {
+        "date": "2026-08-10",
+        "description": "Provincial Payment Canada",
+        "withdrawal": "59.89",
+        "deposit": null,
+        "balance": "591.61"
+      },
+      {
+        "date": "2026-08-12",
+        "description": "Point of sale purchase Gpos Dollarama # 697 Ottawa ONCA",
+        "withdrawal": "7.65",
+        "deposit": null,
+        "balance": "583.96"
+      },
+      {
+        "date": "2026-08-12",
+        "description": "Point of sale purchase Gpos Shoppers Drug M Ottawa ONCA",
+        "withdrawal": "4.28",
+        "deposit": null,
+        "balance": "579.68"
+      },
+      {
+        "date": "2026-08-13",
+        "description": "Point of sale purchase Gpos Food Basics 100 Ottawa ONCA",
+        "withdrawal": "19.01",
+        "deposit": null,
+        "balance": "560.67"
+      },
+      {
+        "date": "2026-08-14",
+        "description": "Point of sale purchase Gpos Sq *Active Newc Ottawa ONCA",
+        "withdrawal": "13.00",
+        "deposit": null,
+        "balance": "547.67"
+      },
+      {
+        "date": "2026-08-14",
+        "description": "Point of sale purchase Opos Rogers/Fido Bill 888-764-377ONCA",
+        "withdrawal": "102.81",
+        "deposit": null,
+        "balance": "444.86"
+      },
+      {
+        "date": "2026-08-17",
+        "description": "Point of sale purchase Apos Food Basics 100 Ottawa ONCA",
+        "withdrawal": "37.91",
+        "deposit": null,
+        "balance": "406.95"
+      },
+      {
+        "date": "2026-08-17",
+        "description": "Service charge Monthly Fees",
+        "withdrawal": "16.95",
+        "deposit": null,
+        "balance": "390.00"
+      }
+    ]
+  },
+  "validation": {
+    "checks": [
+      {
+        "id": "balance_chain",
+        "severity": "error",
+        "status": "failed",
+        "message": "2 of 31 running balances do not follow from the previous one.",
+        "pointers": [
+          "/transactions/10/balance",
+          "/transactions/23/balance"
+        ],
+        "expected": "-1250.68",
+        "actual": "1751.12"
+      },
+      {
+        "id": "summary_totals",
+        "severity": "error",
+        "status": "failed",
+        "message": "Total withdrawals: expected 4120.50, found 2559.71; Total deposits: expected 501.00, found 2061.79",
+        "pointers": [
+          "/total_deposits",
+          "/total_withdrawals"
+        ],
+        "expected": null,
+        "actual": null
+      },
+      {
+        "id": "transaction_dates",
+        "severity": "warning",
+        "status": "passed",
+        "message": "All dates are inside the period.",
+        "pointers": [],
+        "expected": null,
+        "actual": null
+      },
+      {
+        "id": "transaction_amounts",
+        "severity": "warning",
+        "status": "passed",
+        "message": "Amounts look sane.",
+        "pointers": [],
+        "expected": null,
+        "actual": null
+      }
+    ]
+  },
+  "field_meta": {
+    "/currency": {
+      "node_id": "n_f2dd4b0ba5",
+      "confidence": null,
+      "source": "derived",
+      "review_state": "confirmed",
+      "confidence_components": {}
+    },
+    "/period_end": {
+      "node_id": "n_9a06bd14b5",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/institution": {
+      "node_id": "n_1d4ade89df",
+      "confidence": 0.6429,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.6429
+      }
+    },
+    "/account_type": {
+      "node_id": "n_e932e77631",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/period_start": {
+      "node_id": "n_f5f687ac5b",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/account_holder": {
+      "node_id": "n_b25165377c",
+      "confidence": 0.9,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.9
+      }
+    },
+    "/total_deposits": {
+      "node_id": "n_19b4052234",
+      "confidence": 0.99,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.99
+      }
+    },
+    "/transactions/0": {
+      "node_id": "n_6a02d9b0e2",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/1": {
+      "node_id": "n_8e967a1608",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/2": {
+      "node_id": "n_672abf9436",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/3": {
+      "node_id": "n_888f99c1e5",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/4": {
+      "node_id": "n_f357a93d65",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/5": {
+      "node_id": "n_57965b6962",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/6": {
+      "node_id": "n_0e89478943",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/7": {
+      "node_id": "n_a5f1cb0e45",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/8": {
+      "node_id": "n_1a81a88791",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/9": {
+      "node_id": "n_ced722a633",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/closing_balance": {
+      "node_id": "n_e67f737275",
+      "confidence": 0.99,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.99
+      }
+    },
+    "/opening_balance": {
+      "node_id": "n_48d9f751d2",
+      "confidence": 0.99,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.99
+      }
+    },
+    "/transactions/10": {
+      "node_id": "n_56f182fd4b",
+      "confidence": 0.8411,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.8411
+      }
+    },
+    "/transactions/11": {
+      "node_id": "n_35e6e549c1",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/12": {
+      "node_id": "n_ebb1587f00",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/13": {
+      "node_id": "n_5ee93da360",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/14": {
+      "node_id": "n_e8f139892f",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/15": {
+      "node_id": "n_2fe98f79e1",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/16": {
+      "node_id": "n_a1d962be71",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/17": {
+      "node_id": "n_feee5041cd",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/18": {
+      "node_id": "n_92def23fc7",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/19": {
+      "node_id": "n_1b58356a3d",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/20": {
+      "node_id": "n_4d931f7084",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/21": {
+      "node_id": "n_386b74fb5a",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/22": {
+      "node_id": "n_75cfb18c30",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/23": {
+      "node_id": "n_eed1e082e3",
+      "confidence": 0.8411,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.8411
+      }
+    },
+    "/transactions/24": {
+      "node_id": "n_04d0a8958b",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/25": {
+      "node_id": "n_8d1cc0db0b",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/26": {
+      "node_id": "n_8795a53140",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/27": {
+      "node_id": "n_fa1897e977",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/28": {
+      "node_id": "n_1c42e25fad",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/29": {
+      "node_id": "n_0bb2694a0a",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/30": {
+      "node_id": "n_0afc449845",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/total_withdrawals": {
+      "node_id": "n_9a4d7f3d52",
+      "confidence": 0.99,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.99
+      }
+    },
+    "/transactions/0/date": {
+      "node_id": "n_237e635401",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/1/date": {
+      "node_id": "n_9dfc353298",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/2/date": {
+      "node_id": "n_afbf2c4656",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/3/date": {
+      "node_id": "n_a486877687",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/4/date": {
+      "node_id": "n_a55a3c3c72",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/5/date": {
+      "node_id": "n_26e755bc7b",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/6/date": {
+      "node_id": "n_d871524c6c",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/7/date": {
+      "node_id": "n_4ad5edcef8",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/8/date": {
+      "node_id": "n_31fdce4a61",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/9/date": {
+      "node_id": "n_c22e7cdf8e",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/10/date": {
+      "node_id": "n_7dd50fda72",
+      "confidence": 0.9882,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.9882
+      }
+    },
+    "/transactions/11/date": {
+      "node_id": "n_f74c9ef74a",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/12/date": {
+      "node_id": "n_d51d8b7a71",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/13/date": {
+      "node_id": "n_62f5da8167",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/14/date": {
+      "node_id": "n_39b38fccd8",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/15/date": {
+      "node_id": "n_26b9e9ab33",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/16/date": {
+      "node_id": "n_42e90b42af",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/17/date": {
+      "node_id": "n_b2bddadbb0",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/18/date": {
+      "node_id": "n_dd3266379d",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/19/date": {
+      "node_id": "n_525ebaf2b6",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/20/date": {
+      "node_id": "n_ff4a17aa9d",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/21/date": {
+      "node_id": "n_6e58512579",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/22/date": {
+      "node_id": "n_9c607fb21d",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/23/date": {
+      "node_id": "n_4e307f5463",
+      "confidence": 0.9882,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.9882
+      }
+    },
+    "/transactions/24/date": {
+      "node_id": "n_4fb6f8d8fc",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/25/date": {
+      "node_id": "n_90e90a5944",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/26/date": {
+      "node_id": "n_5bb47e7635",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/27/date": {
+      "node_id": "n_9931c248ac",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/28/date": {
+      "node_id": "n_59272c5d6f",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/29/date": {
+      "node_id": "n_b55f69b593",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/30/date": {
+      "node_id": "n_05f1127546",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/account_number_masked": {
+      "node_id": "n_2bc3588d84",
+      "confidence": 0.6545,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.6545
+      }
+    },
+    "/transactions/0/balance": {
+      "node_id": "n_05c98c7cbe",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/1/balance": {
+      "node_id": "n_682d56da7f",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/2/balance": {
+      "node_id": "n_7a97d1cd96",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/3/balance": {
+      "node_id": "n_d32e880464",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/4/balance": {
+      "node_id": "n_fe92262658",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/5/balance": {
+      "node_id": "n_239a798f05",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/6/balance": {
+      "node_id": "n_14cd19b57d",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/7/balance": {
+      "node_id": "n_63c934ac29",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/8/balance": {
+      "node_id": "n_c8aed1ea42",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/9/balance": {
+      "node_id": "n_5ef79a43b4",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/10/balance": {
+      "node_id": "n_ebd19a3595",
+      "confidence": 0.9882,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.9882
+      }
+    },
+    "/transactions/11/balance": {
+      "node_id": "n_f0cf317090",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/12/balance": {
+      "node_id": "n_6a9d56e86d",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/13/balance": {
+      "node_id": "n_9c58b202d6",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/14/balance": {
+      "node_id": "n_255f93bb89",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/15/balance": {
+      "node_id": "n_8f76612c66",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/16/balance": {
+      "node_id": "n_c25032bd8f",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/16/deposit": {
+      "node_id": "n_a4a2e8ec87",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/17/balance": {
+      "node_id": "n_a3e1dcd195",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/17/deposit": {
+      "node_id": "n_4efe62830a",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/18/balance": {
+      "node_id": "n_f78fb09fbd",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/19/balance": {
+      "node_id": "n_f9aef6d616",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/20/balance": {
+      "node_id": "n_42c115a5e1",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/21/balance": {
+      "node_id": "n_adc66ea76b",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/22/balance": {
+      "node_id": "n_87f8218773",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/23/balance": {
+      "node_id": "n_e51728fcd4",
+      "confidence": 0.9882,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.9882
+      }
+    },
+    "/transactions/24/balance": {
+      "node_id": "n_c92f529cc6",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/25/balance": {
+      "node_id": "n_efe6d58877",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/26/balance": {
+      "node_id": "n_78d363ed3b",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/27/balance": {
+      "node_id": "n_98b6b3d84c",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/28/balance": {
+      "node_id": "n_f99e6fbb30",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/29/balance": {
+      "node_id": "n_1171f84387",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/30/balance": {
+      "node_id": "n_58b36a4414",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/0/withdrawal": {
+      "node_id": "n_c418f540b0",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/1/withdrawal": {
+      "node_id": "n_93723f7b9b",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/2/withdrawal": {
+      "node_id": "n_3b3cf8bfe8",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/3/withdrawal": {
+      "node_id": "n_fd31e90971",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/4/withdrawal": {
+      "node_id": "n_0ad846c826",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/5/withdrawal": {
+      "node_id": "n_e59779581d",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/6/withdrawal": {
+      "node_id": "n_982b721401",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/7/withdrawal": {
+      "node_id": "n_9ed67998a2",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/8/withdrawal": {
+      "node_id": "n_6a073976ec",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/9/withdrawal": {
+      "node_id": "n_96ef8da617",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/0/description": {
+      "node_id": "n_bf062b8b70",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/1/description": {
+      "node_id": "n_fbc99ec0d0",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/10/withdrawal": {
+      "node_id": "n_40f79766f9",
+      "confidence": 0.4,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.4
+      }
+    },
+    "/transactions/11/withdrawal": {
+      "node_id": "n_a14de200f2",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/12/withdrawal": {
+      "node_id": "n_bc1b53331c",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/13/withdrawal": {
+      "node_id": "n_12357f8e0b",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/14/withdrawal": {
+      "node_id": "n_773e3aa480",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/15/withdrawal": {
+      "node_id": "n_55ad6ef267",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/18/withdrawal": {
+      "node_id": "n_a0cee3f354",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/19/withdrawal": {
+      "node_id": "n_e9789488a7",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/2/description": {
+      "node_id": "n_1640cd55ba",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/20/withdrawal": {
+      "node_id": "n_c5737fd508",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/21/withdrawal": {
+      "node_id": "n_02bc486492",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/22/withdrawal": {
+      "node_id": "n_872ed12818",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/23/withdrawal": {
+      "node_id": "n_53d2b7a18a",
+      "confidence": 0.4,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.4
+      }
+    },
+    "/transactions/24/withdrawal": {
+      "node_id": "n_0386eb7fa6",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/25/withdrawal": {
+      "node_id": "n_fb051af91a",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/26/withdrawal": {
+      "node_id": "n_0b111e2486",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/27/withdrawal": {
+      "node_id": "n_9ecc6090e5",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/28/withdrawal": {
+      "node_id": "n_e1e5b76d47",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/29/withdrawal": {
+      "node_id": "n_c7f220418b",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/3/description": {
+      "node_id": "n_1e16545193",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/30/withdrawal": {
+      "node_id": "n_2540e6345b",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/4/description": {
+      "node_id": "n_a023b3de70",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/5/description": {
+      "node_id": "n_fad7411d49",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/6/description": {
+      "node_id": "n_cbd4a186ac",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/7/description": {
+      "node_id": "n_f26a9df12a",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/8/description": {
+      "node_id": "n_118a641ab6",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/9/description": {
+      "node_id": "n_66636b2ec4",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/10/description": {
+      "node_id": "n_49c7ccd3fd",
+      "confidence": 0.9882,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.9882
+      }
+    },
+    "/transactions/11/description": {
+      "node_id": "n_2d6ed851c7",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/12/description": {
+      "node_id": "n_56de6134f0",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/13/description": {
+      "node_id": "n_f0a24c861e",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/14/description": {
+      "node_id": "n_5979047b32",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/15/description": {
+      "node_id": "n_a500a78b0c",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/16/description": {
+      "node_id": "n_045ba748c8",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/17/description": {
+      "node_id": "n_33dbc7f43c",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/18/description": {
+      "node_id": "n_28361ee098",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/19/description": {
+      "node_id": "n_ab3ce30bee",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/20/description": {
+      "node_id": "n_e100aa7525",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/21/description": {
+      "node_id": "n_b692aff190",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/22/description": {
+      "node_id": "n_55f6a50baf",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/23/description": {
+      "node_id": "n_4fdea27546",
+      "confidence": 0.9882,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 0.9882
+      }
+    },
+    "/transactions/24/description": {
+      "node_id": "n_9902137594",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/25/description": {
+      "node_id": "n_72020f0e68",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/26/description": {
+      "node_id": "n_fa5369bd76",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/27/description": {
+      "node_id": "n_13f1a8784c",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/28/description": {
+      "node_id": "n_5590aaff3e",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/29/description": {
+      "node_id": "n_1f0843bc87",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    },
+    "/transactions/30/description": {
+      "node_id": "n_22c1646613",
+      "confidence": 1.0,
+      "source": "llm",
+      "review_state": "confirmed",
+      "confidence_components": {
+        "alignment": 1.0
+      }
+    }
+  },
+  "node_ids": {
+    "/currency": "n_f2dd4b0ba5",
+    "/period_end": "n_9a06bd14b5",
+    "/institution": "n_1d4ade89df",
+    "/account_type": "n_e932e77631",
+    "/period_start": "n_f5f687ac5b",
+    "/account_holder": "n_b25165377c",
+    "/total_deposits": "n_19b4052234",
+    "/transactions/0": "n_6a02d9b0e2",
+    "/transactions/1": "n_8e967a1608",
+    "/transactions/2": "n_672abf9436",
+    "/transactions/3": "n_888f99c1e5",
+    "/transactions/4": "n_f357a93d65",
+    "/transactions/5": "n_57965b6962",
+    "/transactions/6": "n_0e89478943",
+    "/transactions/7": "n_a5f1cb0e45",
+    "/transactions/8": "n_1a81a88791",
+    "/transactions/9": "n_ced722a633",
+    "/closing_balance": "n_e67f737275",
+    "/opening_balance": "n_48d9f751d2",
+    "/transactions/10": "n_56f182fd4b",
+    "/transactions/11": "n_35e6e549c1",
+    "/transactions/12": "n_ebb1587f00",
+    "/transactions/13": "n_5ee93da360",
+    "/transactions/14": "n_e8f139892f",
+    "/transactions/15": "n_2fe98f79e1",
+    "/transactions/16": "n_a1d962be71",
+    "/transactions/17": "n_feee5041cd",
+    "/transactions/18": "n_92def23fc7",
+    "/transactions/19": "n_1b58356a3d",
+    "/transactions/20": "n_4d931f7084",
+    "/transactions/21": "n_386b74fb5a",
+    "/transactions/22": "n_75cfb18c30",
+    "/transactions/23": "n_eed1e082e3",
+    "/transactions/24": "n_04d0a8958b",
+    "/transactions/25": "n_8d1cc0db0b",
+    "/transactions/26": "n_8795a53140",
+    "/transactions/27": "n_fa1897e977",
+    "/transactions/28": "n_1c42e25fad",
+    "/transactions/29": "n_0bb2694a0a",
+    "/transactions/30": "n_0afc449845",
+    "/total_withdrawals": "n_9a4d7f3d52",
+    "/transactions/0/date": "n_237e635401",
+    "/transactions/1/date": "n_9dfc353298",
+    "/transactions/2/date": "n_afbf2c4656",
+    "/transactions/3/date": "n_a486877687",
+    "/transactions/4/date": "n_a55a3c3c72",
+    "/transactions/5/date": "n_26e755bc7b",
+    "/transactions/6/date": "n_d871524c6c",
+    "/transactions/7/date": "n_4ad5edcef8",
+    "/transactions/8/date": "n_31fdce4a61",
+    "/transactions/9/date": "n_c22e7cdf8e",
+    "/transactions/10/date": "n_7dd50fda72",
+    "/transactions/11/date": "n_f74c9ef74a",
+    "/transactions/12/date": "n_d51d8b7a71",
+    "/transactions/13/date": "n_62f5da8167",
+    "/transactions/14/date": "n_39b38fccd8",
+    "/transactions/15/date": "n_26b9e9ab33",
+    "/transactions/16/date": "n_42e90b42af",
+    "/transactions/17/date": "n_b2bddadbb0",
+    "/transactions/18/date": "n_dd3266379d",
+    "/transactions/19/date": "n_525ebaf2b6",
+    "/transactions/20/date": "n_ff4a17aa9d",
+    "/transactions/21/date": "n_6e58512579",
+    "/transactions/22/date": "n_9c607fb21d",
+    "/transactions/23/date": "n_4e307f5463",
+    "/transactions/24/date": "n_4fb6f8d8fc",
+    "/transactions/25/date": "n_90e90a5944",
+    "/transactions/26/date": "n_5bb47e7635",
+    "/transactions/27/date": "n_9931c248ac",
+    "/transactions/28/date": "n_59272c5d6f",
+    "/transactions/29/date": "n_b55f69b593",
+    "/transactions/30/date": "n_05f1127546",
+    "/account_number_masked": "n_2bc3588d84",
+    "/transactions/0/balance": "n_05c98c7cbe",
+    "/transactions/1/balance": "n_682d56da7f",
+    "/transactions/2/balance": "n_7a97d1cd96",
+    "/transactions/3/balance": "n_d32e880464",
+    "/transactions/4/balance": "n_fe92262658",
+    "/transactions/5/balance": "n_239a798f05",
+    "/transactions/6/balance": "n_14cd19b57d",
+    "/transactions/7/balance": "n_63c934ac29",
+    "/transactions/8/balance": "n_c8aed1ea42",
+    "/transactions/9/balance": "n_5ef79a43b4",
+    "/transactions/10/balance": "n_ebd19a3595",
+    "/transactions/11/balance": "n_f0cf317090",
+    "/transactions/12/balance": "n_6a9d56e86d",
+    "/transactions/13/balance": "n_9c58b202d6",
+    "/transactions/14/balance": "n_255f93bb89",
+    "/transactions/15/balance": "n_8f76612c66",
+    "/transactions/16/balance": "n_c25032bd8f",
+    "/transactions/16/deposit": "n_a4a2e8ec87",
+    "/transactions/17/balance": "n_a3e1dcd195",
+    "/transactions/17/deposit": "n_4efe62830a",
+    "/transactions/18/balance": "n_f78fb09fbd",
+    "/transactions/19/balance": "n_f9aef6d616",
+    "/transactions/20/balance": "n_42c115a5e1",
+    "/transactions/21/balance": "n_adc66ea76b",
+    "/transactions/22/balance": "n_87f8218773",
+    "/transactions/23/balance": "n_e51728fcd4",
+    "/transactions/24/balance": "n_c92f529cc6",
+    "/transactions/25/balance": "n_efe6d58877",
+    "/transactions/26/balance": "n_78d363ed3b",
+    "/transactions/27/balance": "n_98b6b3d84c",
+    "/transactions/28/balance": "n_f99e6fbb30",
+    "/transactions/29/balance": "n_1171f84387",
+    "/transactions/30/balance": "n_58b36a4414",
+    "/transactions/0/withdrawal": "n_c418f540b0",
+    "/transactions/1/withdrawal": "n_93723f7b9b",
+    "/transactions/2/withdrawal": "n_3b3cf8bfe8",
+    "/transactions/3/withdrawal": "n_fd31e90971",
+    "/transactions/4/withdrawal": "n_0ad846c826",
+    "/transactions/5/withdrawal": "n_e59779581d",
+    "/transactions/6/withdrawal": "n_982b721401",
+    "/transactions/7/withdrawal": "n_9ed67998a2",
+    "/transactions/8/withdrawal": "n_6a073976ec",
+    "/transactions/9/withdrawal": "n_96ef8da617",
+    "/transactions/0/description": "n_bf062b8b70",
+    "/transactions/1/description": "n_fbc99ec0d0",
+    "/transactions/10/withdrawal": "n_40f79766f9",
+    "/transactions/11/withdrawal": "n_a14de200f2",
+    "/transactions/12/withdrawal": "n_bc1b53331c",
+    "/transactions/13/withdrawal": "n_12357f8e0b",
+    "/transactions/14/withdrawal": "n_773e3aa480",
+    "/transactions/15/withdrawal": "n_55ad6ef267",
+    "/transactions/18/withdrawal": "n_a0cee3f354",
+    "/transactions/19/withdrawal": "n_e9789488a7",
+    "/transactions/2/description": "n_1640cd55ba",
+    "/transactions/20/withdrawal": "n_c5737fd508",
+    "/transactions/21/withdrawal": "n_02bc486492",
+    "/transactions/22/withdrawal": "n_872ed12818",
+    "/transactions/23/withdrawal": "n_53d2b7a18a",
+    "/transactions/24/withdrawal": "n_0386eb7fa6",
+    "/transactions/25/withdrawal": "n_fb051af91a",
+    "/transactions/26/withdrawal": "n_0b111e2486",
+    "/transactions/27/withdrawal": "n_9ecc6090e5",
+    "/transactions/28/withdrawal": "n_e1e5b76d47",
+    "/transactions/29/withdrawal": "n_c7f220418b",
+    "/transactions/3/description": "n_1e16545193",
+    "/transactions/30/withdrawal": "n_2540e6345b",
+    "/transactions/4/description": "n_a023b3de70",
+    "/transactions/5/description": "n_fad7411d49",
+    "/transactions/6/description": "n_cbd4a186ac",
+    "/transactions/7/description": "n_f26a9df12a",
+    "/transactions/8/description": "n_118a641ab6",
+    "/transactions/9/description": "n_66636b2ec4",
+    "/transactions/10/description": "n_49c7ccd3fd",
+    "/transactions/11/description": "n_2d6ed851c7",
+    "/transactions/12/description": "n_56de6134f0",
+    "/transactions/13/description": "n_f0a24c861e",
+    "/transactions/14/description": "n_5979047b32",
+    "/transactions/15/description": "n_a500a78b0c",
+    "/transactions/16/description": "n_045ba748c8",
+    "/transactions/17/description": "n_33dbc7f43c",
+    "/transactions/18/description": "n_28361ee098",
+    "/transactions/19/description": "n_ab3ce30bee",
+    "/transactions/20/description": "n_e100aa7525",
+    "/transactions/21/description": "n_b692aff190",
+    "/transactions/22/description": "n_55f6a50baf",
+    "/transactions/23/description": "n_4fdea27546",
+    "/transactions/24/description": "n_9902137594",
+    "/transactions/25/description": "n_72020f0e68",
+    "/transactions/26/description": "n_fa5369bd76",
+    "/transactions/27/description": "n_13f1a8784c",
+    "/transactions/28/description": "n_5590aaff3e",
+    "/transactions/29/description": "n_1f0843bc87",
+    "/transactions/30/description": "n_22c1646613"
+  },
+  "corrections": [],
+  "approval": {
+    "status": "approved",
+    "by": "usr_admin_default",
+    "at": "2026-11-12T17:09:17.308021Z"
+  }
+}

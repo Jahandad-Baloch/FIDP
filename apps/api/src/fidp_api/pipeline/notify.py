@@ -7,9 +7,11 @@ import json
 import logging
 
 from fidp_contracts.pipeline.runs import (
+    DocumentStatusEvent,
     NodeEvent,
     PipelineEvent,
     PipelineNodeState,
+    ResultUpdatedEvent,
 )
 from sqlalchemy import text
 from sqlalchemy.orm import Session
@@ -38,24 +40,23 @@ def publish_event(
     event: PipelineEvent,
     run_id: str | None = None,
 ) -> None:
-    """Broadcasts a PipelineEvent to PostgreSQL NOTIFY channels for SSE consumers."""
+    """Broadcasts a PipelineEvent to targeted PostgreSQL NOTIFY channels."""
     payload = json.dumps(event.model_dump(mode="json"))
 
-    # PostgreSQL NOTIFY max payload is 8000 bytes; keep under 7500 for safety margin
+    # PostgreSQL NOTIFY max payload is 8000 bytes; keeping under 7500 for safety margin
     if len(payload.encode("utf-8")) > 7500:
         lean_event = _truncate_payload_if_oversized(event)
         payload = json.dumps(lean_event.model_dump(mode="json"))
 
     if session.bind and session.bind.dialect.name == "postgresql":
         escaped = payload.replace("'", "''")
-
-        # 1. Global workspace channel (DocumentQueueTable, global health & status)
-        session.execute(text(f"NOTIFY fidp_global_events, '{escaped}';"))
-
-        # 2. Legacy / shared run events channel
-        session.execute(text(f"NOTIFY run_events, '{escaped}';"))
-
-        # 3. Targeted run channel for DAG visualizer
         target_run_id = run_id or getattr(event, "run_id", None)
-        if target_run_id and target_run_id != "events":
+
+        if isinstance(event, (DocumentStatusEvent, ResultUpdatedEvent)):
+            session.execute(text(f"NOTIFY fidp_global_events, '{escaped}';"))
+        elif target_run_id:
+            # Broadcast to specific channel AND shared demux channel
             session.execute(text(f"NOTIFY run_events_{target_run_id}, '{escaped}';"))
+            session.execute(text(f"NOTIFY fidp_run_events, '{escaped}';"))
+        else:
+            session.execute(text(f"NOTIFY fidp_global_events, '{escaped}';"))

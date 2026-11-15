@@ -188,3 +188,71 @@ def test_stale_job_fails_when_max_attempts_exceeded(session_factory):
         assert final_row.status == JobStatus.FAILED.value
         assert final_row.last_error is not None
         assert final_row.last_error["details"]["reason"] == "worker_timeout"
+
+
+def test_fence_token_rejects_zombie_worker(session_factory):
+    """Verify that a reclaimed job increments fence_token and rejects delayed operations from the original worker."""
+    with session_factory() as session:
+        payload = ProcessDocumentJob(
+            document_id="doc_fence_test",
+            run_id="run_fence_test",
+            user_id="usr_tenant_1",
+        )
+        job = queue.enqueue(session, payload)
+        session.commit()
+
+    # 1. Worker A claims the job with initial fence token
+    with session_factory() as session:
+        claimed_a = queue.claim(session, worker_id="worker_A", lease_duration_s=10.0)
+        session.commit()
+        assert claimed_a is not None
+        assert claimed_a.locked_by == "worker_A"
+        initial_fence = claimed_a.fence_token
+
+    # 2. Worker A experiences an execution pause; lease expires and reaper reclaims it
+    now_expired = utcnow() + timedelta(seconds=15)
+    with session_factory() as session:
+        reclaimed_count = queue.reclaim_stale(session, lease_duration_s=10.0, now=now_expired)
+        session.commit()
+        assert reclaimed_count == 1
+
+    # 3. Worker B claims the job; fence token is incremented
+    with session_factory() as session:
+        claimed_b = queue.claim(session, worker_id="worker_B", now=now_expired)
+        session.commit()
+        assert claimed_b is not None
+        assert claimed_b.locked_by == "worker_B"
+        assert claimed_b.fence_token > initial_fence
+
+    # 4. Recovered Worker A attempts heartbeat with stale fence token -> returns False
+    with session_factory() as session:
+        heartbeat_ok = queue.heartbeat(
+            session,
+            job.job_id,
+            worker_id="worker_A",
+            fence_token=initial_fence,
+        )
+        assert heartbeat_ok is False
+
+    # 5. Recovered Worker A attempts completion with stale fence token -> raises RuntimeError
+    with (
+        session_factory() as session,
+        pytest.raises(RuntimeError, match=r"fence token mismatch|lease was lost"),
+    ):
+        queue.complete(
+            session,
+            job.job_id,
+            worker_id="worker_A",
+            fence_token=initial_fence,
+        )
+
+    # 6. Active Worker B completes the job successfully
+    with session_factory() as session:
+        finished = queue.complete(
+            session,
+            job.job_id,
+            worker_id="worker_B",
+            fence_token=claimed_b.fence_token,
+        )
+        session.commit()
+        assert finished.status == JobStatus.SUCCEEDED

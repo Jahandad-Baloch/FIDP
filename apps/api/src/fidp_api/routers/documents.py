@@ -10,7 +10,10 @@ from fidp_contracts.common import Paged, new_id, utcnow
 from fidp_contracts.doctypes import DocumentType, DocumentTypeChoice
 from fidp_contracts.documents import DocumentRecord, DocumentStatus, ReviewSummary
 from fidp_contracts.errors import ErrorCode, make_error
-from fidp_contracts.pipeline.jobs import ProcessDocumentJob
+from fidp_contracts.pipeline.jobs import (
+    JobStatus,
+    ProcessDocumentJob,
+)
 from fidp_contracts.pipeline.kinds import NodeStatus
 from fidp_contracts.pipeline.runs import RunConfigSnapshot
 from fidp_contracts.settings import HitlPolicy, LlmProvider, LlmSelection
@@ -35,9 +38,18 @@ from ..db.mapping import (
     row_to_result,
     run_from_rows,
 )
-from ..db.models import ArtifactRow, DocumentRow, ResultRow, RunNodeRow, RunRow, UserSettingsRow
+from ..db.models import (
+    ArtifactRow,
+    DocumentRow,
+    JobRow,
+    ResultRow,
+    RunNodeRow,
+    RunRow,
+    UserSettingsRow,
+)
 from ..dependencies import get_current_user_id, get_db, get_storage
 from ..storage import Storage
+from ..tracing import get_current_trace_id
 
 router = APIRouter(prefix="/api/v1/documents", tags=["documents"])
 
@@ -118,7 +130,7 @@ async def upload_document(
         .first()
     )
 
-    effective_type = (
+    effective_type: DocumentType = (
         DocumentType(requested_type)
         if requested_type != "auto"
         else (
@@ -131,13 +143,15 @@ async def upload_document(
     llm_selection = (
         LlmSelection.model_validate(user_settings_row.llm)
         if user_settings_row and user_settings_row.llm
-        else LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna")
+        else LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini")
     )
     hitl_policy = (
         HitlPolicy.model_validate(user_settings_row.hitl)
         if user_settings_row and user_settings_row.hitl
         else HitlPolicy(auto_approve_when_clean=False)
     )
+
+    current_trace_id = get_current_trace_id()
 
     run_cfg = RunConfigSnapshot(
         document_type=effective_type,
@@ -153,15 +167,17 @@ async def upload_document(
         status="pending",
         started_at=now,
         triggered_by=user_id,
+        trace_id=current_trace_id,
     )
     db.add(run_row)
     db.flush()
 
-    # 4. Enqueue background processing job
+    # 4. Enqueue background processing job with trace context
     job_payload = ProcessDocumentJob(
         document_id=doc_id,
         run_id=run_id,
         user_id=user_id,
+        trace_id=current_trace_id,
     )
     queue.enqueue(db, payload=job_payload, priority=priority, now=now)
     db.commit()
@@ -325,22 +341,61 @@ def execute_bulk_action(
                 if doc.status in (DocumentStatus.QUEUED.value, DocumentStatus.PROCESSING.value):
                     doc.status = DocumentStatus.CANCELLED.value
                     doc.updated_at = now
+
+                    # Cascade cancellation to queued and running background jobs
+                    active_jobs = (
+                        db.execute(
+                            select(JobRow).where(
+                                JobRow.status.in_([JobStatus.QUEUED.value, JobStatus.RUNNING.value])
+                            )
+                        )
+                        .scalars()
+                        .all()
+                    )
+                    for job in active_jobs:
+                        payload = job.payload or {}
+                        if payload.get("document_id") == doc_id:
+                            queue.cancel(db, job.job_id, now=now)
+
                 results.append(BulkItemResult(document_id=doc_id, ok=True))
 
             elif req.action == BulkAction.RETRY or req.action == BulkAction.RERUN:
                 new_run_id = new_id("run")
+
+                # Fetch user settings to preserve configured provider (e.g. OpenRouter)
+                user_settings_row = (
+                    db.execute(select(UserSettingsRow).where(UserSettingsRow.user_id == user_id))
+                    .scalars()
+                    .first()
+                )
+
+                configured_llm = (
+                    LlmSelection.model_validate(user_settings_row.llm)
+                    if user_settings_row and user_settings_row.llm
+                    else LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna")
+                )
+                configured_hitl = (
+                    HitlPolicy.model_validate(user_settings_row.hitl)
+                    if user_settings_row and user_settings_row.hitl
+                    else HitlPolicy(auto_approve_when_clean=False)
+                )
+
                 effective_type = (
                     DocumentType(doc.requested_type)
                     if doc.requested_type != "auto"
-                    else DocumentType.BANK_STATEMENT
+                    else (
+                        DocumentType(user_settings_row.default_document_type)
+                        if user_settings_row and user_settings_row.default_document_type != "auto"
+                        else DocumentType.BANK_STATEMENT
+                    )
                 )
+
                 run_cfg = RunConfigSnapshot(
                     document_type=effective_type,
                     schema_version="1.0",
                     pipeline_id=f"{effective_type.value}.default",
-                    llm=req.rerun_llm
-                    or LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna"),
-                    hitl=HitlPolicy(auto_approve_when_clean=False),
+                    llm=req.rerun_llm or configured_llm,
+                    hitl=configured_hitl,
                 )
                 run_row = RunRow(
                     run_id=new_run_id,
@@ -352,6 +407,7 @@ def execute_bulk_action(
                 )
                 db.add(run_row)
                 doc.status = DocumentStatus.QUEUED.value
+                doc.error = None  # Clear previous error on retry
                 doc.current_run_id = new_run_id
                 doc.updated_at = now
 

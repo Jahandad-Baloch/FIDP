@@ -36,7 +36,11 @@ BANK_STATEMENT_PROFILE = LayoutProfile(
     scalars=[
         ScalarBinding(pointer="/institution", type="text"),
         ScalarBinding(pointer="/account_holder", type="text"),
-        ScalarBinding(pointer="/account_number_masked", type="id"),
+        ScalarBinding(
+            pointer="/account_number_masked",
+            type="id",
+            label_patterns=[r"account\s*(?:number|no|num|#)"],
+        ),
         ScalarBinding(pointer="/account_type", type="text"),
         ScalarBinding(pointer="/currency", type="text", derived=True),
         ScalarBinding(pointer="/period_start", type="date"),
