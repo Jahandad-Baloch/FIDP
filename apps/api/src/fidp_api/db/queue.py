@@ -67,6 +67,35 @@ def _get(s: Session, job_id: str) -> JobRow:
     )
 
 
+def reschedule(
+    s: Session,
+    job_id: str,
+    run_after: datetime,
+    worker_id: str,
+    fence_token: int,
+    now: datetime | None = None,
+) -> Job:
+    """Return a polling job cleanly to QUEUED for a future run_after without counting as a retry failure."""
+    ts = now or utcnow()
+    row = _get(s, job_id)
+    if row.locked_by != worker_id:
+        raise RuntimeError(f"Cannot reschedule job {job_id}: lease was lost to {row.locked_by}")
+    if row.fence_token != fence_token:
+        raise RuntimeError(
+            f"Cannot reschedule job {job_id}: fence token mismatch (expected {fence_token}, got {row.fence_token})"
+        )
+
+    row.status = JobStatus.QUEUED.value
+    row.locked_by = None
+    row.locked_at = None
+    row.run_after = run_after
+    # Undo claim()'s attempt increment so healthy polling cycles never exhaust max_attempts
+    row.attempts = max(0, row.attempts - 1)
+    row.updated_at = ts
+    s.flush()
+    return job_from_row(row)
+
+
 def claim(
     s: Session,
     worker_id: str,

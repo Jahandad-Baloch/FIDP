@@ -9,16 +9,71 @@ from typing import Any, Literal
 from pydantic import Field, SecretStr
 
 from .artifacts import Artifact
+from .audit import AuditEvent
 from .catalog import ModelCatalogEntry, PipelineDefinition
 from .common import ApiError, Contract, JsonPointer, NodeId
 from .doctypes.base import DocumentType, DocumentTypeDescriptor
 from .documents import DocumentRecord, DocumentStatus, ReviewSummary
 from .layout import KeyValue, LayoutLine, LayoutPage, LayoutSegment, LayoutWord, Table
-from .pipeline.kinds import NodeStatus
+from .llm import UsageSummary
+from .pipeline.kinds import NodeKind, NodeStatus
 from .pipeline.runs import PipelineNodeState
 from .provenance import ProvenanceMap
 from .results import Approval, Correction, FieldMeta
 from .settings import LlmSelection, ProviderCredentialView, Role, UserProfile, UserSettings
+
+
+# ---- dashboard models ----
+class StatusCount(Contract):
+    status: DocumentStatus
+    count: int
+
+
+class StageLatencyStat(Contract):
+    kind: NodeKind
+    median_ms: float
+    p95_ms: float
+
+
+class CorrectionHotspot(Contract):
+    pointer_pattern: str
+    edits: int
+
+
+class DashboardSummary(Contract):
+    total_documents: int
+    processed_24h: int
+    stp_rate: float
+    pending_review_count: int
+    failed_count: int
+    queue_depth: int
+    worker_heartbeat_age_s: float | None = None
+    status_counts: list[StatusCount] = []
+    attention_documents: list[DocumentRecord] = []
+    stage_latencies: list[StageLatencyStat] = []
+    top_edited_fields: list[CorrectionHotspot] = []
+    usage_7d: UsageSummary
+    recent_audit: list[AuditEvent] = []
+
+
+# ---- user administration ----
+class UserCreateRequest(Contract):
+    display_name: str = Field(min_length=1, max_length=200)
+    email: str = Field(min_length=3, max_length=320)
+    password: SecretStr = Field(min_length=8)
+    role: Role = Role.REVIEWER
+    org_id: str | None = Field(default=None, max_length=64)
+
+
+class UserUpdateRequest(Contract):
+    display_name: str | None = Field(default=None, min_length=1, max_length=200)
+    role: Role | None = None
+    active: bool | None = None
+
+
+class PasswordChangeRequest(Contract):
+    current_password: SecretStr
+    new_password: SecretStr = Field(min_length=8)
 
 
 # ---- bootstrap / health ----
@@ -34,6 +89,8 @@ class FeatureFlags(Contract):
     local_llm: bool = True
     webhooks: bool = False
     export_formats: list[str] = ["json", "csv", "xlsx"]
+    sovereign_mode: bool = False
+    allowed_llm_hosts: list[str] = []
 
 
 class BootstrapResponse(Contract):

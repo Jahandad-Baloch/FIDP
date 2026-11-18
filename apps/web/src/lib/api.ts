@@ -4,26 +4,36 @@ import type {
   BootstrapResponse,
   BulkActionRequest,
   BulkActionResponse,
+  DashboardSummary,
   DocumentDetail,
   DocumentRecord,
   ExportRecord,
   ExportRequest,
   HitlDecision,
+  PagedAuditEvent,
   PagedDocumentRecord,
+  PasswordChangeRequest,
   PipelineRun,
   ProviderCredentialCreate,
   ProviderCredentialView,
   RunSummary,
   SaveResultRequest,
+  TokenResponse,
+  UsageSummary,
   UserSettings,
   UserSettingsPatch,
+  UserCreateRequest,
+  UserProfile,
+  UserUpdateRequest,
   ManualLinkRequest,
   RealignRequest,
   RealignResponse,
   Link,
 } from './contracts'
 
-/** A genuine optimistic-concurrency conflict: the server moved past our base version. */
+import { useAuthStore } from './stores/authStore'
+
+/** An optimistic-concurrency conflict: the server moved past our base version. */
 export class VersionConflictError extends Error {
   public serverVersion: number | null
   constructor(serverVersion: number | null, message?: string) {
@@ -90,14 +100,62 @@ function normalizeIssues(raw: unknown): ValidationIssue[] {
 
 let bootstrapPromise: Promise<BootstrapResponse> | null = null
 /** Cached bootstrap for read-only consumers (workspace, graph). Settings refetches fresh. */
+
+let bearerToken: string | null = null
+
+export function setAccessToken(token: string | null): void {
+  bearerToken = token
+}
+
+export function resetBootstrapCache(): void {
+  bootstrapPromise = null
+}
+
+async function apiFetch(input: RequestInfo | URL, init: RequestInit = {}): Promise<Response> {
+  const headers = new Headers(init.headers)
+  if (bearerToken && !headers.has('Authorization')) {
+    headers.set('Authorization', `Bearer ${bearerToken}`)
+  }
+  const res = await fetch(input, {
+    ...init,
+    headers,
+    credentials: 'include',
+  })
+  const url = typeof input === 'string' ? input : input.toString()
+  if (res.status === 401 && !url.includes('/api/v1/auth/login')) {
+    bearerToken = null
+    bootstrapPromise = null
+    useAuthStore.getState().clearAuth()
+  }
+  return res
+}
+
 export function getBootstrapCached(): Promise<BootstrapResponse> {
   bootstrapPromise ??= getBootstrap()
   return bootstrapPromise
 }
 
 export async function getBootstrap(): Promise<BootstrapResponse> {
-  const res = await fetch('/api/v1/bootstrap')
+  const res = await apiFetch('/api/v1/bootstrap')
   if (!res.ok) throw await httpError(res, 'Bootstrap failed')
+  return res.json()
+}
+
+export async function getDashboardSummary(): Promise<DashboardSummary> {
+  const res = await apiFetch('/api/v1/dashboard')
+  if (!res.ok) throw await httpError(res, 'Dashboard failed')
+  return res.json()
+}
+
+export async function getUsageSummary(): Promise<UsageSummary> {
+  const res = await apiFetch('/api/v1/usage')
+  if (!res.ok) throw await httpError(res, 'Usage summary failed')
+  return res.json()
+}
+
+export async function listAuditEvents(): Promise<PagedAuditEvent> {
+  const res = await apiFetch('/api/v1/audit')
+  if (!res.ok) throw await httpError(res, 'Audit event failed')
   return res.json()
 }
 
@@ -112,7 +170,7 @@ export async function listDocuments(query: {
   if (query.document_type) params.append('document_type', query.document_type)
   if (query.limit) params.append('limit', String(query.limit))
   if (query.offset) params.append('offset', String(query.offset))
-  const res = await fetch(`/api/v1/documents?${params.toString()}`)
+  const res = await apiFetch(`/api/v1/documents?${params.toString()}`)
   if (!res.ok) throw await httpError(res, 'Failed to list documents')
   return res.json()
 }
@@ -121,18 +179,20 @@ export async function uploadDocument(
   file: File,
   requestedType: string = 'auto',
   priority: number = 0,
+  processingMode: 'realtime' | 'batch' = 'realtime',
 ): Promise<DocumentRecord> {
   const formData = new FormData()
   formData.append('file', file)
   formData.append('requested_type', requestedType)
   formData.append('priority', String(priority))
-  const res = await fetch('/api/v1/documents', { method: 'POST', body: formData })
+  formData.append('processing_mode', processingMode)
+  const res = await apiFetch('/api/v1/documents', { method: 'POST', body: formData })
   if (!res.ok) throw await httpError(res, 'Upload failed')
   return res.json()
 }
 
 export async function executeBulkAction(req: BulkActionRequest): Promise<BulkActionResponse> {
-  const res = await fetch('/api/v1/documents/bulk', {
+  const res = await apiFetch('/api/v1/documents/bulk', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(req),
@@ -142,7 +202,7 @@ export async function executeBulkAction(req: BulkActionRequest): Promise<BulkAct
 }
 
 export async function getDocumentDetail(documentId: string): Promise<DocumentDetail> {
-  const res = await fetch(`/api/v1/documents/${documentId}`)
+  const res = await apiFetch(`/api/v1/documents/${documentId}`)
   if (!res.ok) throw await httpError(res, 'Failed to load document')
   return res.json()
 }
@@ -151,7 +211,7 @@ export async function getDocumentResult(documentId: string, version?: number): P
   const url = version
     ? `/api/v1/documents/${documentId}/result?version=${version}`
     : `/api/v1/documents/${documentId}/result`
-  const res = await fetch(url)
+  const res = await apiFetch(url)
   if (!res.ok) throw await httpError(res, 'Failed to load result')
   return res.json()
 }
@@ -160,7 +220,7 @@ export async function saveDocumentResult(
   documentId: string,
   request: SaveResultRequest,
 ): Promise<AnyResult> {
-  const res = await fetch(`/api/v1/documents/${documentId}/result`, {
+  const res = await apiFetch(`/api/v1/documents/${documentId}/result`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(request),
@@ -203,7 +263,7 @@ export async function saveDocumentResult(
 }
 
 export async function resumeRun(runId: string, decision: HitlDecision): Promise<{ status: string }> {
-  const res = await fetch(`/api/v1/runs/${runId}/resume`, {
+  const res = await apiFetch(`/api/v1/runs/${runId}/resume`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(decision),
@@ -213,13 +273,13 @@ export async function resumeRun(runId: string, decision: HitlDecision): Promise<
 }
 
 export async function getPipelineRun(runId: string): Promise<PipelineRun> {
-  const res = await fetch(`/api/v1/runs/${runId}`)
+  const res = await apiFetch(`/api/v1/runs/${runId}`)
   if (!res.ok) throw await httpError(res, 'Failed to load run')
   return res.json()
 }
 
 export async function getDocumentRuns(documentId: string): Promise<RunSummary[]> {
-  const res = await fetch(`/api/v1/documents/${documentId}/runs`)
+  const res = await apiFetch(`/api/v1/documents/${documentId}/runs`)
   if (!res.ok) throw await httpError(res, 'Failed to load run history')
   return res.json()
 }
@@ -236,20 +296,20 @@ export interface RunReasoning {
 }
 
 export async function getRunReasoning(runId: string): Promise<RunReasoning | null> {
-  const res = await fetch(`/api/v1/runs/${runId}/reasoning`)
+  const res = await apiFetch(`/api/v1/runs/${runId}/reasoning`)
   if (res.status === 404) return null
   if (!res.ok) throw await httpError(res, 'Failed to load reasoning trace')
   return res.json()
 }
 
 export async function getUserSettings(): Promise<UserSettings> {
-  const res = await fetch('/api/v1/settings')
+  const res = await apiFetch('/api/v1/settings')
   if (!res.ok) throw await httpError(res, 'Failed to fetch settings')
   return res.json()
 }
 
 export async function patchUserSettings(patch: UserSettingsPatch): Promise<UserSettings> {
-  const res = await fetch('/api/v1/settings', {
+  const res = await apiFetch('/api/v1/settings', {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(patch),
@@ -259,13 +319,13 @@ export async function patchUserSettings(patch: UserSettingsPatch): Promise<UserS
 }
 
 export async function listCredentials(): Promise<ProviderCredentialView[]> {
-  const res = await fetch('/api/v1/settings/credentials')
+  const res = await apiFetch('/api/v1/settings/credentials')
   if (!res.ok) throw await httpError(res, 'Failed to fetch credentials')
   return res.json()
 }
 
 export async function createCredential(cred: ProviderCredentialCreate): Promise<ProviderCredentialView> {
-  const res = await fetch('/api/v1/settings/credentials', {
+  const res = await apiFetch('/api/v1/settings/credentials', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(cred),
@@ -275,7 +335,7 @@ export async function createCredential(cred: ProviderCredentialCreate): Promise<
 }
 
 export async function deleteCredential(credentialId: string): Promise<void> {
-  const res = await fetch(`/api/v1/settings/credentials/${credentialId}`, { method: 'DELETE' })
+  const res = await apiFetch(`/api/v1/settings/credentials/${credentialId}`, { method: 'DELETE' })
   if (!res.ok) throw await httpError(res, 'Failed to delete credential')
 }
 
@@ -283,7 +343,7 @@ export async function requestExport(
   documentId: string,
   request: Omit<ExportRequest, 'document_id'>,
 ): Promise<ExportRecord> {
-  const res = await fetch(`/api/v1/documents/${documentId}/export`, {
+  const res = await apiFetch(`/api/v1/documents/${documentId}/export`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ document_id: documentId, ...request }),
@@ -300,7 +360,7 @@ export async function realignDocumentField(
   documentId: string,
   req: RealignRequest,
 ): Promise<RealignResponse> {
-  const res = await fetch(`/api/v1/documents/${documentId}/realign`, {
+  const res = await apiFetch(`/api/v1/documents/${documentId}/realign`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(req),
@@ -313,11 +373,69 @@ export async function createManualLink(
   documentId: string,
   req: ManualLinkRequest,
 ): Promise<Link> {
-  const res = await fetch(`/api/v1/documents/${documentId}/manual-link`, {
+  const res = await apiFetch(`/api/v1/documents/${documentId}/manual-link`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(req),
   })
   if (!res.ok) throw await httpError(res, 'Manual link failed')
+  return res.json()
+}
+
+export async function login(email: string, password: string): Promise<TokenResponse> {
+  const res = await apiFetch('/api/v1/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email, password }),
+  })
+  if (!res.ok) throw await httpError(res, 'Sign in failed')
+  const data = (await res.json()) as TokenResponse
+  setAccessToken(data.access_token)
+  resetBootstrapCache()
+  return data
+}
+
+export async function logout(): Promise<void> {
+  try {
+    await apiFetch('/api/v1/auth/logout', { method: 'POST' })
+  } finally {
+    setAccessToken(null)
+    resetBootstrapCache()
+    useAuthStore.getState().clearAuth()
+  }
+}
+
+export async function changePassword(req: PasswordChangeRequest): Promise<void> {
+  const res = await apiFetch('/api/v1/auth/change-password', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  })
+  if (!res.ok) throw await httpError(res, 'Password change failed')
+}
+
+export async function listUsers(): Promise<UserProfile[]> {
+  const res = await apiFetch('/api/v1/users')
+  if (!res.ok) throw await httpError(res, 'Failed to list users')
+  return res.json()
+}
+
+export async function createUser(req: UserCreateRequest): Promise<UserProfile> {
+  const res = await apiFetch('/api/v1/users', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  })
+  if (!res.ok) throw await httpError(res, 'Failed to create user')
+  return res.json()
+}
+
+export async function updateUser(userId: string, req: UserUpdateRequest): Promise<UserProfile> {
+  const res = await apiFetch(`/api/v1/users/${userId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(req),
+  })
+  if (!res.ok) throw await httpError(res, 'Failed to update user')
   return res.json()
 }

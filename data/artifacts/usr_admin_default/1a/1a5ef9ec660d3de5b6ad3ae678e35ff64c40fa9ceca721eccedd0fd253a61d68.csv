@@ -1,9 +1,0 @@
-Institution,Account holder,Account,Account type,Currency,Period start,Period end,Opening balance,Closing balance,Total withdrawals,Total deposits
-Scotiabank,MR JAHANDAD JAHANDAD,90266 ***** 85,Preferred Package,CAD,2026-03-18,2026-04-17,-13.61,-30.8,17.19,0.0
-
---- Sheet: Transactions ---
-Date,Description,Withdrawal,Deposit,Balance
-2026-03-18,Opening Balance,,,-13.61
-2026-04-17,Overdraft interest,0.24,,-13.85
-2026-04-17,Service charge (Monthly Fees),16.95,,-30.8
-2026-04-17,Closing Balance,,,-30.8

@@ -9,7 +9,7 @@ from contextlib import suppress
 from typing import Any
 
 from fidp_api.db.models import RunNodeRow
-from fidp_api.pipeline.context import get_pipeline_context
+from fidp_api.pipeline.context import bind_pipeline_context, get_pipeline_context
 from fidp_contracts.common import ApiError, utcnow
 from fidp_contracts.errors import error_from_exception
 from fidp_contracts.pipeline.kinds import NodeKind, NodeStatus
@@ -28,6 +28,7 @@ def audit_node(kind: NodeKind, node_id: str) -> Callable:
     ) -> Callable[[PipelineState], PipelineState]:
         @functools.wraps(func)
         def wrapper(state: PipelineState) -> PipelineState:
+            bind_pipeline_context(state.run_id)
             ctx = get_pipeline_context()
             s = ctx.session
             t0 = time.perf_counter()
@@ -146,14 +147,17 @@ def _notify_node_event(s: Any, state: PipelineState, row: RunNodeRow) -> None:
     event = NodeEvent(
         run_id=state.run_id,
         document_id=state.document_id,
+        user_id=state.user_id,
+        org_id=state.org_id,
         node=node_state,
     )
     payload = json.dumps(event.model_dump(mode="json"))
-    # Strip large fields or truncate if payload exceeds 7500 bytes (PostgreSQL NOTIFY 8000 byte limit)
     if len(payload.encode("utf-8")) > 7500:
         event_lean = NodeEvent(
             run_id=state.run_id,
             document_id=state.document_id,
+            user_id=state.user_id,
+            org_id=state.org_id,
             node=PipelineNodeState(
                 node_id=row.node_id,
                 kind=NodeKind(row.kind),

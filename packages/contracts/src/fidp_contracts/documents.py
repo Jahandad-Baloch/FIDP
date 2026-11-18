@@ -41,6 +41,11 @@ ALLOWED_TRANSITIONS: dict[DocumentStatus, set[DocumentStatus]] = {
 }
 
 
+class ProcessingMode(StrEnum):
+    REALTIME = "realtime"
+    BATCH = "batch"
+
+
 def can_transition(src: DocumentStatus, dst: DocumentStatus) -> bool:
     # Self-transitions are valid operational updates (new version, pointer updates)
     if src == dst:
@@ -91,6 +96,7 @@ class DocumentRecord(Contract):
     source_artifact_id: str | None = None
     batch_id: str | None = None
     priority: int = 0
+    processing_mode: ProcessingMode = ProcessingMode.REALTIME
     page_count: int | None = None
     requested_type: DocumentTypeChoice = "auto"
     detected_type: DetectedType | None = None

@@ -122,6 +122,7 @@ export const CredentialsManager: React.FC<CredentialsManagerProps> = ({
                 <label htmlFor="provider-select">Provider</label>
                 <select id="provider-select" value={provider} onChange={(e) => setProvider(e.target.value as LlmProvider)}>
                   <option value="openai">OpenAI</option>
+                  <option value="cohere">Cohere</option>
                   <option value="anthropic">Anthropic</option>
                   <option value="google">Google Gemini</option>
                   <option value="openai_compatible">OpenAI-Compatible (Ollama, vLLM)</option>

@@ -7,6 +7,7 @@ import type { BulkAction, DocumentRecord, DocumentStatus } from '../../lib/contr
 import { toast } from '../../lib/stores/toastStore'
 import { fmtKB, fmtWhen, fmtWhenFull } from '../../lib/format'
 import { BatchUploadModal } from './BatchUploadModal'
+import { useAuthStore } from '../../lib/stores/authStore'
 import { ExportModal } from '../dialogs/ExportModal'
 import './queue.css'
 
@@ -24,6 +25,8 @@ const STATUS_FILTERS: Array<{ label: string; value: DocumentStatus | 'all' }> = 
 ]
 
 export const DocumentQueueTable: React.FC<DocumentQueueTableProps> = ({ onNavigate }) => {
+  const user = useAuthStore((s) => s.user)
+  const isViewer = user?.role === 'viewer'
   const [documents, setDocuments] = useState<DocumentRecord[]>([])
   const [totalCount, setTotalCount] = useState(0)
   const [loading, setLoading] = useState(true)
@@ -55,7 +58,7 @@ export const DocumentQueueTable: React.FC<DocumentQueueTableProps> = ({ onNaviga
   useEffect(() => { fetchQueue() }, [fetchQueue])
 
   useEffect(() => {
-    const sse = new EventSource('/api/v1/runs/events')
+    const sse = new EventSource('/api/v1/runs/events', { withCredentials: true })
     sse.onmessage = (e) => {
       try {
         const event = JSON.parse(e.data)?.event
@@ -117,9 +120,11 @@ export const DocumentQueueTable: React.FC<DocumentQueueTableProps> = ({ onNaviga
               <History width={13} height={13} /> Resume last
             </button>
           )}
-          <button type="button" className="btn-primary" onClick={() => setIsUploadModalOpen(true)}>
-            <Upload width={13} height={13} /> Upload Documents
-          </button>
+          {!isViewer && (
+            <button type="button" className="btn-primary" onClick={() => setIsUploadModalOpen(true)}>
+              <Upload width={13} height={13} /> Upload Documents
+            </button>
+          )}
         </div>
       </div>
 
@@ -138,7 +143,7 @@ export const DocumentQueueTable: React.FC<DocumentQueueTableProps> = ({ onNaviga
         <span className="file-meta">{totalCount} document{totalCount === 1 ? '' : 's'}</span>
       </div>
 
-      {selectedIds.length > 0 && (
+      {!isViewer && selectedIds.length > 0 && (
         <div className="bulk-action-bar">
           <span><b>{selectedIds.length}</b> selected</span>
           <div className="bulk-actions-group">

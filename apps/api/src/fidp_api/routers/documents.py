@@ -8,15 +8,12 @@ from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, Upload
 from fidp_contracts.artifacts import Artifact, ArtifactKind
 from fidp_contracts.common import Paged, new_id, utcnow
 from fidp_contracts.doctypes import DocumentType, DocumentTypeChoice
-from fidp_contracts.documents import DocumentRecord, DocumentStatus, ReviewSummary
+from fidp_contracts.documents import DocumentRecord, DocumentStatus, ProcessingMode, ReviewSummary
 from fidp_contracts.errors import ErrorCode, make_error
-from fidp_contracts.pipeline.jobs import (
-    JobStatus,
-    ProcessDocumentJob,
-)
+from fidp_contracts.pipeline.jobs import JobStatus, ProcessDocumentJob
 from fidp_contracts.pipeline.kinds import NodeStatus
 from fidp_contracts.pipeline.runs import RunConfigSnapshot
-from fidp_contracts.settings import HitlPolicy, LlmProvider, LlmSelection
+from fidp_contracts.settings import HitlPolicy, LlmProvider, LlmSelection, Role, UserProfile
 from fidp_contracts.views import (
     BulkAction,
     BulkActionRequest,
@@ -47,33 +44,43 @@ from ..db.models import (
     RunRow,
     UserSettingsRow,
 )
-from ..dependencies import get_current_user_id, get_db, get_storage
+from ..dependencies import (
+    get_current_user_profile,
+    get_db,
+    get_storage,
+    get_tenant_scope,
+    require_role,
+    tenant_filter,
+)
 from ..storage import Storage
 from ..tracing import get_current_trace_id
 
 router = APIRouter(prefix="/api/v1/documents", tags=["documents"])
+_BATCH_SUPPORTED_PROVIDERS = {LlmProvider.OPENAI, LlmProvider.ANTHROPIC, LlmProvider.GOOGLE}
 
 
 @router.post("", response_model=DocumentRecord, status_code=status.HTTP_201_CREATED)
 async def upload_document(
     file: Annotated[UploadFile, File(...)],
+    profile: Annotated[UserProfile, Depends(require_role(Role.ADMIN, Role.REVIEWER))],
     db: Annotated[Session, Depends(get_db)],
     storage: Annotated[Storage, Depends(get_storage)],
-    user_id: Annotated[str, Depends(get_current_user_id)],
     requested_type: Annotated[DocumentTypeChoice, Form()] = "auto",
     priority: Annotated[int, Form()] = 0,
+    processing_mode: Annotated[ProcessingMode, Form()] = ProcessingMode.REALTIME,
 ) -> DocumentRecord:
     content = await file.read()
     if not content:
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
 
     sha256 = hashlib.sha256(content).hexdigest()
+    user_id, org_id = get_tenant_scope(profile)
 
-    # Deduplication check per user (NFR-SEC-3)
+    # Deduplication check per tenant (NFR-SEC-3)
     existing = (
         db.execute(
             select(DocumentRow).where(
-                DocumentRow.user_id == user_id,
+                tenant_filter(DocumentRow, user_id, org_id),
                 DocumentRow.sha256 == sha256,
                 DocumentRow.deleted_at.is_(None),
             )
@@ -84,14 +91,36 @@ async def upload_document(
     if existing:
         return document_from_row(existing)
 
-    # Store raw PDF artifact
+    # Retrieve user settings before creating records so batch provider validation can fail fast
+    user_settings_row = (
+        db.execute(select(UserSettingsRow).where(UserSettingsRow.user_id == user_id))
+        .scalars()
+        .first()
+    )
+    llm_selection = (
+        LlmSelection.model_validate(user_settings_row.llm)
+        if user_settings_row and user_settings_row.llm
+        else LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini")
+    )
+
+    if (
+        processing_mode == ProcessingMode.BATCH
+        and llm_selection.provider not in _BATCH_SUPPORTED_PROVIDERS
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=make_error(
+                ErrorCode.VALIDATION_ERROR,
+                f"Batch processing mode is only supported for OpenAI, Anthropic, and Google providers (current: {llm_selection.provider.value}).",
+            ).model_dump(mode="json"),
+        )
+
     storage_uri = storage.put(user_id=user_id, content=content, ext="pdf")
     doc_id = new_id("doc")
     artifact_id = new_id("art")
     run_id = new_id("run")
     now = utcnow()
 
-    # 1. Insert DocumentRow first so foreign keys succeed
     doc = DocumentRecord(
         document_id=doc_id,
         user_id=user_id,
@@ -101,15 +130,17 @@ async def upload_document(
         source_artifact_id=artifact_id,
         priority=priority,
         requested_type=requested_type,
+        processing_mode=processing_mode,
         status=DocumentStatus.QUEUED,
         current_run_id=run_id,
         uploaded_at=now,
         updated_at=now,
     )
-    db.add(document_to_row(doc))
+    doc_row = document_to_row(doc)
+    doc_row.org_id = org_id
+    db.add(doc_row)
     db.flush()
 
-    # 2. Insert ArtifactRow
     artifact = Artifact(
         artifact_id=artifact_id,
         document_id=doc_id,
@@ -123,13 +154,6 @@ async def upload_document(
     )
     db.add(artifact_to_row(artifact))
 
-    # 3. Retrieve user settings to dynamically configure LLM and HITL policies
-    user_settings_row = (
-        db.execute(select(UserSettingsRow).where(UserSettingsRow.user_id == user_id))
-        .scalars()
-        .first()
-    )
-
     effective_type: DocumentType = (
         DocumentType(requested_type)
         if requested_type != "auto"
@@ -139,12 +163,6 @@ async def upload_document(
             else DocumentType.BANK_STATEMENT
         )
     )
-
-    llm_selection = (
-        LlmSelection.model_validate(user_settings_row.llm)
-        if user_settings_row and user_settings_row.llm
-        else LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini")
-    )
     hitl_policy = (
         HitlPolicy.model_validate(user_settings_row.hitl)
         if user_settings_row and user_settings_row.hitl
@@ -152,7 +170,6 @@ async def upload_document(
     )
 
     current_trace_id = get_current_trace_id()
-
     run_cfg = RunConfigSnapshot(
         document_type=effective_type,
         schema_version="1.0",
@@ -172,7 +189,6 @@ async def upload_document(
     db.add(run_row)
     db.flush()
 
-    # 4. Enqueue background processing job with trace context
     job_payload = ProcessDocumentJob(
         document_id=doc_id,
         run_id=run_id,
@@ -188,14 +204,15 @@ async def upload_document(
 @router.get("", response_model=Paged[DocumentRecord])
 def list_documents(
     db: Annotated[Session, Depends(get_db)],
-    user_id: Annotated[str, Depends(get_current_user_id)],
+    profile: Annotated[UserProfile, Depends(get_current_user_profile)],
     status_filter: Annotated[list[DocumentStatus] | None, Query(alias="status")] = None,
     document_type: DocumentType | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> Paged[DocumentRecord]:
+    user_id, org_id = get_tenant_scope(profile)
     conditions = [
-        DocumentRow.user_id == user_id,
+        tenant_filter(DocumentRow, user_id, org_id),
         DocumentRow.deleted_at.is_(None),
     ]
     if status_filter:
@@ -203,11 +220,9 @@ def list_documents(
     if document_type:
         conditions.append(DocumentRow.requested_type == document_type.value)
 
-    # 1. Total matching count across all pages
     count_q = select(func.count()).select_from(DocumentRow).where(*conditions)
     total_count: int = db.execute(count_q).scalar_one()
 
-    # 2. Paginated page slice
     q = (
         select(DocumentRow)
         .where(*conditions)
@@ -216,22 +231,21 @@ def list_documents(
         .offset(offset)
     )
     rows = db.execute(q).scalars().all()
-    items = [document_from_row(r) for r in rows]
-
-    return Paged[DocumentRecord](items=items, total=total_count)
+    return Paged[DocumentRecord](items=[document_from_row(r) for r in rows], total=total_count)
 
 
 @router.get("/{document_id}", response_model=DocumentDetail)
 def get_document_detail(
     document_id: str,
     db: Annotated[Session, Depends(get_db)],
-    user_id: Annotated[str, Depends(get_current_user_id)],
+    profile: Annotated[UserProfile, Depends(get_current_user_profile)],
 ) -> DocumentDetail:
+    user_id, org_id = get_tenant_scope(profile)
     doc_row = (
         db.execute(
             select(DocumentRow).where(
                 DocumentRow.document_id == document_id,
-                DocumentRow.user_id == user_id,
+                tenant_filter(DocumentRow, user_id, org_id),
                 DocumentRow.deleted_at.is_(None),
             )
         )
@@ -242,8 +256,6 @@ def get_document_detail(
         raise HTTPException(status_code=404, detail="Document not found.")
 
     doc_rec = document_from_row(doc_row)
-
-    # Run summary
     run_summary: RunSummary | None = None
     if doc_row.current_run_id:
         r_row = (
@@ -268,7 +280,6 @@ def get_document_detail(
                 error=run.error,
             )
 
-    # Current result summary
     result_summary: ResultSummary | None = None
     if doc_row.current_result_id:
         res_row = (
@@ -289,19 +300,16 @@ def get_document_detail(
                 failed_checks=len(res.validation.failed),
             )
 
-    # Associated artifacts
     art_rows = (
         db.execute(select(ArtifactRow).where(ArtifactRow.document_id == document_id))
         .scalars()
         .all()
     )
-    artifacts = [artifact_from_row(a) for a in art_rows]
-
     return DocumentDetail(
         record=doc_rec,
         current_run=run_summary,
         current_result=result_summary,
-        artifacts=artifacts,
+        artifacts=[artifact_from_row(a) for a in art_rows],
     )
 
 
@@ -309,8 +317,9 @@ def get_document_detail(
 def execute_bulk_action(
     req: BulkActionRequest,
     db: Annotated[Session, Depends(get_db)],
-    user_id: Annotated[str, Depends(get_current_user_id)],
+    profile: Annotated[UserProfile, Depends(require_role(Role.ADMIN, Role.REVIEWER))],
 ) -> BulkActionResponse:
+    user_id, org_id = get_tenant_scope(profile)
     results: list[BulkItemResult] = []
     now = utcnow()
 
@@ -319,7 +328,7 @@ def execute_bulk_action(
             db.execute(
                 select(DocumentRow).where(
                     DocumentRow.document_id == doc_id,
-                    DocumentRow.user_id == user_id,
+                    tenant_filter(DocumentRow, user_id, org_id),
                     DocumentRow.deleted_at.is_(None),
                 )
             )
@@ -341,8 +350,6 @@ def execute_bulk_action(
                 if doc.status in (DocumentStatus.QUEUED.value, DocumentStatus.PROCESSING.value):
                     doc.status = DocumentStatus.CANCELLED.value
                     doc.updated_at = now
-
-                    # Cascade cancellation to queued and running background jobs
                     active_jobs = (
                         db.execute(
                             select(JobRow).where(
@@ -356,30 +363,25 @@ def execute_bulk_action(
                         payload = job.payload or {}
                         if payload.get("document_id") == doc_id:
                             queue.cancel(db, job.job_id, now=now)
-
                 results.append(BulkItemResult(document_id=doc_id, ok=True))
 
-            elif req.action == BulkAction.RETRY or req.action == BulkAction.RERUN:
+            elif req.action in (BulkAction.RETRY, BulkAction.RERUN):
                 new_run_id = new_id("run")
-
-                # Fetch user settings to preserve configured provider (e.g. OpenRouter)
                 user_settings_row = (
                     db.execute(select(UserSettingsRow).where(UserSettingsRow.user_id == user_id))
                     .scalars()
                     .first()
                 )
-
                 configured_llm = (
                     LlmSelection.model_validate(user_settings_row.llm)
                     if user_settings_row and user_settings_row.llm
-                    else LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna")
+                    else LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini")
                 )
                 configured_hitl = (
                     HitlPolicy.model_validate(user_settings_row.hitl)
                     if user_settings_row and user_settings_row.hitl
                     else HitlPolicy(auto_approve_when_clean=False)
                 )
-
                 effective_type = (
                     DocumentType(doc.requested_type)
                     if doc.requested_type != "auto"
@@ -389,7 +391,6 @@ def execute_bulk_action(
                         else DocumentType.BANK_STATEMENT
                     )
                 )
-
                 run_cfg = RunConfigSnapshot(
                     document_type=effective_type,
                     schema_version="1.0",
@@ -397,26 +398,28 @@ def execute_bulk_action(
                     llm=req.rerun_llm or configured_llm,
                     hitl=configured_hitl,
                 )
-                run_row = RunRow(
-                    run_id=new_run_id,
-                    document_id=doc_id,
-                    config=run_cfg.model_dump(mode="json"),
-                    status=NodeStatus.PENDING.value,
-                    started_at=now,
-                    triggered_by=user_id,
+                db.add(
+                    RunRow(
+                        run_id=new_run_id,
+                        document_id=doc_id,
+                        config=run_cfg.model_dump(mode="json"),
+                        status=NodeStatus.PENDING.value,
+                        started_at=now,
+                        triggered_by=user_id,
+                    )
                 )
-                db.add(run_row)
                 doc.status = DocumentStatus.QUEUED.value
-                doc.error = None  # Clear previous error on retry
+                doc.error = None
                 doc.current_run_id = new_run_id
                 doc.updated_at = now
-
-                job_payload = ProcessDocumentJob(
-                    document_id=doc_id,
-                    run_id=new_run_id,
-                    user_id=user_id,
+                queue.enqueue(
+                    db,
+                    payload=ProcessDocumentJob(
+                        document_id=doc_id, run_id=new_run_id, user_id=user_id
+                    ),
+                    priority=doc.priority,
+                    now=now,
                 )
-                queue.enqueue(db, payload=job_payload, priority=doc.priority, now=now)
                 results.append(BulkItemResult(document_id=doc_id, ok=True))
 
             elif req.action == BulkAction.DELETE:

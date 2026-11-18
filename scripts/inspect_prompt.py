@@ -15,7 +15,7 @@ import sys
 # sys.path.insert(0, str(ROOT / "apps" / "api" / "src"))
 from fidp_api.db.models import ArtifactRow, DocumentRow, RunRow
 from fidp_api.db.session import SessionLocal
-from fidp_api.pipeline.nodes import _build_extraction_prompt
+from fidp_api.pipeline.prompts import build_evidence_text, build_extraction_prompt
 from fidp_api.settings import get_settings
 from fidp_api.storage import LocalStorage
 from fidp_contracts.artifacts import ArtifactKind
@@ -96,7 +96,7 @@ def inspect_prompt(target_id: str) -> None:
         evidence_text = "\n".join(evidence_lines)
 
         # 4. Generate the exact prompts
-        sys_prompt, user_prompt = _build_extraction_prompt(doc_type, evidence_text)
+        sys_prompt, user_prompt = build_extraction_prompt(doc_type, evidence_text)
 
         # 5. Display formatted output
         print("=" * 80)
@@ -121,4 +121,4 @@ if __name__ == "__main__":
     #     print("Usage: uv run python scripts/inspect_prompt.py <document_id_or_run_id>")
     #     sys.exit(1)
     # inspect_prompt(sys.argv[1])
-    inspect_prompt("doc_1dd85c6d4918")
+    inspect_prompt("doc_4eff9954ca58")

@@ -56,7 +56,7 @@ export const PdfViewport: React.FC<PdfViewportProps> = ({
     let cancelled = false
     setLoading(true)
     setErrorMessage(null)
-    pdfjsLib.getDocument({ url: pdfUrl }).promise.then(
+    pdfjsLib.getDocument({ url: pdfUrl, withCredentials: true }).promise.then(
       (doc) => {
         if (cancelled) { doc.cleanup(); return }
         pdfDocRef.current?.cleanup()

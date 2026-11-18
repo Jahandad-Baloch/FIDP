@@ -1,0 +1,67 @@
+/* apps/web/src/components/auth/login.css */
+
+.login-shell {
+  height: 100%;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: var(--bg0);
+  color: var(--body);
+}
+
+.login-card {
+  width: min(410px, 94vw);
+  background: var(--bg1);
+  border: 1px solid var(--line2);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow-pop);
+  padding: 26px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.login-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.login-brand-mark {
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-md);
+  background: linear-gradient(140deg, #f0c069, #a16207);
+  color: #10131a;
+  font-weight: 800;
+  font-size: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+}
+
+.login-brand-text h1 {
+  font-size: 16px;
+  color: var(--hi);
+}
+
+.login-brand-text p {
+  font-size: 12px;
+  color: var(--dim);
+  margin-top: 2px;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.login-submit {
+  width: 100%;
+  min-height: 34px;
+  margin-top: 4px;
+}

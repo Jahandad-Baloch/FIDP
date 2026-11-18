@@ -23,6 +23,11 @@ class ExportStatus(StrEnum):
     FAILED = "failed"
 
 
+class ExportProfile(StrEnum):
+    CLEAN = "clean"
+    AUDIT = "audit"
+
+
 class ExportColumn(Contract):
     header: str
     pointer: (
@@ -60,9 +65,16 @@ class ExportColumnMapping(Contract):
 class ExportRequest(Contract):
     document_id: str
     format: ExportFormat
+    profile: ExportProfile = ExportProfile.CLEAN
     result_version: int | None = None  # None = current result
     mapping: ExportColumnMapping | None = None  # None = the document type's default mapping
-    include_provenance: bool = False  # JSON only: embed page/rect links per field
+    include_provenance: bool = False  # JSON audit profile only: embed page/rect links per field
+
+    @model_validator(mode="after")
+    def _validate_profile_flags(self) -> "ExportRequest":
+        if self.include_provenance and self.format != ExportFormat.JSON:
+            raise ValueError("include_provenance is only valid for JSON exports")
+        return self
 
 
 class ExportRecord(Contract):

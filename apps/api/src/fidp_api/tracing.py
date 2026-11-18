@@ -4,8 +4,11 @@
 from __future__ import annotations
 
 import logging
+import os
 import re
 import uuid
+from collections.abc import Generator
+from contextlib import contextmanager, nullcontext
 from contextvars import ContextVar
 from typing import Any
 
@@ -69,7 +72,9 @@ def parse_traceparent(header_value: str | None) -> tuple[str, str | None]:
 
 def init_opentelemetry(app: Any) -> None:
     """Optionally initializes OpenTelemetry instrumentation if configured with a real endpoint."""
+    configure_langsmith_guard()
     settings = get_settings()
+
     endpoint = (settings.otel_endpoint or "").strip()
 
     # Ignore unconfigured or placeholder endpoints
@@ -107,3 +112,77 @@ def init_opentelemetry(app: Any) -> None:
         logger.warning(
             "opentelemetry-sdk or exporter not installed. Trace IDs will propagate in-band."
         )
+
+
+def configure_langsmith_guard() -> None:
+    """Keep LangSmith strictly disabled unless explicitly opted in for local debugging."""
+    settings = get_settings()
+    if not settings.enable_langsmith:
+        os.environ.pop("LANGCHAIN_TRACING_V2", None)
+        os.environ["LANGCHAIN_TRACING_V2"] = "false"
+        return
+    if settings.auth_mode == "token":
+        logger.warning(
+            "FIDP_ENABLE_LANGSMITH=true while FIDP_AUTH_MODE=token. "
+            "Disable LangSmith in production/air-gapped deployments."
+        )
+
+
+def init_worker_opentelemetry(service_name: str = "fidp-worker") -> None:
+    """Initialize OpenTelemetry TracerProvider and SQLAlchemy instrumentation for the worker."""
+    configure_langsmith_guard()
+    settings = get_settings()
+    endpoint = (settings.otel_endpoint or "").strip()
+    if not settings.is_otel_enabled or endpoint in ("", "TODO"):
+        logger.info("Worker OpenTelemetry disabled. Using in-DB ledger & W3C trace context.")
+        return
+
+    try:
+        from opentelemetry import trace
+        from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
+        from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
+        from opentelemetry.sdk.resources import Resource
+        from opentelemetry.sdk.trace import TracerProvider
+        from opentelemetry.sdk.trace.export import BatchSpanProcessor
+
+        resource = Resource.create({"service.name": service_name})
+        provider = TracerProvider(resource=resource)
+        provider.add_span_processor(BatchSpanProcessor(OTLPSpanExporter(endpoint=endpoint)))
+        trace.set_tracer_provider(provider)
+
+        try:
+            from .db.session import engine
+
+            SQLAlchemyInstrumentor().instrument(engine=engine)
+        except Exception as sqla_err:
+            logger.debug(f"Worker SQLAlchemy OTel instrumentation skipped: {sqla_err}")
+
+        logger.info(f"Worker OpenTelemetry initialized -> {endpoint}")
+    except ImportError:
+        logger.warning("opentelemetry-sdk not installed; worker tracing uses W3C context only.")
+
+
+@contextmanager
+def start_span(name: str, attributes: dict[str, Any] | None = None) -> Generator[Any]:
+    """Create an OTel span if OTel is enabled & installed; otherwise zero-overhead no-op."""
+    settings = get_settings()
+    endpoint = (settings.otel_endpoint or "").strip()
+    if not settings.is_otel_enabled or endpoint in ("", "TODO"):
+        with nullcontext():
+            yield None
+        return
+
+    try:
+        from fidp_contracts.llm import TRACING_ATTR_TRACE_ID
+        from opentelemetry import trace
+
+        tracer = trace.get_tracer("fidp")
+        with tracer.start_as_current_span(name) as span:
+            span.set_attribute(TRACING_ATTR_TRACE_ID, get_current_trace_id())
+            if attributes:
+                for k, v in attributes.items():
+                    if v is not None:
+                        span.set_attribute(k, v)
+            yield span
+    except ImportError:
+        yield None

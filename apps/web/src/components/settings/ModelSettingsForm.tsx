@@ -54,9 +54,10 @@ export const ModelSettingsForm: React.FC<ModelSettingsFormProps> = ({
 
   const filteredModels = models.filter((m) => m.provider === provider)
   const isReasoningSelected =
-    (reasoningEffort !== 'none') ||
-    ['o1', 'o3', 'o4', 'deepseek-r1', 'deepseek-reasoner'].some((p) => model.toLowerCase().includes(p))
-
+    reasoningEffort !== 'none' ||
+    ['o1', 'o3', 'o4', 'deepseek-r1', 'deepseek-reasoner', 'command-a-reasoning'].some((p) =>
+      model.toLowerCase().includes(p),
+    )
   useEffect(() => {
     if (credentialId && !credentials.find((c) => c.credential_id === credentialId && c.provider === provider)) {
       setCredentialId('')
@@ -124,6 +125,7 @@ export const ModelSettingsForm: React.FC<ModelSettingsFormProps> = ({
             }}
           >
             <option value="openai">OpenAI</option>
+            <option value="cohere">Cohere (Command A / Model Vault)</option>
             <option value="openrouter">OpenRouter Gateway</option>
             <option value="openai_compatible">OpenAI-Compatible (Ollama, vLLM, LM Studio)</option>
             <option value="anthropic">Anthropic</option>

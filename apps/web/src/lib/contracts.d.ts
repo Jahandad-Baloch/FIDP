@@ -54,7 +54,7 @@ export type DocumentType = "bank_statement" | "invoice";
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "LlmProvider".
  */
-export type LlmProvider = "openai" | "anthropic" | "google" | "openai_compatible" | "openrouter";
+export type LlmProvider = "openai" | "anthropic" | "google" | "cohere" | "openai_compatible" | "openrouter";
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "NodeKind".
@@ -65,7 +65,22 @@ export type NodeKind = "ingest" | "geometry" | "classify" | "extract" | "align" 
  * via the `definition` "BulkAction".
  */
 export type BulkAction = "cancel" | "retry" | "delete" | "approve" | "rerun";
+/**
+ * This interface was referenced by `FIDPContracts`'s JSON-Schema
+ * via the `definition` "DocumentStatus".
+ */
 export type DocumentStatus =
+  | "uploaded"
+  | "queued"
+  | "processing"
+  | "needs_review"
+  | "in_review"
+  | "approved"
+  | "exported"
+  | "failed"
+  | "cancelled";
+export type ProcessingMode = "realtime" | "batch";
+export type DocumentStatus1 =
   | "uploaded"
   | "queued"
   | "processing"
@@ -81,20 +96,6 @@ export type DocumentStatus =
  */
 export type NodeStatus = "pending" | "running" | "succeeded" | "failed" | "skipped" | "waiting_human";
 export type NodeStatus1 = "pending" | "running" | "succeeded" | "failed" | "skipped" | "waiting_human";
-/**
- * This interface was referenced by `FIDPContracts`'s JSON-Schema
- * via the `definition` "DocumentStatus".
- */
-export type DocumentStatus1 =
-  | "uploaded"
-  | "queued"
-  | "processing"
-  | "needs_review"
-  | "in_review"
-  | "approved"
-  | "exported"
-  | "failed"
-  | "cancelled";
 export type DocumentSort = "-uploaded_at" | "uploaded_at" | "-updated_at" | "filename" | "-priority";
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -140,7 +141,13 @@ export type ErrorCode =
  * via the `definition` "ExportFormat".
  */
 export type ExportFormat = "json" | "csv" | "xlsx";
+/**
+ * This interface was referenced by `FIDPContracts`'s JSON-Schema
+ * via the `definition` "ExportProfile".
+ */
+export type ExportProfile = "clean" | "audit";
 export type ExportStatus = "queued" | "running" | "succeeded" | "failed";
+export type ExportProfile1 = "clean" | "audit";
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "ExportStatus".
@@ -160,12 +167,12 @@ export type HitlAction = "approve" | "edit_and_approve" | "rerun" | "reject";
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "JobKind".
  */
-export type JobKind = "process_document" | "export" | "webhook_delivery";
+export type JobKind = "process_document" | "export" | "webhook_delivery" | "batch_submit" | "poll_provider_batch";
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "JobPayload".
  */
-export type JobPayload = ProcessDocumentJob | ExportJob | WebhookDeliveryJob;
+export type JobPayload = ProcessDocumentJob | ExportJob | WebhookDeliveryJob | BatchSubmitJob | PollProviderBatchJob;
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "JobStatus".
@@ -180,6 +187,11 @@ export type WordRegion1 = "other" | "furniture" | "margin" | "table_header" | "t
 export type PipelineEvent =
   RunStatusEvent | NodeEvent | DocumentStatusEvent | ResultUpdatedEvent | ArtifactReadyEvent | HeartbeatEvent;
 export type NodeStatus2 = "pending" | "running" | "succeeded" | "failed" | "skipped" | "waiting_human";
+/**
+ * This interface was referenced by `FIDPContracts`'s JSON-Schema
+ * via the `definition` "ProcessingMode".
+ */
+export type ProcessingMode1 = "realtime" | "batch";
 /**
  * What provider adapters normalize SDK exceptions into.
  *
@@ -208,6 +220,7 @@ export type Role1 = "admin" | "reviewer" | "viewer";
  * via the `definition` "Severity".
  */
 export type Severity1 = "error" | "warning" | "info";
+export type Role2 = "admin" | "reviewer" | "viewer";
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "WebhookEventType".
@@ -671,6 +684,8 @@ export interface ArtifactReadyEvent {
   document_id: string;
   artifact_id: string;
   kind: string;
+  user_id?: string | null;
+  org_id?: string | null;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -686,6 +701,15 @@ export interface AuditEvent {
   };
   created_at: string;
   ip_address?: string | null;
+}
+/**
+ * This interface was referenced by `FIDPContracts`'s JSON-Schema
+ * via the `definition` "BatchSubmitJob".
+ */
+export interface BatchSubmitJob {
+  kind?: "batch_submit";
+  batch_id: string;
+  user_id: string;
 }
 /**
  * Single startup call that hydrates the app.
@@ -714,6 +738,7 @@ export interface UserProfile {
   email?: string | null;
   org_id?: string | null;
   role?: Role;
+  active?: boolean;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -876,6 +901,8 @@ export interface FeatureFlags {
   local_llm?: boolean;
   webhooks?: boolean;
   export_formats?: string[];
+  sovereign_mode?: boolean;
+  allowed_llm_hosts?: string[];
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -927,23 +954,38 @@ export interface DetectedType {
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
- * via the `definition` "DateFormatRules".
+ * via the `definition` "CorrectionHotspot".
  */
-export interface DateFormatRules1 {
-  day_first?: boolean;
-  infer_missing_year?: boolean;
+export interface CorrectionHotspot {
+  pointer_pattern: string;
+  edits: number;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
- * via the `definition` "DocumentDetail".
+ * via the `definition` "DashboardSummary".
  */
-export interface DocumentDetail {
-  record: DocumentRecord;
-  current_run?: RunSummary | null;
-  current_result?: ResultSummary | null;
-  versions?: ResultVersionSummary[];
-  artifacts?: Artifact[];
-  layout?: LayoutManifest | null;
+export interface DashboardSummary {
+  total_documents: number;
+  processed_24h: number;
+  stp_rate: number;
+  pending_review_count: number;
+  failed_count: number;
+  queue_depth: number;
+  worker_heartbeat_age_s?: number | null;
+  status_counts?: StatusCount[];
+  attention_documents?: DocumentRecord[];
+  stage_latencies?: StageLatencyStat[];
+  top_edited_fields?: CorrectionHotspot[];
+  usage_7d: UsageSummary;
+  recent_audit?: AuditEvent[];
+}
+/**
+ * This interface was referenced by `FIDPContracts`'s JSON-Schema
+ * via the `definition` "StatusCount".
+ */
+export interface StatusCount {
+  status: DocumentStatus;
+  count: number;
 }
 /**
  * Operational data only. What the document *says* lives in DocumentInfo (result).
@@ -961,10 +1003,11 @@ export interface DocumentRecord {
   source_artifact_id?: string | null;
   batch_id?: string | null;
   priority?: number;
+  processing_mode?: ProcessingMode;
   page_count?: number | null;
   requested_type?: DocumentType | "auto";
   detected_type?: DetectedType | null;
-  status?: DocumentStatus;
+  status?: DocumentStatus1;
   current_run_id?: string | null;
   current_result_id?: string | null;
   current_result_version?: number | null;
@@ -986,6 +1029,62 @@ export interface ReviewSummary {
   unlinked?: number;
   failed_checks?: number;
   always_review?: number;
+}
+/**
+ * This interface was referenced by `FIDPContracts`'s JSON-Schema
+ * via the `definition` "StageLatencyStat".
+ */
+export interface StageLatencyStat {
+  kind: NodeKind;
+  median_ms: number;
+  p95_ms: number;
+}
+/**
+ * This interface was referenced by `FIDPContracts`'s JSON-Schema
+ * via the `definition` "UsageSummary".
+ */
+export interface UsageSummary {
+  from_day: string;
+  to_day: string;
+  total_calls?: number;
+  total_tokens?: number;
+  total_cost_usd?: number;
+  by_day_model?: UsageRecord[];
+}
+/**
+ * This interface was referenced by `FIDPContracts`'s JSON-Schema
+ * via the `definition` "UsageRecord".
+ */
+export interface UsageRecord {
+  day: string;
+  user_id: string;
+  provider: LlmProvider;
+  model: string;
+  calls?: number;
+  errors?: number;
+  tokens_in?: number;
+  tokens_out?: number;
+  cost_usd?: number;
+}
+/**
+ * This interface was referenced by `FIDPContracts`'s JSON-Schema
+ * via the `definition` "DateFormatRules".
+ */
+export interface DateFormatRules1 {
+  day_first?: boolean;
+  infer_missing_year?: boolean;
+}
+/**
+ * This interface was referenced by `FIDPContracts`'s JSON-Schema
+ * via the `definition` "DocumentDetail".
+ */
+export interface DocumentDetail {
+  record: DocumentRecord;
+  current_run?: RunSummary | null;
+  current_result?: ResultSummary | null;
+  versions?: ResultVersionSummary[];
+  artifacts?: Artifact[];
+  layout?: LayoutManifest | null;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -1107,7 +1206,7 @@ export interface TableSummary {
  * via the `definition` "DocumentListQuery".
  */
 export interface DocumentListQuery {
-  status?: DocumentStatus1[];
+  status?: DocumentStatus[];
   document_type?: DocumentType | null;
   search?: string | null;
   batch_id?: string | null;
@@ -1126,7 +1225,9 @@ export interface DocumentListQuery {
 export interface DocumentStatusEvent {
   type?: "document_status";
   document_id: string;
-  status: DocumentStatus1;
+  status: DocumentStatus;
+  user_id?: string | null;
+  org_id?: string | null;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -1336,6 +1437,7 @@ export interface ExportRecord {
 export interface ExportRequest {
   document_id: string;
   format: ExportFormat;
+  profile?: ExportProfile1;
   result_version?: number | null;
   mapping?: ExportColumnMapping | null;
   include_provenance?: boolean;
@@ -1406,6 +1508,8 @@ export interface FeatureFlags1 {
   local_llm?: boolean;
   webhooks?: boolean;
   export_formats?: string[];
+  sovereign_mode?: boolean;
+  allowed_llm_hosts?: string[];
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -1523,6 +1627,16 @@ export interface WebhookDeliveryJob {
   body: {
     [k: string]: unknown;
   };
+}
+/**
+ * This interface was referenced by `FIDPContracts`'s JSON-Schema
+ * via the `definition` "PollProviderBatchJob".
+ */
+export interface PollProviderBatchJob {
+  kind?: "poll_provider_batch";
+  batch_id: string;
+  provider_batch_id: string;
+  user_id: string;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -1836,6 +1950,8 @@ export interface NodeEvent {
   run_id: string;
   document_id: string;
   node: PipelineNodeState;
+  user_id?: string | null;
+  org_id?: string | null;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -1875,6 +1991,14 @@ export interface PagedRunSummary {
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
+ * via the `definition` "PasswordChangeRequest".
+ */
+export interface PasswordChangeRequest {
+  current_password: string;
+  new_password: string;
+}
+/**
+ * This interface was referenced by `FIDPContracts`'s JSON-Schema
  * via the `definition` "RunStatusEvent".
  */
 export interface RunStatusEvent {
@@ -1882,6 +2006,8 @@ export interface RunStatusEvent {
   run_id: string;
   document_id: string;
   status: NodeStatus;
+  user_id?: string | null;
+  org_id?: string | null;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -1892,6 +2018,8 @@ export interface ResultUpdatedEvent {
   document_id: string;
   result_id: string;
   version: number;
+  user_id?: string | null;
+  org_id?: string | null;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -1937,6 +2065,7 @@ export interface PipelineState {
   run_id: string;
   document_id: string;
   user_id: string;
+  org_id?: string | null;
   config: RunConfigSnapshot;
   source_artifact_id?: string | null;
   classify?: ClassifyOutput | null;
@@ -2135,30 +2264,14 @@ export interface UploadLimits1 {
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
- * via the `definition` "UsageRecord".
+ * via the `definition` "UserCreateRequest".
  */
-export interface UsageRecord {
-  day: string;
-  user_id: string;
-  provider: LlmProvider;
-  model: string;
-  calls?: number;
-  errors?: number;
-  tokens_in?: number;
-  tokens_out?: number;
-  cost_usd?: number;
-}
-/**
- * This interface was referenced by `FIDPContracts`'s JSON-Schema
- * via the `definition` "UsageSummary".
- */
-export interface UsageSummary {
-  from_day: string;
-  to_day: string;
-  total_calls?: number;
-  total_tokens?: number;
-  total_cost_usd?: number;
-  by_day_model?: UsageRecord[];
+export interface UserCreateRequest {
+  display_name: string;
+  email: string;
+  password: string;
+  role?: Role2;
+  org_id?: string | null;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -2169,6 +2282,15 @@ export interface UserSettingsPatch {
   llm?: LlmSelection | null;
   hitl?: HitlPolicy1 | null;
   ui?: UiPreferences1 | null;
+}
+/**
+ * This interface was referenced by `FIDPContracts`'s JSON-Schema
+ * via the `definition` "UserUpdateRequest".
+ */
+export interface UserUpdateRequest {
+  display_name?: string | null;
+  role?: Role1 | null;
+  active?: boolean | null;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema

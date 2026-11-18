@@ -66,6 +66,8 @@ class RunStatusEvent(Contract):
     run_id: str
     document_id: str
     status: NodeStatus
+    user_id: str | None = None
+    org_id: str | None = None
 
 
 class NodeEvent(Contract):
@@ -73,12 +75,16 @@ class NodeEvent(Contract):
     run_id: str
     document_id: str
     node: PipelineNodeState
+    user_id: str | None = None
+    org_id: str | None = None
 
 
 class DocumentStatusEvent(Contract):
     type: Literal["document_status"] = "document_status"
     document_id: str
     status: DocumentStatus
+    user_id: str | None = None
+    org_id: str | None = None
 
 
 class ResultUpdatedEvent(Contract):
@@ -86,6 +92,8 @@ class ResultUpdatedEvent(Contract):
     document_id: str
     result_id: str
     version: int
+    user_id: str | None = None
+    org_id: str | None = None
 
 
 class ArtifactReadyEvent(Contract):
@@ -93,6 +101,8 @@ class ArtifactReadyEvent(Contract):
     document_id: str
     artifact_id: str
     kind: str
+    user_id: str | None = None
+    org_id: str | None = None
 
 
 class HeartbeatEvent(Contract):

@@ -1,13 +1,6 @@
 # File: scripts/export_json_schema.py
 """Export JSON Schemas for the FIDP data models.
 
-Two files are written:
-
-* ``build/contracts.schema.json``  - wire contracts only (``fidp_contracts``). This is the input to
-  json-schema-to-typescript and produces ``apps/web/src/lib/contracts.d.ts``.
-* ``build/all-models.schema.json`` - everything: wire contracts + ``fidp_core`` / ``fidp_eval`` /
-  ``fidp_api`` models + the SQLAlchemy tables. For documentation and tooling, not for the frontend.
-
 Usage (from the repo root)::
 
     uv run python scripts/export_json_schema.py                       # write both files

@@ -19,6 +19,7 @@ export const BatchUploadModal: React.FC<BatchUploadModalProps> = ({
 }) => {
   const [items, setItems] = useState<Array<{ file: File; state: UploadItem }>>([])
   const [requestedType, setRequestedType] = useState<'auto' | 'bank_statement' | 'invoice'>('auto')
+  const [processingMode, setProcessingMode] = useState<'realtime' | 'batch'>('realtime')
   const [priority, setPriority] = useState<number>(0)
   const [isUploading, setIsUploading] = useState<boolean>(false)
   const [errorBanner, setErrorBanner] = useState<string | null>(null)
@@ -30,8 +31,6 @@ export const BatchUploadModal: React.FC<BatchUploadModalProps> = ({
   const addFiles = (selectedFiles: FileList | File[]) => {
     setErrorBanner(null)
     const fileArray = Array.from(selectedFiles)
-
-    // Validate using Zod schema
     const validationFiles = fileArray.map((f) => ({
       name: f.name,
       size: f.size,
@@ -74,15 +73,14 @@ export const BatchUploadModal: React.FC<BatchUploadModalProps> = ({
       const current = items[i]!
       if (current.state.status === 'done') continue
 
-      // Update item status to uploading
       setItems((prev) =>
         prev.map((it, idx) =>
-          idx === i ? { ...it, state: { ...it.state, status: 'uploading', progress: 50 } } : it
-        )
+          idx === i ? { ...it, state: { ...it.state, status: 'uploading', progress: 50 } } : it,
+        ),
       )
 
       try {
-        const doc = await uploadDocument(current.file, requestedType, priority)
+        const doc = await uploadDocument(current.file, requestedType, priority, processingMode)
         setItems((prev) =>
           prev.map((it, idx) =>
             idx === i
@@ -95,24 +93,18 @@ export const BatchUploadModal: React.FC<BatchUploadModalProps> = ({
                     documentId: doc.document_id,
                   },
                 }
-              : it
-          )
+              : it,
+          ),
         )
       } catch (err) {
         hasErrors = true
+        setErrorBanner((err as Error).message)
         setItems((prev) =>
           prev.map((it, idx) =>
             idx === i
-              ? {
-                  ...it,
-                  state: {
-                    ...it.state,
-                    status: 'error',
-                    error: (err as Error).message,
-                  },
-                }
-              : it
-          )
+              ? { ...it, state: { ...it.state, status: 'error', error: (err as Error).message } }
+              : it,
+          ),
         )
       }
     }
@@ -123,7 +115,6 @@ export const BatchUploadModal: React.FC<BatchUploadModalProps> = ({
       onClose()
     }
   }
-
 
   return (
     <div className="upload-modal-overlay">
@@ -137,7 +128,6 @@ export const BatchUploadModal: React.FC<BatchUploadModalProps> = ({
 
         {errorBanner && <div className="error-banner">{errorBanner}</div>}
 
-        {/* Dropzone Area */}
         <div
           className={`dropzone-area ${isDragActive ? 'drag-active' : ''}`}
           onClick={() => fileInputRef.current?.click()}
@@ -163,14 +153,16 @@ export const BatchUploadModal: React.FC<BatchUploadModalProps> = ({
             }}
           />
           <div className="dropzone-prompt">
-            <p>Drag & drop PDF files here, or <b>browse</b></p>
+            <p>
+              Drag &amp; drop PDF files here, or <b>browse</b>
+            </p>
             <span className="dropzone-limits">
-              Max {limits.max_batch} files &middot; Up to {Math.round((limits.max_size_bytes || 25000000) / 1024 / 1024)}MB each
+              Max {limits.max_batch} files &middot; Up to{' '}
+              {Math.round((limits.max_size_bytes || 25000000) / 1024 / 1024)}MB each
             </span>
           </div>
         </div>
 
-        {/* Selected File Progress List */}
         {items.length > 0 && (
           <div className="upload-file-list">
             {items.map(({ state }) => (
@@ -178,23 +170,45 @@ export const BatchUploadModal: React.FC<BatchUploadModalProps> = ({
                 <div className="upload-file-info">
                   <span className="file-name">{state.name}</span>
                   <span className={`upload-status status-${state.status}`}>
-                    {state.status === 'uploading'
-                      ? `${state.progress}%`
-                      : state.status}
+                    {state.status === 'uploading' ? `${state.progress}%` : state.status}
                   </span>
                 </div>
                 <div className="upload-progress-bar">
-                  <div
-                    className="upload-progress-fill"
-                    style={{ width: `${state.progress}%` }}
-                  />
+                  <div className="upload-progress-fill" style={{ width: `${state.progress}%` }} />
                 </div>
               </div>
             ))}
           </div>
         )}
 
-        {/* Ingestion Controls */}
+        <div className="upload-form-options" style={{ gridTemplateColumns: '1fr' }}>
+          <div className="upload-option">
+            <label>Intake Processing Mode</label>
+            <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+              <button
+                type="button"
+                className={`fmt-card ${processingMode === 'realtime' ? 'on fmt-blue' : ''}`}
+                disabled={isUploading}
+                onClick={() => setProcessingMode('realtime')}
+              >
+                <div className="fmt-name">Standard Intake (Immediate)</div>
+                <div className="fmt-desc">Real-time extraction via active provider.</div>
+              </button>
+              <button
+                type="button"
+                className={`fmt-card ${processingMode === 'batch' ? 'on fmt-brass' : ''}`}
+                disabled={isUploading}
+                onClick={() => setProcessingMode('batch')}
+              >
+                <div className="fmt-name">Bulk Import (Batch API · 50% Off)</div>
+                <div className="fmt-desc">
+                  Processed asynchronously; results appear in queue once provider batch settles.
+                </div>
+              </button>
+            </div>
+          </div>
+        </div>
+
         <div className="upload-form-options">
           <div className="upload-option">
             <label htmlFor="doctype-select">Document Type</label>
@@ -202,7 +216,9 @@ export const BatchUploadModal: React.FC<BatchUploadModalProps> = ({
               id="doctype-select"
               data-testid="requested-type-select"
               value={requestedType}
-              onChange={(e) => setRequestedType(e.target.value as any)}
+              onChange={(e) =>
+                setRequestedType(e.target.value as 'auto' | 'bank_statement' | 'invoice')
+              }
               disabled={isUploading}
             >
               <option value="auto">Auto-Detect</option>

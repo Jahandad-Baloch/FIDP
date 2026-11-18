@@ -14,6 +14,7 @@ import { useDraftStore } from '../../lib/stores/draftStore'
 import { ConflictModal } from '../dialogs/ConflictModal'
 import { ExportModal } from '../dialogs/ExportModal'
 import { ReasoningModal } from '../dialogs/ReasoningModal'
+import { useAuthStore } from '../../lib/stores/authStore'
 import './review.css'
 
 interface HitlToolbarProps {
@@ -47,9 +48,13 @@ export const HitlToolbar: React.FC<HitlToolbarProps> = ({
   const [isExportOpen, setIsExportOpen] = useState(false)
   const menuRef = useRef<HTMLDivElement | null>(null)
 
+
+  const authUser = useAuthStore((s) => s.user)
+  const activeUserId = authUser?.user_id ?? 'usr_admin_default'
+  const isViewer = authUser?.role === 'viewer'
   const isApproved = record.status === 'approved'
-  const canApprove = !!currentRunId && !isApproved && record.status !== 'cancelled'
-  const canSave = dirty && jsonValid && !busy
+  const canApprove = !!currentRunId && !isApproved && record.status !== 'cancelled' && !isViewer
+  const canSave = dirty && jsonValid && !busy && !isViewer
   const docType = record.detected_type?.type ?? (record.requested_type !== 'auto' ? record.requested_type : null)
 
   useEffect(() => {
@@ -165,7 +170,7 @@ export const HitlToolbar: React.FC<HitlToolbarProps> = ({
       }
       await resumeRun(currentRunId!, {
         action,
-        user_id: 'usr_current',
+        user_id: activeUserId,
         result_version: action === 'edit_and_approve' ? version : undefined,
       })
       toast.success('Document approved', `${record.filename} cleared the review gate.`)
@@ -222,7 +227,7 @@ export const HitlToolbar: React.FC<HitlToolbarProps> = ({
     if (!currentRunId || !rejectComment.trim() || busy) return
     setBusy('reject')
     try {
-      await resumeRun(currentRunId, { action: 'reject', user_id: 'usr_current', comment: rejectComment })
+      await resumeRun(currentRunId, { action: 'reject', user_id: activeUserId, comment: rejectComment })
       setRejectOpen(false)
       setRejectComment('')
       toast.info('Document rejected', 'The rejection reason was recorded in the audit log.')
@@ -238,7 +243,7 @@ export const HitlToolbar: React.FC<HitlToolbarProps> = ({
     if (!currentRunId || busy) return
     setBusy('rerun')
     try {
-      await resumeRun(currentRunId, { action: 'rerun', user_id: 'usr_current' })
+      await resumeRun(currentRunId, { action: 'rerun', user_id: activeUserId })
       setRerunOpen(false)
       toast.info('Extraction restarted', 'A fresh pipeline run has been queued.')
       onRefresh()
@@ -317,13 +322,20 @@ export const HitlToolbar: React.FC<HitlToolbarProps> = ({
           </button>
           {menuOpen && (
             <div className="menu-pop" role="menu">
-              <button type="button" role="menuitem" onClick={() => { setMenuOpen(false); setRerunOpen(true) }} disabled={!currentRunId}>
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => { setMenuOpen(false); setRerunOpen(true) }}
+                disabled={!currentRunId || isViewer}
+              >
                 <RotateCw width={13} height={13} /> Rerun extraction
               </button>
               <button
-                type="button" role="menuitem" className="menu-danger"
+                type="button"
+                role="menuitem"
+                className="menu-danger"
                 onClick={() => { setMenuOpen(false); setRejectOpen(true) }}
-                disabled={!currentRunId || isApproved || record.status === 'cancelled'}
+                disabled={!currentRunId || isApproved || record.status === 'cancelled' || isViewer}
               >
                 <XCircle width={13} height={13} /> Reject document…
               </button>

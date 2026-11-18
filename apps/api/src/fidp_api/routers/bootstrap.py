@@ -25,6 +25,7 @@ from sqlalchemy.orm import Session
 
 from ..db.models import CredentialRow, UserRow, UserSettingsRow
 from ..dependencies import get_current_user_id, get_db
+from ..settings import get_settings
 
 router = APIRouter(prefix="/api/v1/bootstrap", tags=["bootstrap"])
 
@@ -87,6 +88,42 @@ DEFAULT_MODELS: list[ModelCatalogEntry] = [
         input_cost_per_mtok=3.00,
         output_cost_per_mtok=15.00,
         cached_input_cost_per_mtok=0.30,
+    ),
+    ModelCatalogEntry(
+        provider=LlmProvider.COHERE,
+        model="command-a-03-2025",
+        display_name="Cohere Command A (256K)",
+        supports_structured_output=True,
+        supports_native_pdf=False,
+        local=False,
+        max_context_tokens=256000,
+    ),
+    ModelCatalogEntry(
+        provider=LlmProvider.COHERE,
+        model="command-a-plus-05-2026",
+        display_name="Cohere Command A+ (MoE Reasoning & Vision)",
+        supports_structured_output=True,
+        supports_native_pdf=False,
+        local=False,
+        max_context_tokens=128000,
+    ),
+    ModelCatalogEntry(
+        provider=LlmProvider.COHERE,
+        model="command-a-reasoning-08-2025",
+        display_name="Cohere Command A Reasoning (256K)",
+        supports_structured_output=True,
+        supports_native_pdf=False,
+        local=False,
+        max_context_tokens=256000,
+    ),
+    ModelCatalogEntry(
+        provider=LlmProvider.COHERE,
+        model="command-r7b-12-2024",
+        display_name="Cohere Command R7B (Fast)",
+        supports_structured_output=True,
+        supports_native_pdf=False,
+        local=False,
+        max_context_tokens=128000,
     ),
 ]
 
@@ -183,6 +220,8 @@ def get_bootstrap(
         build_descriptor(DocumentType.INVOICE),
     ]
 
+    app_settings = get_settings()
+
     return BootstrapResponse(
         version="0.1.0",
         user=user_profile,
@@ -192,5 +231,9 @@ def get_bootstrap(
         models=DEFAULT_MODELS,
         pipelines=list(DEFAULT_PIPELINES.values()),
         upload_limits=UploadLimits(),
-        features=FeatureFlags(),
+        features=FeatureFlags(
+            auth_mode=app_settings.auth_mode,
+            sovereign_mode=app_settings.sovereign_mode,
+            allowed_llm_hosts=app_settings.allowed_llm_hosts if app_settings.sovereign_mode else [],
+        ),
     )

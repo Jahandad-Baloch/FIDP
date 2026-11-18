@@ -29,9 +29,50 @@ from sqlalchemy import select
 from fidp_api.providers.base import ProviderCallError
 
 from .db.models import CredentialRow
-from .settings import get_settings
+from .settings import DEV_DEFAULT_MASTER_KEY, get_settings
 
-DEV_DEFAULT_MASTER_KEY = "dGhpcy1pcy1hLXNlY3VyZS0zMi1ieXRlLWtleS0xMjM0NTY="
+_SCRYPT_N = 16384
+_SCRYPT_R = 8
+_SCRYPT_P = 1
+_SCRYPT_DKLEN = 32
+
+
+def hash_password(password: str) -> str:
+    """Hash a plaintext password using stdlib scrypt with a 16-byte random salt."""
+    salt = secrets.token_bytes(16)
+    digest = hashlib.scrypt(
+        password.encode("utf-8"),
+        salt=salt,
+        n=_SCRYPT_N,
+        r=_SCRYPT_R,
+        p=_SCRYPT_P,
+        dklen=_SCRYPT_DKLEN,
+    )
+    salt_b64 = base64.b64encode(salt).decode("ascii")
+    hash_b64 = base64.b64encode(digest).decode("ascii")
+    return f"scrypt${salt_b64}${hash_b64}"
+
+
+def verify_password(password: str, stored_hash: str) -> bool:
+    """Constant-time verification against a stored scrypt$salt$hash string."""
+    try:
+        scheme, salt_b64, hash_b64 = stored_hash.split("$", 2)
+        if scheme != "scrypt":
+            return False
+        salt = base64.b64decode(salt_b64.encode("ascii"))
+        expected = base64.b64decode(hash_b64.encode("ascii"))
+    except Exception:
+        return False
+
+    actual = hashlib.scrypt(
+        password.encode("utf-8"),
+        salt=salt,
+        n=_SCRYPT_N,
+        r=_SCRYPT_R,
+        p=_SCRYPT_P,
+        dklen=len(expected),
+    )
+    return hmac.compare_digest(actual, expected)
 
 
 def generate_master_key() -> str:
@@ -47,11 +88,16 @@ def generate_webhook_secret() -> str:
 class CredentialVault:
     def __init__(self, master_key: SecretStr | str | None = None) -> None:
         if master_key is None:
-            settings_key = get_settings().master_key
+            app_settings = get_settings()
+            settings_key = app_settings.master_key
             if settings_key is not None:
                 key_str = settings_key.get_secret_value()
             else:
                 key_str = os.environ.get("FIDP_MASTER_KEY", DEV_DEFAULT_MASTER_KEY)
+            if app_settings.auth_mode == "token" and key_str == DEV_DEFAULT_MASTER_KEY:
+                raise ValueError(
+                    "Refusing to initialize CredentialVault with DEV_DEFAULT_MASTER_KEY in token mode."
+                )
         elif isinstance(master_key, SecretStr):
             key_str = master_key.get_secret_value()
         else:
@@ -109,15 +155,26 @@ def resolve_api_key(
     credential_id: str | None,
     user_id: str,
     expected_provider: LlmProvider | str | None = None,
+    org_id: str | None = None,
 ) -> SecretStr | None:
     if not credential_id:
         return None
 
+    from sqlalchemy import and_, or_
+
+    tenant_cond = (
+        or_(
+            CredentialRow.org_id == org_id,
+            and_(CredentialRow.org_id.is_(None), CredentialRow.user_id == user_id),
+        )
+        if org_id is not None
+        else and_(CredentialRow.org_id.is_(None), CredentialRow.user_id == user_id)
+    )
     row = (
         session.execute(
             select(CredentialRow).where(
                 CredentialRow.credential_id == credential_id,
-                CredentialRow.user_id == user_id,
+                tenant_cond,
                 CredentialRow.status == "active",
             )
         )

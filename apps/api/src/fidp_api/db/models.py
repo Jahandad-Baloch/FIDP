@@ -21,13 +21,22 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from .base import Base, JSONType, UtcDateTime
 
 
+class WorkerHeartbeatRow(Base):
+    __tablename__ = "worker_heartbeats"
+    worker_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    last_seen_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    active_job_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+
+
 class UserRow(Base):
     __tablename__ = "users"
     user_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     display_name: Mapped[str] = mapped_column(String(200))
     email: Mapped[str | None] = mapped_column(String(320), nullable=True, unique=True)
-    org_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    org_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     role: Mapped[str] = mapped_column(String(16), default="admin")
+    password_hash: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    active: Mapped[bool] = mapped_column(Boolean, default=True)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime)
 
 
@@ -45,6 +54,7 @@ class CredentialRow(Base):
     __tablename__ = "provider_credentials"
     credential_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.user_id"), index=True)
+    org_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     provider: Mapped[str] = mapped_column(String(32))
     label: Mapped[str] = mapped_column(String(200))
     encrypted_key: Mapped[str] = mapped_column(Text)  # Fernet token
@@ -57,6 +67,7 @@ class DocumentRow(Base):
     __tablename__ = "documents"
     document_id: Mapped[str] = mapped_column(String(64), primary_key=True)
     user_id: Mapped[str] = mapped_column(ForeignKey("users.user_id"))
+    org_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
     filename: Mapped[str] = mapped_column(String(500))
     size_bytes: Mapped[int] = mapped_column(BigInteger)
     sha256: Mapped[str] = mapped_column(String(64))
@@ -64,6 +75,7 @@ class DocumentRow(Base):
     source_artifact_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     batch_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
     priority: Mapped[int] = mapped_column(Integer, default=0)
+    processing_mode: Mapped[str] = mapped_column(String(16), default="realtime")
     page_count: Mapped[int | None] = mapped_column(Integer, nullable=True)
     requested_type: Mapped[str] = mapped_column(String(32), default="auto")
     detected_type: Mapped[dict | None] = mapped_column(JSONType, nullable=True)
@@ -187,6 +199,24 @@ class JobRow(Base):
     created_at: Mapped[datetime] = mapped_column(UtcDateTime)
     updated_at: Mapped[datetime] = mapped_column(UtcDateTime)
     __table_args__ = (Index("ix_jobs_claim", "status", "priority", "run_after", "created_at"),)
+
+
+class ProviderBatchRow(Base):
+    __tablename__ = "provider_batches"
+    batch_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.user_id"), index=True)
+    org_id: Mapped[str | None] = mapped_column(String(64), nullable=True, index=True)
+    provider: Mapped[str] = mapped_column(String(32))
+    model: Mapped[str] = mapped_column(String(100))
+    provider_batch_id: Mapped[str | None] = mapped_column(String(128), nullable=True)
+    status: Mapped[str] = mapped_column(String(24), default="collecting")
+    document_runs: Mapped[list] = mapped_column(JSONType, default=list)
+    input_artifact_uri: Mapped[str | None] = mapped_column(Text, nullable=True)
+    output_artifact_uri: Mapped[str | None] = mapped_column(Text, nullable=True)
+    error: Mapped[dict | None] = mapped_column(JSONType, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    updated_at: Mapped[datetime] = mapped_column(UtcDateTime)
+    finished_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
 
 
 class LlmCallRow(Base):

@@ -4,7 +4,7 @@
 import { z } from 'zod'
 import type { UploadLimits } from './contracts'
 
-const PROVIDERS = ['openai', 'anthropic', 'google', 'openai_compatible', 'openrouter'] as const
+const PROVIDERS = ['openai', 'anthropic', 'google', 'cohere', 'openai_compatible', 'openrouter'] as const
 export const REASONING_EFFORTS = ['none', 'low', 'medium', 'high', 'xhigh', 'max'] as const
 export const DOC_TYPE_CHOICES = ['auto', 'bank_statement', 'invoice'] as const
 export const EVENT_TYPES = ['document.needs_review', 'document.approved', 'document.failed', 'export.ready'] as const
@@ -77,11 +77,14 @@ export const webhookFormSchema = z.object({
 
 export const exportFormSchema = z.object({
   format: z.enum(['json', 'csv', 'xlsx']),
+  profile: z.enum(['clean', 'audit']).default('clean'),
   result_version: z.number().int().positive().nullable(),
   include_provenance: z.boolean(),
 }).superRefine((v, ctx) => {
   if (v.include_provenance && v.format !== 'json')
     ctx.addIssue({ code: 'custom', path: ['include_provenance'], message: 'Provenance can only be embedded in JSON exports' })
+  if (v.include_provenance && v.profile !== 'audit')
+    ctx.addIssue({ code: 'custom', path: ['include_provenance'], message: 'Provenance is only available in Audit Archive profile' })
 })
 
 /** Upload form. Limits come from BootstrapResponse.upload_limits

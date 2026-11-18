@@ -1,28 +1,37 @@
 // apps/web/src/components/settings/SettingsPage.tsx
-
-import React, { useEffect, useState, useCallback } from 'react'
-import { Cpu, Key, ShieldCheck } from 'lucide-react'
+import React, { useEffect, useState, useCallback, useMemo } from 'react'
+import { Cpu, Key, ShieldCheck, Users } from 'lucide-react'
 import { getBootstrap } from '../../lib/api'
 import type { BootstrapResponse } from '../../lib/contracts'
+import { useAuthStore } from '../../lib/stores/authStore'
 import { CredentialsManager } from './CredentialsManager'
 import { HitlPolicyForm } from './HitlPolicyForm'
 import { ModelSettingsForm } from './ModelSettingsForm'
+import { UsersManager } from './UsersManager'
 import './settings.css'
 
-type SettingsTab = 'credentials' | 'models' | 'hitl'
-
-const TABS: Array<{ id: SettingsTab; label: string; icon: React.ReactNode }> = [
-  { id: 'credentials', label: 'Credentials Vault', icon: <Key width={14} height={14} /> },
-  { id: 'models', label: 'Inference & Models', icon: <Cpu width={14} height={14} /> },
-  { id: 'hitl', label: 'Review Policy (HITL)', icon: <ShieldCheck width={14} height={14} /> },
-]
+type SettingsTab = 'credentials' | 'models' | 'hitl' | 'users'
 
 export const SettingsPage: React.FC = () => {
   const [bootstrap, setBootstrap] = useState<BootstrapResponse | null>(null)
   const [loading, setLoading] = useState(true)
+  const setUser = useAuthStore((s) => s.setUser)
+  const isAdmin = (bootstrap?.user.role ?? 'admin') === 'admin'
+
+  const tabs = useMemo(() => {
+    const all: Array<{ id: SettingsTab; label: string; icon: React.ReactNode; adminOnly?: boolean }> = [
+      { id: 'credentials', label: 'Credentials Vault', icon: <Key width={14} height={14} />, adminOnly: true },
+      { id: 'models', label: 'Inference & Models', icon: <Cpu width={14} height={14} /> },
+      { id: 'hitl', label: 'Review Policy (HITL)', icon: <ShieldCheck width={14} height={14} /> },
+      { id: 'users', label: 'Users & Roles', icon: <Users width={14} height={14} />, adminOnly: true },
+    ]
+    return isAdmin ? all : all.filter((t) => !t.adminOnly)
+  }, [isAdmin])
+
   const [activeTab, setActiveTab] = useState<SettingsTab>(() => {
     const tab = new URLSearchParams(window.location.search).get('tab')
-    return tab === 'models' || tab === 'hitl' || tab === 'credentials' ? tab : 'credentials'
+    if (tab === 'models' || tab === 'hitl' || tab === 'credentials' || tab === 'users') return tab
+    return 'credentials'
   })
 
   const selectTab = (tab: SettingsTab) => {
@@ -35,15 +44,23 @@ export const SettingsPage: React.FC = () => {
   const loadData = useCallback(async (isInitial = false) => {
     try {
       if (isInitial) setLoading(true)
-      setBootstrap(await getBootstrap())
+      const boot = await getBootstrap()
+      setBootstrap(boot)
+      setUser(boot.user, Boolean(boot.features?.sovereign_mode))
     } catch (err) {
       console.error('Failed to load settings:', err)
     } finally {
       if (isInitial) setLoading(false)
     }
-  }, [])
+  }, [setUser])
 
   useEffect(() => { loadData(true) }, [loadData])
+
+  useEffect(() => {
+    if (bootstrap && !isAdmin && (activeTab === 'credentials' || activeTab === 'users')) {
+      setActiveTab('models')
+    }
+  }, [bootstrap, isAdmin, activeTab])
 
   if (loading) {
     return <div className="state-screen"><span className="spinner spinner-lg" /><span>Loading system configuration…</span></div>
@@ -65,8 +82,14 @@ export const SettingsPage: React.FC = () => {
           <p>Configure model endpoints, manage encrypted API keys, and define human-in-the-loop triage policies.</p>
         </div>
 
+        {!isAdmin && (
+          <div className="error-banner" style={{ background: 'var(--amber-dim)', borderColor: 'rgba(227,168,62,0.4)', color: 'var(--brass-hi)' }}>
+            <span>Signed in as <b>{bootstrap.user.role}</b>. Global LLM and HITL policy changes require an administrator.</span>
+          </div>
+        )}
+
         <div className="settings-tabs" role="tablist" aria-label="Settings sections">
-          {TABS.map((t) => (
+          {tabs.map((t) => (
             <button
               key={t.id}
               type="button"
@@ -81,7 +104,7 @@ export const SettingsPage: React.FC = () => {
         </div>
 
         <div className="settings-content" role="tabpanel">
-          {activeTab === 'credentials' && (
+          {activeTab === 'credentials' && isAdmin && (
             <CredentialsManager credentials={bootstrap.credentials || []} onRefresh={() => loadData(false)} />
           )}
           {activeTab === 'models' && (
@@ -95,6 +118,7 @@ export const SettingsPage: React.FC = () => {
           {activeTab === 'hitl' && (
             <HitlPolicyForm settings={bootstrap.settings} onRefresh={() => loadData(false)} />
           )}
+          {activeTab === 'users' && isAdmin && <UsersManager />}
         </div>
       </div>
     </div>

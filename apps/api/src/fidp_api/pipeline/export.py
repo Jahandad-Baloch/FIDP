@@ -16,11 +16,37 @@ from fidp_contracts.doctypes.base import DocumentType
 from fidp_contracts.doctypes.export import (
     ExportColumnMapping,
     ExportFormat,
+    ExportProfile,
     ExportSheet,
 )
 from fidp_contracts.results import ExtractionResult
 from fidp_core.doctypes.exports import DEFAULT_EXPORT_MAPPINGS
 from fidp_core.pointers import get_ptr
+
+_CLEAN_KEYS = (
+    "document_id",
+    "document_type",
+    "schema_version",
+    "version",
+    "document_info",
+    "extraction",
+)
+
+_INTERNAL_ENVELOPE_KEYS = frozenset(
+    {
+        "result_id",
+        "run_id",
+        "parent_version",
+        "created_at",
+        "created_by",
+        "field_meta",
+        "node_ids",
+        "corrections",
+        "approval",
+        "validation",
+        "provenance",
+    }
+)
 
 # Standard library feature check (Pylance safe, no try/except binding ambiguity)
 HAS_OPENPYXL: bool = importlib.util.find_spec("openpyxl") is not None
@@ -71,15 +97,39 @@ def extract_sheet_rows(
     return headers, rows
 
 
+def _json_default(obj: Any) -> Any:
+    if isinstance(obj, Decimal):
+        # Preserve exact monetary precision consistent with BankStatementExtraction/InvoiceExtraction
+        return str(obj)
+    if isinstance(obj, datetime | date):
+        return obj.isoformat()
+    raise TypeError(f"Object of type {type(obj).__name__} is not JSON serializable")
+
+
 def generate_json_export(
-    result: ExtractionResult | dict[str, Any], include_provenance: bool = False
+    result: ExtractionResult | dict[str, Any],
+    profile: ExportProfile = ExportProfile.CLEAN,
+    include_provenance: bool = False,
 ) -> bytes:
-    """Serialize extraction result to JSON, optionally embedding provenance spans."""
-    res_dict = result.model_dump(mode="json") if isinstance(result, ExtractionResult) else result
+    """Serialize extraction result to JSON using either CLEAN (ERP) or AUDIT (compliance) profile."""
+    res_dict = (
+        result.model_dump(mode="json") if isinstance(result, ExtractionResult) else dict(result)
+    )
+
+    if profile == ExportProfile.CLEAN:
+        payload = {k: res_dict[k] for k in _CLEAN_KEYS if k in res_dict}
+        # Guarantee zero internal metadata keys leak into clean ERP payloads
+        for k in _INTERNAL_ENVELOPE_KEYS:
+            payload.pop(k, None)
+        return json.dumps(payload, indent=2, ensure_ascii=False, default=_json_default).encode(
+            "utf-8"
+        )
+
+    # ExportProfile.AUDIT: full ExtractionResult envelope; strip provenance unless requested
     if not include_provenance and "provenance" in res_dict:
         res_dict = {k: v for k, v in res_dict.items() if k != "provenance"}
 
-    return json.dumps(res_dict, indent=2, ensure_ascii=False).encode("utf-8")
+    return json.dumps(res_dict, indent=2, ensure_ascii=False, default=_json_default).encode("utf-8")
 
 
 def generate_csv_export(data: dict[str, Any], mapping: ExportColumnMapping) -> bytes:
@@ -255,6 +305,7 @@ def export_document_result(
     fmt: ExportFormat,
     mapping: ExportColumnMapping | None = None,
     include_provenance: bool = False,
+    profile: ExportProfile = ExportProfile.CLEAN,
 ) -> tuple[bytes, str, str]:
     """Execute complete export pipeline.
 
@@ -265,7 +316,7 @@ def export_document_result(
 
     if fmt == ExportFormat.JSON:
         return (
-            generate_json_export(result, include_provenance=include_provenance),
+            generate_json_export(result, profile=profile, include_provenance=include_provenance),
             "application/json",
             "json",
         )

@@ -96,6 +96,7 @@ class PipelineState(Contract):
     run_id: str
     document_id: str
     user_id: str
+    org_id: str | None = None
     config: RunConfigSnapshot
     source_artifact_id: str | None = None
     classify: ClassifyOutput | None = None

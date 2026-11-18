@@ -18,6 +18,7 @@ import { MonacoJsonEditor } from '../editor/MonacoJsonEditor'
 import { ReviewQueueSidebar } from '../review/ReviewQueueSidebar'
 import { HitlToolbar } from '../review/HitlToolbar'
 import { WorkspaceHistory } from './WorkspaceHistory'
+import { useAuthStore } from '../../lib/stores/authStore'
 import './workspace.css'
 
 export type WorkspaceTab = 'document' | 'graph' | 'history'
@@ -45,12 +46,16 @@ const FALLBACK_POLICY: HitlPolicy = {
   auto_approve_when_clean: false,
 }
 
+
+
 const pretty = (result: AnyResult): string =>
   JSON.stringify(result.extraction ?? {}, null, 2)
 
 export const DocumentWorkspace: React.FC<DocumentWorkspaceProps> = ({
   documentId, tab, onNavigate,
 }) => {
+  const authUser = useAuthStore((s) => s.user)
+  const isViewer = authUser?.role === 'viewer'
   const [docDetail, setDocDetail] = useState<DocumentDetail | null>(null)
   const [result, setResult] = useState<AnyResult | null>(null)
   const [resultError, setResultError] = useState<string | null>(null)
@@ -217,7 +222,7 @@ export const DocumentWorkspace: React.FC<DocumentWorkspaceProps> = ({
 
   // Live updates: result / status / artifact events for this document.
   useEffect(() => {
-    const sse = new EventSource('/api/v1/runs/events')
+    const sse = new EventSource('/api/v1/runs/events', { withCredentials: true })
     sse.onmessage = (e) => {
       try {
         const event = JSON.parse(e.data)?.event
@@ -296,10 +301,13 @@ export const DocumentWorkspace: React.FC<DocumentWorkspaceProps> = ({
 
   const handleRetry = async () => {
     const runId = docDetail?.current_run?.run_id
-    if (!runId || rerunning) return
+    if (!runId || rerunning || isViewer) return
     setRerunning(true)
     try {
-      await resumeRun(runId, { action: 'rerun', user_id: 'usr_current' })
+      await resumeRun(runId, {
+        action: 'rerun',
+        user_id: authUser?.user_id ?? 'usr_admin_default',
+      })
       toast.info('Extraction restarted', 'A new pipeline run has been queued.')
       loadData()
     } catch (err) {
@@ -384,6 +392,7 @@ export const DocumentWorkspace: React.FC<DocumentWorkspaceProps> = ({
       </div>
       {result ? (
         <MonacoJsonEditor
+          readOnly={isViewer}
           value={editorText}
           result={result}
           onChange={(next) => {
@@ -489,7 +498,13 @@ export const DocumentWorkspace: React.FC<DocumentWorkspaceProps> = ({
         <div className="ws-errorbar">
           <AlertCircle width={14} height={14} />
           <span><b>Pipeline error [{record.error.code}]:</b> {record.error.message}</span>
-          <button type="button" className="btn btn-xs btn-danger" onClick={handleRetry} disabled={rerunning}>
+          <button
+            type="button"
+            className="btn btn-xs btn-danger"
+            onClick={handleRetry}
+            disabled={rerunning || isViewer}
+            title={isViewer ? 'Viewer role cannot retry extractions' : undefined}
+          >
             {rerunning ? <span className="spinner" /> : <RotateCw width={12} height={12} />} Retry extraction
           </button>
         </div>

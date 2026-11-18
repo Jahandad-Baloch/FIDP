@@ -1,20 +1,27 @@
 // apps/web/src/App.tsx
-
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { LoginPage } from './components/auth/LoginPage'
+import { DashboardPage } from './components/dashboard/DashboardPage'
 import { AppShell } from './components/layout/AppShell'
 import { Toaster } from './components/layout/Toaster'
 import { DocumentQueueTable } from './components/queue/DocumentQueueTable'
 import { SettingsPage } from './components/settings/SettingsPage'
 import { DocumentWorkspace, type WorkspaceTab } from './components/workspace/DocumentWorkspace'
+import { getBootstrap } from './lib/api'
+import { useAuthStore } from './lib/stores/authStore'
 
 type Route =
+  | { name: 'dashboard' }
   | { name: 'queue' }
   | { name: 'settings' }
   | { name: 'workspace'; documentId: string; tab: WorkspaceTab }
 
 function parseRoute(path: string): Route {
-  if (path.startsWith('/settings')) return { name: 'settings' }
-  const m = path.match(/^\/documents\/([^/?#]+)(?:\/(graph|history))?/)
+  const clean = path.split('?')[0] || '/'
+  if (clean === '/' || clean === '') return { name: 'dashboard' }
+  if (clean.startsWith('/queue')) return { name: 'queue' }
+  if (clean.startsWith('/settings')) return { name: 'settings' }
+  const m = clean.match(/^\/documents\/([^/?#]+)(?:\/(graph|history))?/)
   if (m) {
     return {
       name: 'workspace',
@@ -22,13 +29,33 @@ function parseRoute(path: string): Route {
       tab: m[2] === 'graph' ? 'graph' : m[2] === 'history' ? 'history' : 'document',
     }
   }
-  return { name: 'queue' }
+  return { name: 'dashboard' }
 }
 
 export default function App() {
   const [path, setPath] = useState(window.location.pathname + window.location.search)
   const [navCollapsed, setNavCollapsed] = useState(false)
+  const [bootLoading, setBootLoading] = useState(true)
   const prevRouteName = useRef<string | null>(null)
+
+  const authRequired = useAuthStore((s) => s.authRequired)
+  const setUser = useAuthStore((s) => s.setUser)
+
+  const hydrateAuth = useCallback(async () => {
+    setBootLoading(true)
+    try {
+      const boot = await getBootstrap()
+      setUser(boot.user, Boolean(boot.features?.sovereign_mode))
+    } catch {
+      // 401 is handled inside apiFetch -> setAuthRequired(true)
+    } finally {
+      setBootLoading(false)
+    }
+  }, [setUser])
+
+  useEffect(() => {
+    hydrateAuth()
+  }, [hydrateAuth])
 
   const navigate = useCallback((to: string) => {
     if (window.location.pathname + window.location.search !== to) {
@@ -50,15 +77,30 @@ export default function App() {
     if (activeDocumentId) localStorage.setItem('fidp_last_doc_id', activeDocumentId)
   }, [activeDocumentId])
 
-  // Entering the workspace from outside auto-collapses the navigation rail.
-  // It then only changes when the user toggles it — tab switches inside the
-  // workspace never re-collapse it.
   useEffect(() => {
     if (route.name === 'workspace' && prevRouteName.current !== 'workspace') {
       setNavCollapsed(true)
     }
     prevRouteName.current = route.name
   }, [route.name])
+
+  if (bootLoading && !authRequired) {
+    return (
+      <div className="state-screen">
+        <span className="spinner spinner-lg" />
+        <span>Initializing workspace…</span>
+      </div>
+    )
+  }
+
+  if (authRequired) {
+    return (
+      <>
+        <LoginPage onSuccess={hydrateAuth} />
+        <Toaster />
+      </>
+    )
+  }
 
   return (
     <>
@@ -69,6 +111,7 @@ export default function App() {
         collapsed={navCollapsed}
         onToggleCollapsed={() => setNavCollapsed((v) => !v)}
       >
+        {route.name === 'dashboard' && <DashboardPage onNavigate={navigate} />}
         {route.name === 'queue' && <DocumentQueueTable onNavigate={navigate} />}
         {route.name === 'settings' && <SettingsPage />}
         {route.name === 'workspace' && (

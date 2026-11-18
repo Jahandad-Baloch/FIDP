@@ -8,13 +8,26 @@ from typing import Any
 
 from fastapi import FastAPI, Request, Response, status
 from fastapi.middleware.cors import CORSMiddleware
+from fidp_contracts.common import utcnow
 from fidp_contracts.views import HealthStatus
-from sqlalchemy import text
+from sqlalchemy import func, select, text
 from sqlalchemy.exc import SQLAlchemyError
 
 from .db import SessionLocal, engine
 from .db.base import Base
-from .routers import auth, bootstrap, documents, events, exports, models, results, runs, settings
+from .db.models import JobRow, WorkerHeartbeatRow
+from .routers import (
+    auth,
+    bootstrap,
+    dashboard,
+    documents,
+    events,
+    exports,
+    models,
+    results,
+    runs,
+    settings,
+)
 from .routers.events import broadcaster
 from .settings import get_settings
 from .tracing import init_opentelemetry, parse_traceparent, set_trace_context
@@ -86,6 +99,8 @@ app.add_middleware(
 
 # Router registration
 app.include_router(auth.router)
+app.include_router(auth.users_router)
+app.include_router(dashboard.router)
 app.include_router(documents.router)
 app.include_router(results.router)
 app.include_router(events.router)
@@ -101,17 +116,21 @@ def health_check(response: Response) -> HealthStatus:
     """Service and database health probe used by Docker and load balancers."""
     db_ok = False
     queue_depth = 0
+    worker_heartbeat_age_s: float | None = None
     try:
         with SessionLocal() as session:
             session.execute(text("SELECT 1"))
             db_ok = True
-            try:
-                depth_result = session.execute(
-                    text("SELECT count(*) FROM jobs WHERE status IN ('queued', 'running')")
-                ).scalar()
-                queue_depth = depth_result or 0
-            except Exception:
-                pass
+            depth_result = session.execute(
+                select(func.count())
+                .select_from(JobRow)
+                .where(JobRow.status.in_(["queued", "running"]))
+            ).scalar()
+            queue_depth = depth_result or 0
+            last_seen = session.execute(select(func.max(WorkerHeartbeatRow.last_seen_at))).scalar()
+            if last_seen is not None:
+                worker_heartbeat_age_s = round(max(0.0, (utcnow() - last_seen).total_seconds()), 2)
+
     except SQLAlchemyError as exc:
         logger.warning(f"Database health check probe failed: {exc}")
 
@@ -123,6 +142,7 @@ def health_check(response: Response) -> HealthStatus:
         version="0.1.0",
         database=db_ok,
         queue_depth=queue_depth,
+        worker_heartbeat_age_s=worker_heartbeat_age_s,
     )
 
 

@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -57,6 +58,7 @@ from fidp_api.db.models import (
     UserRow,
 )
 from fidp_api.db.session import SessionLocal, engine
+from fidp_api.security import hash_password
 from fidp_api.settings import get_settings
 from fidp_api.storage import LocalStorage
 
@@ -93,17 +95,19 @@ def seed_database(session: Session) -> None:
     print("--> 1. Seeding default operator user & settings...")
     user_id = "usr_admin_default"
     if not session.get(UserRow, user_id):
-        session.add(
-            user_to_row(
-                UserProfile(
-                    user_id=user_id,
-                    display_name="Enterprise Operator",
-                    email="operator@fidp.internal",
-                    role=Role.ADMIN,
-                ),
-                NOW,
-            )
+        seed_pw = os.environ.get("FIDP_SEED_ADMIN_PASSWORD", "fidp-dev-admin")
+        row = user_to_row(
+            UserProfile(
+                user_id=user_id,
+                display_name="Enterprise Operator",
+                email="operator@fidp.internal",
+                role=Role.ADMIN,
+                active=True,
+            ),
+            NOW,
         )
+        row.password_hash = hash_password(seed_pw)
+        session.add(row)
         session.add(
             settings_to_row(
                 UserSettings(

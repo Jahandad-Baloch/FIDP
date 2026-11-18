@@ -15,6 +15,7 @@ from fidp_contracts.llm import LlmRequest, LlmResponse, TokenUsage
 from fidp_contracts.settings import LlmProvider, LlmSelection
 from pydantic import SecretStr
 
+from ..settings import get_settings
 from .base import LlmProviderAdapter, ProviderCallError
 
 REASONING_MODEL_PREFIXES = ("o1", "o3", "o4", "deepseek-reasoner", "deepseek-r1")
@@ -39,6 +40,12 @@ class OpenAICompatibleAdapter(LlmProviderAdapter):
         )
         base_url = (selection.base_url or default_url).rstrip("/")
         endpoint = f"{base_url}/chat/completions"
+
+        if not get_settings().is_endpoint_allowed(endpoint):
+            raise ProviderCallError(
+                ProviderErrorKind.AUTH,
+                f"Sovereign mode blocked outbound request to unallowlisted host: {endpoint}",
+            )
 
         headers = {"Content-Type": "application/json"}
         if api_key:

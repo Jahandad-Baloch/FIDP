@@ -24,6 +24,21 @@ class JobKind(StrEnum):
     PROCESS_DOCUMENT = "process_document"
     EXPORT = "export"
     WEBHOOK_DELIVERY = "webhook_delivery"
+    BATCH_SUBMIT = "batch_submit"
+    POLL_PROVIDER_BATCH = "poll_provider_batch"
+
+
+class BatchSubmitJob(Contract):
+    kind: Literal["batch_submit"] = "batch_submit"
+    batch_id: str
+    user_id: str
+
+
+class PollProviderBatchJob(Contract):
+    kind: Literal["poll_provider_batch"] = "poll_provider_batch"
+    batch_id: str
+    provider_batch_id: str
+    user_id: str
 
 
 class RetryPolicy(Contract):
@@ -64,7 +79,8 @@ class WebhookDeliveryJob(Contract):
 
 
 JobPayload = Annotated[
-    ProcessDocumentJob | ExportJob | WebhookDeliveryJob, Field(discriminator="kind")
+    ProcessDocumentJob | ExportJob | WebhookDeliveryJob | BatchSubmitJob | PollProviderBatchJob,
+    Field(discriminator="kind"),
 ]
 
 

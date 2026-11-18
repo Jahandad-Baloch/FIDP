@@ -43,8 +43,10 @@ def resolve_connection_url(override_url: str | None = None) -> str:
     return url
 
 
-def inspect_database(engine: Engine, target_table: str | None = None) -> dict[str, Any]:
-    """Inspects tables, columns, constraints, and indexes using SQLAlchemy reflection."""
+def inspect_database(
+    engine: Engine, target_table: str | None = None, num_rows: int = 10
+) -> dict[str, Any]:
+    """Inspects tables, columns, constraints, indexes, and sample row data using SQLAlchemy reflection."""
     inspector = inspect(engine)
     table_names = sorted(inspector.get_table_names())
 
@@ -108,25 +110,35 @@ def inspect_database(engine: Engine, target_table: str | None = None) -> dict[st
                     }
                 )
 
+            # 5. Fetch first num_rows of table data
+            try:
+                result = conn.execute(
+                    text(f'SELECT * FROM "{tname}" LIMIT :num_rows'), {"num_rows": num_rows}
+                )
+                rows = [dict(row._mapping) for row in result]
+            except Exception:
+                rows = []
+
             schema_data["tables"][tname] = {
                 "row_count": row_count,
                 "columns": columns,
                 "indexes": indexes,
+                "rows": rows,
             }
 
     return schema_data
 
 
 def print_cli_report(schema_data: dict[str, Any]) -> None:
-    """Formats and prints an ASCII table report of the database schema."""
+    """Formats and prints an ASCII table report of the database schema and sample rows."""
     dialect = schema_data["dialect"]
     db = schema_data["database"]
     host = schema_data["host"] or "local"
     tables = schema_data["tables"]
 
-    print("=" * 95)
+    # print("=" * 95)
     print(f" FIDP DATABASE SCHEMA INSPECTOR | Dialect: {dialect.upper()} | DB: {db} | Host: {host}")
-    print("=" * 95)
+    # print("=" * 95)
     print(f"Total Tables Discovered: {len(tables)}\n")
 
     for tname, tinfo in tables.items():
@@ -136,11 +148,12 @@ def print_cli_report(schema_data: dict[str, Any]) -> None:
         print(
             f"│  {'Column Name':<28} {'Data Type':<25} {'Null?':<8} {'PK?':<6} {'Foreign Key / Default'}"
         )
-        print(f"│  {'-' * 27} {'-' * 24} {'-' * 7} {'-' * 5} {'-' * 26}")
+        # print(f"│  {'-' * 27} {'-' * 24} {'-' * 7} {'-' * 5} {'-' * 26}")
+        print(f"│  {'-' * 8} ")
 
         for col_entry in tinfo["columns"]:
             cname = col_entry["name"]
-            ctype = col_entry["type"]
+            ctype = str(col_entry["type"])
             nullable = "YES" if col_entry["nullable"] else "NO"
             pk = "PRI" if col_entry["primary_key"] else ""
 
@@ -160,7 +173,26 @@ def print_cli_report(schema_data: dict[str, Any]) -> None:
                 cols = ", ".join(idx["columns"])
                 print(f"│    - {idx['name']}: {uniq}({cols})")
 
-        print("└" + "─" * 94 + "\n")
+        if tname == "results":
+            print("│")
+            print(
+                f"│  Skipping Sample Rows for `results` (only showing document_info for {len(tinfo['rows'])}):"
+            )
+            # for i, row in enumerate(tinfo["rows"], 1):
+            # row_data_str = ", ".join(f"{k}={v!r}" for k, v in row.items())
+            # print(f"│    {i:2d}. {row_data_str}")
+            for _i, row in enumerate(tinfo["rows"], 1):
+                print(row["document_info"])
+
+        if tinfo.get("rows") and tname != "results":
+            print("│")
+            print(f"│  Sample Rows (showing {len(tinfo['rows'])}):")
+            for i, row in enumerate(tinfo["rows"], 1):
+                row_data_str = ", ".join(f"{k}={v!r}" for k, v in row.items())
+                print(f"│    {i:2d}. {row_data_str}")
+
+        # print("└" + "─" * 94 + "\n")
+        print("└" + "─" * 10 + "\n")
 
 
 def main() -> None:

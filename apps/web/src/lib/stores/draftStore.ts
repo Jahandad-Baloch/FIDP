@@ -10,6 +10,7 @@ import type {
 } from '../contracts'
 import { remapPointers, remapRecord, type ArrayOp } from '../rekey'
 import type { EditorDraft, Rect, UndoEntry } from '../types'
+import { useAuthStore } from './authStore'
 
 interface DraftStore extends EditorDraft {
   documentId: string | null
@@ -120,7 +121,7 @@ function upsertCorrection(
     op: 'replace',
     old: oldValue,
     new: newValue,
-    user_id: 'usr_current',
+    user_id: useAuthStore.getState().user?.user_id ?? 'usr_admin_default',
     at: new Date().toISOString(),
     reason,
   })

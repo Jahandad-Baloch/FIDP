@@ -34,7 +34,9 @@ logger = logging.getLogger("fidp_pipeline_runner")
 __all__ = [
     "PipelineRunner",
     "build_pipeline_graph",
+    "build_post_extract_graph",
     "build_postgres_checkpointer",
+    "build_pre_extract_graph",
     "get_pipeline_runner",
 ]
 
@@ -46,8 +48,6 @@ def _route_after_hitl_gate(state: PipelineState) -> LiteralString:
 def build_pipeline_graph() -> Any:
     """Builds and compiles the StateGraph for document processing matching catalog topology."""
     graph = StateGraph(PipelineState)
-
-    # Register nodes
     graph.add_node("ingest", node_ingest)
     graph.add_node("geometry", node_geometry)
     graph.add_node("classify", node_classify)
@@ -56,7 +56,6 @@ def build_pipeline_graph() -> Any:
     graph.add_node("validate", node_validate)
     graph.add_node("hitl_gate", node_hitl_gate)
 
-    # Topological execution order: ingest -> geometry -> classify -> extract -> align -> validate
     graph.set_entry_point("ingest")
     graph.add_edge("ingest", "geometry")
     graph.add_edge("geometry", "classify")
@@ -64,18 +63,38 @@ def build_pipeline_graph() -> Any:
     graph.add_edge("extract", "align")
     graph.add_edge("align", "validate")
     graph.add_edge("validate", "hitl_gate")
+    graph.add_conditional_edges("hitl_gate", _route_after_hitl_gate, {END: END})
+    return graph
 
-    graph.add_conditional_edges(
-        "hitl_gate",
-        _route_after_hitl_gate,
-        {END: END},
-    )
 
+def build_pre_extract_graph() -> Any:
+    """Phase 1 graph for batch mode: ingest -> geometry -> classify -> END."""
+    graph = StateGraph(PipelineState)
+    graph.add_node("ingest", node_ingest)
+    graph.add_node("geometry", node_geometry)
+    graph.add_node("classify", node_classify)
+    graph.set_entry_point("ingest")
+    graph.add_edge("ingest", "geometry")
+    graph.add_edge("geometry", "classify")
+    graph.add_edge("classify", END)
+    return graph
+
+
+def build_post_extract_graph() -> Any:
+    """Phase 2 graph for batch mode: align -> validate -> hitl_gate -> END."""
+    graph = StateGraph(PipelineState)
+    graph.add_node("align", node_align)
+    graph.add_node("validate", node_validate)
+    graph.add_node("hitl_gate", node_hitl_gate)
+    graph.set_entry_point("align")
+    graph.add_edge("align", "validate")
+    graph.add_edge("validate", "hitl_gate")
+    graph.add_conditional_edges("hitl_gate", _route_after_hitl_gate, {END: END})
     return graph
 
 
 def build_postgres_checkpointer(database_url: str) -> BaseCheckpointSaver:
-    """Constructs a persistent PostgresSaver if PostgreSQL is configured, with graceful fallback to MemorySaver."""
+    """Constructs a persistent PostgresSaver if PostgreSQL is configured, with graceful fallback."""
     try:
         import psycopg
         from langgraph.checkpoint.postgres import PostgresSaver
@@ -84,14 +103,12 @@ def build_postgres_checkpointer(database_url: str) -> BaseCheckpointSaver:
         conninfo = database_url.replace("postgresql+psycopg://", "postgresql://").replace(
             "postgresql+asyncpg://", "postgresql://"
         )
-
         conn: Any = psycopg.connect(
             conninfo,
             autocommit=True,
             row_factory=cast(Any, dict_row),
             prepare_threshold=0,
         )
-
         checkpointer = PostgresSaver(cast(Any, conn))
         checkpointer.setup()
         logger.info("LangGraph persistent PostgresSaver initialized.")
@@ -105,7 +122,7 @@ def build_postgres_checkpointer(database_url: str) -> BaseCheckpointSaver:
 
 
 class PipelineRunner:
-    """Orchestrates pipeline execution within an ambient context."""
+    """Orchestrates full, pre-extract, and post-extract pipeline execution."""
 
     def __init__(self, checkpointer: BaseCheckpointSaver | None = None) -> None:
         self.checkpointer = checkpointer or MemorySaver()
@@ -113,6 +130,73 @@ class PipelineRunner:
             checkpointer=self.checkpointer,
             interrupt_after=["hitl_gate"],
         )
+        self.pre_extract_graph = build_pre_extract_graph().compile()
+        self.post_extract_graph = build_post_extract_graph().compile(
+            checkpointer=self.checkpointer,
+            interrupt_after=["hitl_gate"],
+        )
+
+    def _invoke_graph(
+        self,
+        compiled_graph: Any,
+        state: PipelineState,
+        session: Session,
+        storage: Storage,
+        providers: ProviderRegistry,
+        thread_suffix: str = "",
+    ) -> PipelineState:
+        ctx = PipelineContext(session=session, storage=storage, providers=providers)
+        token = set_pipeline_context(ctx, run_id=state.run_id)
+
+        has_checkpointer = getattr(compiled_graph, "checkpointer", None) is not None
+        config: dict[str, Any] = (
+            {"configurable": {"thread_id": f"{state.run_id}{thread_suffix}"}}
+            if has_checkpointer
+            else {}
+        )
+
+        try:
+            result_dict = compiled_graph.invoke(state, config=config)
+            if isinstance(result_dict, PipelineState):
+                return result_dict
+            if not isinstance(result_dict, dict):
+                return PipelineState.model_validate(result_dict)
+
+            allowed = set(PipelineState.model_fields.keys())
+            for f in PipelineState.model_fields.values():
+                if f.alias:
+                    allowed.add(f.alias)
+            filtered = {k: v for k, v in result_dict.items() if k in allowed}
+
+            if has_checkpointer:
+                try:
+                    snapshot = compiled_graph.get_state(config)
+                    if snapshot and getattr(snapshot, "values", None):
+                        candidate = PipelineState.model_validate(snapshot.values)
+                        if candidate.hitl is not None or candidate.error is None:
+                            return candidate
+                except Exception:
+                    pass
+
+            return PipelineState.model_validate(filtered)
+
+        except Exception as exc:
+            if has_checkpointer:
+                try:
+                    snapshot = compiled_graph.get_state(config)
+                    if snapshot and getattr(snapshot, "values", None):
+                        paused = PipelineState.model_validate(snapshot.values)
+                        if paused.hitl is not None:
+                            return paused
+                except Exception:
+                    pass
+
+            err = state.error or error_from_exception(exc)
+            state.error = err
+            return state
+
+        finally:
+            reset_pipeline_context(token, run_id=state.run_id)
 
     def run(
         self,
@@ -121,54 +205,25 @@ class PipelineRunner:
         storage: Storage,
         providers: ProviderRegistry,
     ) -> PipelineState:
-        ctx = PipelineContext(session=session, storage=storage, providers=providers)
-        token = set_pipeline_context(ctx)
+        return self._invoke_graph(self.graph, state, session, storage, providers)
 
-        config = {"configurable": {"thread_id": state.run_id}}
+    def run_pre_extract(
+        self,
+        state: PipelineState,
+        session: Session,
+        storage: Storage,
+        providers: ProviderRegistry,
+    ) -> PipelineState:
+        return self._invoke_graph(self.pre_extract_graph, state, session, storage, providers)
 
-        try:
-            result_dict = self.graph.invoke(state, config=config)
-            if isinstance(result_dict, PipelineState):
-                return result_dict
-            if not isinstance(result_dict, dict):
-                return PipelineState.model_validate(result_dict)
-
-            # LangGraph may attach internal keys (e.g. "__interrupt__") that
-            # violate PipelineState's `extra="forbid"`. Filter to known fields.
-            allowed = set(PipelineState.model_fields.keys())
-            for f in PipelineState.model_fields.values():
-                if f.alias:
-                    allowed.add(f.alias)
-            filtered = {k: v for k, v in result_dict.items() if k in allowed}
-
-            try:
-                snapshot = self.graph.get_state(config)
-                if snapshot and getattr(snapshot, "values", None):
-                    candidate = PipelineState.model_validate(snapshot.values)
-                    if candidate.hitl is not None or candidate.error is None:
-                        return candidate
-            except Exception:
-                pass
-
-            return PipelineState.model_validate(filtered)
-
-        except Exception as exc:
-            # HITL pause may raise GraphInterrupt depending on the LangGraph version.
-            try:
-                snapshot = self.graph.get_state(config)
-                if snapshot and getattr(snapshot, "values", None):
-                    paused = PipelineState.model_validate(snapshot.values)
-                    if paused.hitl is not None:
-                        return paused
-            except Exception:
-                pass
-
-            err = state.error or error_from_exception(exc)
-            state.error = err
-            return state
-
-        finally:
-            reset_pipeline_context(token)
+    def run_post_extract(
+        self,
+        state: PipelineState,
+        session: Session,
+        storage: Storage,
+        providers: ProviderRegistry,
+    ) -> PipelineState:
+        return self._invoke_graph(self.post_extract_graph, state, session, storage, providers)
 
 
 _runner: PipelineRunner | None = None

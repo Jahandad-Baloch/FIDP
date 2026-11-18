@@ -9,12 +9,23 @@ from contextlib import suppress
 from typing import Annotated, Any
 
 import psycopg
-from fastapi import APIRouter, Header, Request
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from fidp_contracts.common import utcnow
 from fidp_contracts.pipeline.runs import HeartbeatEvent, PipelineEvent, SseEnvelope
+from fidp_contracts.views import TokenClaims
 from psycopg import sql
 from pydantic import TypeAdapter
+from sqlalchemy import select
 from sse_starlette.sse import EventSourceResponse
+
+from ..db import SessionLocal
+from ..db.models import DocumentRow, RunRow
+from ..dependencies import (
+    get_current_user_claims,
+    get_tenant_scope,
+    resolve_user_profile,
+    tenant_filter,
+)
 
 logger = logging.getLogger("fidp_events")
 router = APIRouter(tags=["events"])
@@ -95,11 +106,20 @@ class EventBroadcaster:
 broadcaster = EventBroadcaster()
 
 
+def _is_event_for_subscriber(event: PipelineEvent, user_id: str, org_id: str | None) -> bool:
+    if isinstance(event, HeartbeatEvent):
+        return True
+    if org_id is not None:
+        return event.org_id == org_id
+    return event.user_id == user_id and event.org_id is None
+
+
 async def global_event_generator(
     last_event_seq: int,
     request: Request,
+    subscriber_user_id: str,
+    subscriber_org_id: str | None,
 ) -> AsyncIterator[str]:
-    """Streams system-wide workspace events using the shared broadcaster queue."""
     sequence = last_event_seq
     q = broadcaster.subscribe()
 
@@ -111,8 +131,6 @@ async def global_event_generator(
                 payload = await asyncio.wait_for(q.get(), timeout=15.0)
                 try:
                     raw_payload = payload
-                    # `_channel` is an internal routing hint from EventBroadcaster; strip it
-                    # before strict Pydantic validation (Contract has extra="forbid").
                     if isinstance(raw_payload, dict) and "_channel" in raw_payload:
                         raw_payload = {k: v for k, v in raw_payload.items() if k != "_channel"}
 
@@ -120,6 +138,9 @@ async def global_event_generator(
                         raw_payload
                     )
                 except Exception:
+                    continue
+
+                if not _is_event_for_subscriber(event_model, subscriber_user_id, subscriber_org_id):
                     continue
 
                 sequence += 1
@@ -147,8 +168,9 @@ async def run_event_generator(
     run_id: str,
     last_event_seq: int,
     request: Request,
+    subscriber_user_id: str,
+    subscriber_org_id: str | None,
 ) -> AsyncIterator[str]:
-    """Streams targeted DAG execution events filtered by run_id from the shared broadcaster."""
     sequence = last_event_seq
     q = broadcaster.subscribe()
 
@@ -168,8 +190,6 @@ async def run_event_generator(
 
                 try:
                     raw_payload = payload
-                    # `_channel` is an internal routing hint from EventBroadcaster; strip it
-                    # before strict Pydantic validation (Contract has extra="forbid").
                     if isinstance(raw_payload, dict) and "_channel" in raw_payload:
                         raw_payload = {k: v for k, v in raw_payload.items() if k != "_channel"}
 
@@ -177,6 +197,9 @@ async def run_event_generator(
                         raw_payload
                     )
                 except Exception:
+                    continue
+
+                if not _is_event_for_subscriber(event_model, subscriber_user_id, subscriber_org_id):
                     continue
 
                 sequence += 1
@@ -204,15 +227,20 @@ async def run_event_generator(
 @router.get("/api/v1/runs/events")
 async def stream_global_events(
     request: Request,
+    claims: Annotated[TokenClaims | None, Depends(get_current_user_claims)] = None,
     last_event_id: Annotated[str | None, Header(alias="Last-Event-ID")] = None,
 ) -> EventSourceResponse:
+    with SessionLocal() as db:
+        profile = resolve_user_profile(db, claims)
+        user_id, org_id = get_tenant_scope(profile)
+
     start_seq = 0
     if last_event_id and "_" in last_event_id:
         with suppress(ValueError):
             start_seq = int(last_event_id.split("_")[-1])
 
     return EventSourceResponse(
-        global_event_generator(start_seq, request),
+        global_event_generator(start_seq, request, user_id, org_id),
         media_type="text/event-stream",
     )
 
@@ -221,14 +249,35 @@ async def stream_global_events(
 async def stream_run_events(
     run_id: str,
     request: Request,
+    claims: Annotated[TokenClaims | None, Depends(get_current_user_claims)] = None,
     last_event_id: Annotated[str | None, Header(alias="Last-Event-ID")] = None,
 ) -> EventSourceResponse:
+    with SessionLocal() as db:
+        profile = resolve_user_profile(db, claims)
+        user_id, org_id = get_tenant_scope(profile)
+        run_row = db.execute(select(RunRow).where(RunRow.run_id == run_id)).scalars().first()
+        if not run_row:
+            raise HTTPException(status_code=404, detail="Run not found.")
+        doc = (
+            db.execute(
+                select(DocumentRow.document_id).where(
+                    DocumentRow.document_id == run_row.document_id,
+                    tenant_filter(DocumentRow, user_id, org_id),
+                    DocumentRow.deleted_at.is_(None),
+                )
+            )
+            .scalars()
+            .first()
+        )
+        if not doc:
+            raise HTTPException(status_code=404, detail="Run not found.")
+
     start_seq = 0
     if last_event_id and "_" in last_event_id:
         with suppress(ValueError):
             start_seq = int(last_event_id.split("_")[-1])
 
     return EventSourceResponse(
-        run_event_generator(run_id, start_seq, request),
+        run_event_generator(run_id, start_seq, request, user_id, org_id),
         media_type="text/event-stream",
     )

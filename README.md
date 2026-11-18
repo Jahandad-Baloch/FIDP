@@ -14,133 +14,110 @@
 
 ---
 
-## 1. Executive Summary
+# FIDP — Financial Intelligence Document Processing
 
-**FIDP** is an enterprise-grade intelligent document processing platform designed for complex financial documents (bank statements, commercial invoices, and purchase orders). 
+**FIDP** is a self-hosted, contract-first, human-in-the-loop (HITL) platform for extracting, validating, aligning, and auditing structured financial data from digital PDFs (bank statements and invoices).
 
-Unlike conventional OCR wrappers that rely on LLM-generated coordinates or fragile regular expressions, FIDP combines **multi-column geometry indexing**, **dynamic programming monotone sequence alignment**, and **declarative schema validation** with a human-in-the-loop review workspace.
-
-┌──────────────────────────────────────────────┐
-                  │   Digital & Scanned Financial Documents      │
-                  │       (Bank Statements, Invoices, POs)       │
-                  └──────────────────────┬───────────────────────┘
-                                         │
-                                         ▼
-                  ┌──────────────────────────────────────────────┐
-                  │    Geometry Indexing & Column Clustering     │
-                  │      (pdfplumber, Bounding Box Unions)       │
-                  └──────────────────────┬───────────────────────┘
-                                         │
-                                         ▼
-                  ┌──────────────────────────────────────────────┐
-                  │   Multi-Provider LLM Structured Extraction   │
-                  │  (OpenAI, Claude, Llama 3.2 via Ollama/vLLM) │
-                  └──────────────────────┬───────────────────────┘
-                                         │
-                                         ▼
-                  ┌──────────────────────────────────────────────┐
-                  │     Deterministic Monotone DP Alignment      │
-                  │ (Sequence Matching, Provenance Map, MeanIoU) │
-                  └──────────────────────┬───────────────────────┘
-                                         │
-                                         ▼
-                  ┌──────────────────────────────────────────────┐
-                  │     Arithmetic Verification & HITL Gate      │
-                  │    (Balance Chains, Line Math, Chronology)   │
-                  └──────────────────────┬───────────────────────┘
-                                         │
-                     ┌───────────────────┴───────────────────┐
-                     ▼                                       ▼
-        ┌───────────────────────────┐           ┌───────────────────────────┐
-        │ Synchronized HITL Review  │           │   Multi-Sheet Exports     │
-        │ • Monaco JSON (RFC 6901)  │           │ • Excel Workbooks (XLSX)  │
-        │ • PDF Coordinate Pulse    │           │ • Formatted Sectioned CSV │
-        │ • Sub-10ms Local Realign  │           │ • Provenance Audit JSON   │
-        └───────────────────────────┘           └───────────────────────────┘
+Built around **Pydantic v2 single-source-of-truth contracts**, **deterministic post-hoc PDF-to-JSON geometric alignment**, **PostgreSQL `SKIP LOCKED` job orchestration**, **LangGraph checkpointed execution**, and a **multi-pane React/Monaco/PDF.js review workspace**, FIDP provides full auditability without SaaS lock-in.
 
 ---
 
-## 2. Core System Invariants
+## Key Capabilities
 
-1. **Pixel-Exact Deterministic Provenance:** The extraction schema never stores coordinates. All spatial grounding lives in a decoupled sidecar `ProvenanceMap` indexed by RFC 6901 JSON pointers, resolving with $> 95\%$ precision.
-2. **Sub-10ms Client Re-alignment:** When an operator edits numbers or descriptions in the web editor, the pure TypeScript alignment engine re-aligns the field to the nearest cell in $< 10\text{ms}$ without server roundtrips.
-3. **Air-Gapped Sovereign Execution:** Zero telemetry or data leakage. Configurable with 100% local model providers (`llama3.2` via Ollama/vLLM), verified by automated network isolation test suites.
-4. **PostgreSQL SKIP LOCKED Concurrency:** No Redis or Celery dependencies. Asynchronous job queues are executed with atomic row locks, heartbeat leases, and automatic crash recovery directly in PostgreSQL 17.
-5. **Contract Drift Immunity:** Pydantic v2 is the single source of truth. JSON Schema and TypeScript bindings synchronize automatically via automated compilation pipelines.
+- **Dual-SLA Processing (`realtime` & `batch`):**
+  - **Realtime mode:** Executes the full 7-stage LangGraph pipeline (`ingest → geometry → classify → extract → align → validate → hitl_gate`) immediately.
+  - **Batch mode (~50% token discount):** Runs Phase 1 (`ingest → geometry → classify`), submits collected documents asynchronously to OpenAI (`/v1/batches`), Anthropic (`/v1/messages/batches`), or Google Gemini Batch APIs, polls via non-blocking queue rescheduling, repairs malformed items on demand, and resumes Phase 2 (`align → validate → hitl_gate`).
+- **Deterministic Post-Hoc PDF Alignment & Provenance:**
+  - Header-driven `GeometryIndex` (built on `pdfplumber`, zero AGPL dependencies) extracts upright words, lines, segments, tables, and key-value blocks.
+  - Monotone DP sequence alignment and scored scalar matching link every extracted JSON pointer to physical PDF word IDs and bounding rectangles—kept decoupled in a `ProvenanceMap` sidecar.
+- **Deterministic Domain Validation:**
+  - Arithmetic balance-chain verification, summary totals reconciliation, chronology checks, and line-item math validation run deterministically in `fidp_core`.
+- **Operations & Analytics Dashboard (`/`):**
+  - Real-time KPIs (processed volume, 24h throughput, Straight-Through Processing rate, pending review backlog, failed runs, queue depth, and worker heartbeat health).
+  - Needs-attention triage feed, 7-day LLM cost/token SVG charts, per-stage median/p95 latency bars, correction hotspots, and recent audit trail.
+- **Interactive Review Workspace (`/documents/:id`):**
+  - Synchronized PDF.js viewport (with multi-line provenance highlights and manual word-to-pointer linking), Monaco JSON editor (with live pointer mapping, validation squiggles, and local re-alignment), keyboard-driven Review Queue (`J`/`K`/`C`/`E`/`1–4`), Pipeline DAG visualizer (live SSE via PostgreSQL `LISTEN/NOTIFY`), and optimistic-concurrency version diffing.
+- **Multi-User Auth, RBAC & Multi-Tenant Isolation:**
+  - `scrypt` password hashing, HMAC-SHA256 JWTs + `HttpOnly` session cookies (`fidp_session`), `admin` / `reviewer` / `viewer` roles, optional `org_id` team scoping, tenant-filtered SSE streams, and Fernet-encrypted API key vault.
+- **Multi-Profile Exports (`json`, `csv`, `xlsx`):**
+  - **Clean ERP JSON (`profile="clean"`):** Outputs only `document_info` and `extraction` with internal metadata stripped.
+  - **Full Audit Archive JSON (`profile="audit"`):** Outputs the full `ExtractionResult` envelope with validation checks, human corrections, approvals, and optional PDF provenance rects.
+  - Multi-sheet **XLSX** and sectioned **CSV** exports.
+- **Two-Tier Air-Gap-Safe Observability:**
+  - Tier 1 in-DB operational ledger (`llm_calls`) records both successful and failed LLM invocations with reasoning traces, token counts, and W3C `trace_id`/`span_id`.
+  - Tier 2 optional OpenTelemetry OTLP export for API and worker spans (strictly no-op when unconfigured; LangSmith disabled by default).
 
 ---
 
-## 3. Benchmarked Performance
+## Repository Structure
 
-Results achieved by the automated benchmark runner (`fidp_eval`) across ground-truth evaluation datasets:
-
-| Document Type | Link Precision | Link Recall | Table Match Rate | Mean IoU | p50 Latency | Gate Status |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Bank Statements** | **98.2%** | **96.5%** | **100.0%** | **0.91** | **48ms** | ✅ PASS |
-| **Invoices (Digital)** | **100.0%** | **98.2%** | **96.8%** | **0.96** | **35ms** | ✅ PASS |
-| **Multi-Line Item POs** | **95.4%** | **91.8%** | **94.2%** | **0.88** | **52ms** | ✅ PASS |
+```text
+fidp/
+├── packages/
+│   ├── contracts/          # fidp_contracts: Pydantic v2 wire models & JSON Schema source of truth
+│   └── core/               # fidp_core: GeometryIndex, aligner, validators, review queue, cost math
+├── apps/
+│   ├── api/                # fidp_api: FastAPI service, worker daemon, LangGraph runner, DB & providers
+│   └── web/                # fidp-web: React + Vite + TypeScript + Monaco + PDF.js + React Flow UI
+├── eval/                   # fidp_eval: Synthetic PDF generator & alignment/extraction benchmark harness
+├── scripts/                # Schema export, license check, dev scripts, DB inspection
+├── docs/                   # Architecture deep dive, ADRs, doctype & deployment guides
+└── docker-compose.yml      # PostgreSQL 17, storage initializer, API, worker, and Nginx web frontend
+```
 
 ---
 
-## 4. Quick Start in 60 Seconds
+## Quick Start (Local Development)
 
 ### Prerequisites
-* [Docker Desktop](https://www.docker.com/) 24+ & Docker Compose v2.
-* Python 3.13+ with [uv](https://docs.astral.sh/uv/) (for local development).
+- Python **3.13+** with [`uv`](https://docs.astral.sh/uv/)
+- Node.js **22+** and `npm`
+- Docker & Docker Compose (for PostgreSQL 17)
 
-### 1. Boot Containerized Stack
+### 1. Start PostgreSQL & Install Dependencies
 ```bash
-# Clone the repository
-git clone https://github.com/organization/fidp.git
-cd fidp
+docker compose up -d postgres
+uv sync --all-packages --dev
+cd apps/web && npm ci && cd ../..
+```
 
-# Launch PostgreSQL 17, FastAPI backend, queue worker, and Nginx frontend
-docker compose up -d
+### 2. Initialize & Seed the Database
+```bash
+uv run python -m fidp_api.db.seed
+```
+*(Seeds `usr_admin_default` with email `operator@fidp.internal` and default password `fidp-dev-admin` — override via `FIDP_SEED_ADMIN_PASSWORD` — plus sample bank statement and invoice fixtures.)*
 
-2. Seed Realistic Demo Documents
-code
-Bash
-docker compose exec api python -m fidp_api.db.seed
-3. Access Interfaces
-Review Workspace & Queue: http://localhost
-Interactive OpenAPI Swagger Docs: http://localhost:8000/docs
-API Healthcheck: http://localhost:8000/api/health
-5. Architecture & Documentation Directory
-Architecture Deep Dive: System context, state machines, and SSE data flow.
-Architecture Decision Records (ADRs):
-ADR-001: Pydantic Single Source of Truth
-ADR-002: Deterministic Post-Hoc Alignment
-ADR-003: Pointer-Keyed Decoupled Provenance
-ADR-004: PostgreSQL SKIP LOCKED Work Queue
-ADR-005: LangGraph Pipeline Orchestration
-ADR-006: Server-Side Fernet Secret Encryption
-ADR-007: Optimistic Concurrency Versioning
-Adding a Custom Document Type: Extensibility walkthrough for third-party engineering teams.
-Commercial Offerings & SLA Catalog: Upwork engagement tiers and pricing structures.
-6. Verification & Automated CI Gates
-Run the complete verification pipeline locally:
-code
-Bash
-# 1. Monorepo Quality & Type Integrity
-uv run ruff check .
-uv run mypy . --exclude-gitignore
-(cd apps/web && npm run type-check)
+### 3. Run API, Worker, and Web Dev Server (3 terminals)
+```bash
+# Terminal 1: FastAPI backend (port 8000)
+uv run uvicorn fidp_api.main:app --host 0.0.0.0 --port 8000 --reload
 
-# 2. Security, PII & License Audits
-uv run python scripts/audit_pii_and_secrets.py
-uv run python scripts/check_licenses.py
+# Terminal 2: Background worker (use FIDP_USE_FAKE_LLM=true for zero-network local testing)
+FIDP_USE_FAKE_LLM=true uv run python -m fidp_api.worker
 
-# 3. Contract Schema Drift Check
+# Terminal 3: React frontend (port 5173, proxies /api -> localhost:8000)
+cd apps/web && npm run dev
+```
+Open `http://localhost:5173`.
+
+---
+
+## Verification & Contract Parity
+
+Run these commands before committing changes:
+
+```bash
+# 1. Regenerate & verify Pydantic -> JSON Schema -> TypeScript parity
+uv run python scripts/export_json_schema.py build/contracts.schema.json
+npx json-schema-to-typescript -i build/contracts.schema.json -o apps/web/src/lib/contracts.d.ts --unreachableDefinitions
 uv run python scripts/export_json_schema.py --check
 
-# 4. Backend & Core Test Suite
+# 2. Backend lint, strict typing, import layering & test suite
+uv run ruff format --check . && uv run ruff check .
+uv run mypy --strict packages/contracts packages/core apps/api eval
+uv run lint-imports
 uv run pytest
 
-# 5. Evaluation Harness Benchmarks
-uv run python -m fidp_eval eval/datasets/bank_statement_gold.json --out eval/reports/bank_statement.md
-uv run python -m fidp_eval eval/datasets/invoice_gold.json --out eval/reports/invoice.md
-
-# 6. End-to-End Playwright Workspace Tests
-(cd apps/web && npx playwright test)
-7. License
-Licensed under the Apache License, Version 2.0. Commercial closed-source client plugins and proprietary extensions are fully supported.
+# 3. Frontend lint, typecheck & production build
+cd apps/web && npm run lint && npx tsc --noEmit && npm run build
+```

@@ -24,6 +24,7 @@ class LlmProvider(StrEnum):
     OPENAI = "openai"
     ANTHROPIC = "anthropic"
     GOOGLE = "google"
+    COHERE = "cohere"
     OPENAI_COMPATIBLE = "openai_compatible"  # Ollama, vLLM, LM Studio, etc.
     OPENROUTER = "openrouter"  # OpenRouter AI gateway
 
@@ -34,6 +35,7 @@ class UserProfile(Contract):
     email: str | None = None
     org_id: str | None = None
     role: Role = Role.ADMIN
+    active: bool = True
 
 
 class LlmSelection(Contract):

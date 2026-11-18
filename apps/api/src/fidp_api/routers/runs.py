@@ -20,7 +20,7 @@ from fidp_contracts.pipeline.runs import (
 )
 from fidp_contracts.pipeline.state import HitlAction, HitlDecision
 from fidp_contracts.settings import HitlPolicy, LlmProvider, LlmSelection
-from fidp_contracts.views import RunSummary
+from fidp_contracts.views import RunSummary, UserProfile
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
@@ -28,7 +28,13 @@ from ..db import queue
 from ..db.audit import log_audit_event
 from ..db.mapping import run_from_rows
 from ..db.models import DocumentRow, LlmCallRow, ResultRow, RunNodeRow, RunRow
-from ..dependencies import get_current_user_id, get_db
+from ..dependencies import (
+    get_current_user_id,
+    get_current_user_profile,
+    get_db,
+    get_tenant_scope,
+    tenant_filter,
+)
 from ..settings import get_settings
 
 router = APIRouter(prefix="/api/v1", tags=["runs"])
@@ -273,7 +279,12 @@ def resume_run(
 
 
 @router.get("/runs/{run_id}/checkpoint")
-def get_run_checkpoint(run_id: str) -> dict:
+def get_run_checkpoint(
+    run_id: str,
+    db: Annotated[Session, Depends(get_db)],
+    profile: Annotated[UserProfile, Depends(get_current_user_profile)],
+) -> dict[str, Any]:
+    _verify_run_access(db, run_id, profile)
     runner = get_pipeline_runner(get_settings().database_url)
     config = {"configurable": {"thread_id": run_id}}
     state_snapshot = runner.graph.get_state(config)
@@ -288,10 +299,10 @@ def get_run_checkpoint(run_id: str) -> dict:
 def get_run_reasoning(
     run_id: str,
     db: Annotated[Session, Depends(get_db)],
-    user_id: Annotated[str, Depends(get_current_user_id)],
+    profile: Annotated[UserProfile, Depends(get_current_user_profile)],
 ) -> dict[str, Any]:
     """Returns actual model reasoning text and token accounting for this run."""
-    run = db.execute(select(RunRow).where(RunRow.run_id == run_id)).scalars().first()
+    run, _ = _verify_run_access(db, run_id, profile)
     if not run:
         raise HTTPException(status_code=404, detail="Run not found.")
 
@@ -326,3 +337,26 @@ def get_run_reasoning(
         "tokens_reasoning": call.tokens_reasoning,
         "cost_usd": call.cost_usd,
     }
+
+
+def _verify_run_access(
+    db: Session, run_id: str, profile: UserProfile
+) -> tuple[RunRow, DocumentRow]:
+    run_row = db.execute(select(RunRow).where(RunRow.run_id == run_id)).scalars().first()
+    if not run_row:
+        raise HTTPException(status_code=404, detail="Run not found.")
+    user_id, org_id = get_tenant_scope(profile)
+    doc = (
+        db.execute(
+            select(DocumentRow).where(
+                DocumentRow.document_id == run_row.document_id,
+                tenant_filter(DocumentRow, user_id, org_id),
+                DocumentRow.deleted_at.is_(None),
+            )
+        )
+        .scalars()
+        .first()
+    )
+    if not doc:
+        raise HTTPException(status_code=404, detail="Run not found.")
+    return run_row, doc

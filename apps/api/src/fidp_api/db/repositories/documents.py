@@ -3,6 +3,7 @@
 
 from collections.abc import Sequence
 from datetime import datetime
+from typing import Any
 
 from fidp_contracts.common import utcnow
 from fidp_contracts.documents import (
@@ -12,28 +13,37 @@ from fidp_contracts.documents import (
     ReviewSummary,
     can_transition,
 )
-from sqlalchemy import select
+from sqlalchemy import and_, select
 from sqlalchemy.orm import Session
 
 from ..mapping import _j, document_from_row, document_to_row
 from ..models import DocumentRow
 
 
+def _doc_scope(user_id: str, org_id: str | None = None) -> Any:
+    if org_id is not None:
+        return DocumentRow.org_id == org_id
+    return and_(DocumentRow.user_id == user_id, DocumentRow.org_id.is_(None))
+
+
 class DocumentRepository:
     def __init__(self, session: Session) -> None:
         self.s = session
 
-    def create(self, doc: DocumentRecord) -> DocumentRecord:
+    def create(self, doc: DocumentRecord, org_id: str | None = None) -> DocumentRecord:
         row = document_to_row(doc)
+        row.org_id = org_id
         self.s.add(row)
         self.s.flush()
         return document_from_row(row)
 
-    def get_by_id(self, user_id: str, document_id: str) -> DocumentRecord | None:
+    def get_by_id(
+        self, user_id: str, document_id: str, org_id: str | None = None
+    ) -> DocumentRecord | None:
         row = (
             self.s.execute(
                 select(DocumentRow).where(
-                    DocumentRow.user_id == user_id,
+                    _doc_scope(user_id, org_id),
                     DocumentRow.document_id == document_id,
                     DocumentRow.deleted_at.is_(None),
                 )
@@ -43,11 +53,13 @@ class DocumentRepository:
         )
         return document_from_row(row) if row else None
 
-    def get_by_sha256(self, user_id: str, sha256: str) -> DocumentRecord | None:
+    def get_by_sha256(
+        self, user_id: str, sha256: str, org_id: str | None = None
+    ) -> DocumentRecord | None:
         row = (
             self.s.execute(
                 select(DocumentRow).where(
-                    DocumentRow.user_id == user_id,
+                    _doc_scope(user_id, org_id),
                     DocumentRow.sha256 == sha256,
                     DocumentRow.deleted_at.is_(None),
                 )
@@ -64,9 +76,10 @@ class DocumentRepository:
         statuses: Sequence[DocumentStatus] | None = None,
         limit: int = 50,
         offset: int = 0,
+        org_id: str | None = None,
     ) -> list[DocumentRecord]:
         q = select(DocumentRow).where(
-            DocumentRow.user_id == user_id,
+            _doc_scope(user_id, org_id),
             DocumentRow.deleted_at.is_(None),
         )
         if statuses:
@@ -81,6 +94,7 @@ class DocumentRepository:
         document_id: str,
         new_status: DocumentStatus,
         *,
+        org_id: str | None = None,
         run_id: str | None = None,
         result_id: str | None = None,
         result_version: int | None = None,
@@ -93,7 +107,7 @@ class DocumentRepository:
             self.s.execute(
                 select(DocumentRow)
                 .where(
-                    DocumentRow.user_id == user_id,
+                    _doc_scope(user_id, org_id),
                     DocumentRow.document_id == document_id,
                     DocumentRow.deleted_at.is_(None),
                 )
@@ -104,7 +118,6 @@ class DocumentRepository:
         )
 
         curr = DocumentStatus(row.status)
-        # Validate transition only if status is actually changing
         if curr != new_status and not can_transition(curr, new_status):
             raise ValueError(
                 f"Illegal document status transition: {curr.value} -> {new_status.value}"
@@ -126,11 +139,17 @@ class DocumentRepository:
         self.s.flush()
         return document_from_row(row)
 
-    def soft_delete(self, user_id: str, document_id: str, now: datetime | None = None) -> bool:
+    def soft_delete(
+        self,
+        user_id: str,
+        document_id: str,
+        org_id: str | None = None,
+        now: datetime | None = None,
+    ) -> bool:
         row = (
             self.s.execute(
                 select(DocumentRow).where(
-                    DocumentRow.user_id == user_id,
+                    _doc_scope(user_id, org_id),
                     DocumentRow.document_id == document_id,
                     DocumentRow.deleted_at.is_(None),
                 )

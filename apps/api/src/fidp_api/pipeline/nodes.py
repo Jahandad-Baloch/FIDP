@@ -2,6 +2,7 @@
 """Pure node implementations for the LangGraph document processing pipeline."""
 
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +17,7 @@ from fidp_api.db.usage import record_call
 from fidp_api.pipeline.audit import audit_node
 from fidp_api.pipeline.context import get_pipeline_context
 from fidp_api.pipeline.notify import publish_event
+from fidp_api.pipeline.prompts import build_evidence_text, build_extraction_prompt
 from fidp_api.providers.retry import extract_with_schema_retry
 from fidp_api.security import resolve_api_key
 from fidp_contracts.artifacts import Artifact, ArtifactKind
@@ -25,9 +27,16 @@ from fidp_contracts.doctypes.base import DocumentType
 from fidp_contracts.doctypes.invoice import InvoiceExtraction, InvoiceResult
 from fidp_contracts.doctypes.registry import AnyResult
 from fidp_contracts.documents import DetectedType, DocumentStatus
-from fidp_contracts.errors import ProviderErrorKind
+from fidp_contracts.errors import ProviderErrorKind, error_from_exception
 from fidp_contracts.layout import LayoutIndex
-from fidp_contracts.llm import LlmCallRecord, LlmRequest
+from fidp_contracts.llm import (
+    TRACING_ATTR_DOCUMENT_ID,
+    TRACING_ATTR_NODE_ID,
+    TRACING_ATTR_REASONING_TOKENS,
+    TRACING_ATTR_RUN_ID,
+    LlmCallRecord,
+    LlmRequest,
+)
 from fidp_contracts.pipeline.kinds import NodeKind, NodeStatus
 from fidp_contracts.pipeline.runs import (
     ArtifactReadyEvent,
@@ -59,7 +68,7 @@ from sqlalchemy import func, select
 from ..db.models import CredentialRow
 from ..providers.base import ProviderCallError
 from ..security import CredentialVault
-from ..tracing import get_current_span_id, get_current_trace_id
+from ..tracing import get_current_span_id, get_current_trace_id, start_span
 
 
 def _load_layout(ctx: Any, artifact_id: str) -> LayoutIndex:
@@ -254,51 +263,6 @@ def node_classify(state: PipelineState) -> PipelineState:
     return state
 
 
-def _build_extraction_prompt(doc_type: DocumentType, evidence_text: str) -> tuple[str, str]:
-    """Generates specialized system instructions and structured prompt."""
-    if doc_type == DocumentType.INVOICE:
-        sys_prompt = (
-            "You are an expert financial document extraction engine. "
-            "Extract structured invoice fields exactly as printed.\n"
-            "Rules:\n"
-            "1. Currency must be an ISO-4217 3-letter code (e.g. 'CAD', 'USD', 'EUR', 'GBP').\n"
-            "2. Extract every line item with description, quantity, unit_price, and amount.\n"
-            "3. Dates must be formatted as YYYY-MM-DD.\n"
-            "4. Return clean numeric values as strings without currency signs.\n"
-            "5. You may optionally provide an 'evidence' dictionary mapping JSON pointers to layout line IDs."
-        )
-        user_prompt = (
-            f"Extract all invoice details from the marked layout lines below.\n"
-            f"Layout Lines:\n{evidence_text}\n\n"
-            f"Output must be valid JSON matching the invoice schema."
-        )
-        return sys_prompt, user_prompt
-
-    # Bank statement prompt
-    sys_prompt = (
-        "You are an expert financial document extraction engine. "
-        "Extract bank statement transactions and summary figures accurately.\n"
-        "Rules:\n"
-        "1. Extract opening_balance and closing_balance into the top-level fields only.\n"
-        "2. IMPORTANT: Do NOT include 'Opening Balance' or 'Closing Balance' summary lines as items in the 'transactions' array.\n"
-        "3. Every transaction in the 'transactions' array MUST be a real transaction with either a positive 'withdrawal' or 'deposit'. "
-        "Leave the other field null (e.g., if withdrawal exists, deposit must be null, NOT 0.00).\n"
-        "4. Mask account numbers by replacing all but the last 4 digits with asterisks (e.g. '***3468' or '****4682').\n"
-        "5. Format all dates as YYYY-MM-DD and numbers as strings without currency signs.\n"
-        "6. ARITHMETIC BALANCE CHECK: For every transaction line, check the previous balance. "
-        "If (Previous Balance + Amount == Current Balance), the transaction is a DEPOSIT. "
-        "If (Previous Balance - Amount == Current Balance), the transaction is a WITHDRAWAL.\n"
-        "7. Return the JSON object matching the BankStatementExtraction schema."
-    )
-
-    user_prompt = (
-        f"Extract bank statement details from the layout lines below.\n"
-        f"Layout Lines:\n{evidence_text}\n"
-    )
-
-    return sys_prompt, user_prompt
-
-
 @audit_node(NodeKind.EXTRACT, "extract")
 def node_extract(state: PipelineState) -> PipelineState:
     ctx = get_pipeline_context()
@@ -310,6 +274,7 @@ def node_extract(state: PipelineState) -> PipelineState:
         state.config.llm.credential_id,
         state.user_id,
         expected_provider=state.config.llm.provider,
+        org_id=state.org_id,
     )
 
     # Include LlmProvider.OPENAI_COMPATIBLE in auto-fallback credential resolution
@@ -318,6 +283,7 @@ def node_extract(state: PipelineState) -> PipelineState:
         LlmProvider.OPENAI,
         LlmProvider.ANTHROPIC,
         LlmProvider.GOOGLE,
+        LlmProvider.COHERE,
         LlmProvider.OPENAI_COMPATIBLE,
     ):
         cred_row = (
@@ -345,40 +311,8 @@ def node_extract(state: PipelineState) -> PipelineState:
         )
 
     layout = _load_layout(ctx, state.geometry.layout_artifact_id)
-
-    # Compile layout lines across all pages with page demarcations
-    # Build segment lookup for separating side-by-side blocks
-    smap = {s.id: s for s in layout.segments}
-
-    evidence_lines: list[str] = []
-    current_page = -1
-
-    for ln in layout.lines:
-        # 1. Skip furniture lines (footers, page numbers) and margin barcodes
-        if ln.region in ("furniture", "margin"):
-            continue
-
-        # 2. Skip pure line separator noise (----, |, etc.)
-        stripped_text = ln.text.strip()
-        if not stripped_text or stripped_text in ("----", "|", "-", "--", "—", "_"):
-            continue
-
-        if ln.page != current_page:
-            current_page = ln.page
-            evidence_lines.append(f"\n--- Page {current_page} ---")
-
-        # 3. Format side-by-side segments with ' | ' delimiter to prevent column text collision
-        line_segs = [smap[sid] for sid in ln.seg_ids if sid in smap]
-        if len(line_segs) > 1:
-            formatted_text = "  |  ".join(s.text for s in line_segs if s.text.strip())
-        else:
-            formatted_text = ln.text
-
-        evidence_lines.append(f"{ln.id}: {formatted_text}")
-
-    evidence_text = "\n".join(evidence_lines)
-
-    sys_prompt, user_prompt = _build_extraction_prompt(state.config.document_type, evidence_text)
+    evidence_text = build_evidence_text(layout)
+    sys_prompt, user_prompt = build_extraction_prompt(state.config.document_type, evidence_text)
     request = LlmRequest(
         model=state.config.llm.model,
         prompt=user_prompt,
@@ -386,13 +320,57 @@ def node_extract(state: PipelineState) -> PipelineState:
         temperature=state.config.llm.temperature,
     )
 
-    validated_payload, resp, repairs = extract_with_schema_retry(
-        adapter=adapter,
-        request=request,
-        selection=state.config.llm,
-        doc_type=state.config.document_type,
-        api_key=api_key,
-    )
+    started_at = utcnow()
+    t0 = time.perf_counter()
+    trace_id = get_current_trace_id()
+    span_id = get_current_span_id()
+
+    with start_span(
+        "pipeline.node.extract",
+        {
+            TRACING_ATTR_DOCUMENT_ID: state.document_id,
+            TRACING_ATTR_RUN_ID: state.run_id,
+            TRACING_ATTR_NODE_ID: "extract",
+            "gen_ai.system": state.config.llm.provider.value,
+            "gen_ai.request.model": state.config.llm.model,
+        },
+    ) as span:
+        try:
+            validated_payload, resp, repairs = extract_with_schema_retry(
+                adapter=adapter,
+                request=request,
+                selection=state.config.llm,
+                doc_type=state.config.document_type,
+                api_key=api_key,
+            )
+        except Exception as exc:
+            err_latency_ms = int((time.perf_counter() - t0) * 1000)
+            err_rec = LlmCallRecord(
+                call_id=new_id("call"),
+                user_id=state.user_id,
+                document_id=state.document_id,
+                run_id=state.run_id,
+                node_id="extract",
+                provider=state.config.llm.provider,
+                model=state.config.llm.model,
+                latency_ms=err_latency_ms,
+                status="error",
+                error=error_from_exception(exc, trace_id=trace_id),
+                trace_id=trace_id,
+                span_id=span_id,
+                started_at=started_at,
+            )
+            record_call(ctx.session, err_rec)
+            # Commit immediately so @audit_node's rollback on re-raise does not discard the error ledger row
+            ctx.session.commit()
+            if span is not None:
+                span.record_exception(exc)
+            raise
+
+        if span is not None:
+            span.set_attribute("gen_ai.usage.input_tokens", resp.usage.input_tokens)
+            span.set_attribute("gen_ai.usage.output_tokens", resp.usage.output_tokens)
+            span.set_attribute(TRACING_ATTR_REASONING_TOKENS, resp.usage.reasoning_tokens)
 
     # Extract sidecar evidence if provided
     evidence: dict[str, list[str]] = {}

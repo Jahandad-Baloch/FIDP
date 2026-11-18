@@ -1,13 +1,23 @@
 // apps/web/src/components/layout/AppShell.tsx
-
 import React, { useEffect, useState } from 'react'
 import {
-  Layers, FileText, GitBranch, History, Settings,
-  PanelLeftClose, PanelLeftOpen, Sun, Moon,
+  LayoutDashboard,
+  Layers,
+  FileText,
+  GitBranch,
+  History,
+  Settings,
+  PanelLeftClose,
+  PanelLeftOpen,
+  Sun,
+  Moon,
+  LogOut,
 } from 'lucide-react'
 import type { HealthStatus } from '../../lib/contracts'
 import { tailId } from '../../lib/format'
 import { useThemeStore } from '../../lib/stores/themeStore'
+import { logout } from '../../lib/api'
+import { useAuthStore } from '../../lib/stores/authStore'
 import './layout.css'
 
 interface AppShellProps {
@@ -20,17 +30,24 @@ interface AppShellProps {
 }
 
 export const AppShell: React.FC<AppShellProps> = ({
-  currentPath, activeDocumentId, onNavigate, collapsed, onToggleCollapsed, children,
+  currentPath,
+  activeDocumentId,
+  onNavigate,
+  collapsed,
+  onToggleCollapsed,
+  children,
 }) => {
   const [health, setHealth] = useState<HealthStatus | null>(null)
   const theme = useThemeStore((s) => s.theme)
   const toggleTheme = useThemeStore((s) => s.toggle)
+  const user = useAuthStore((s) => s.user)
+  const sovereignMode = useAuthStore((s) => s.sovereignMode)
 
   useEffect(() => {
     let cancelled = false
     async function pollHealth() {
       try {
-        const res = await fetch('/api/health')
+        const res = await fetch('/api/health', { credentials: 'include' })
         if (res.ok && !cancelled) setHealth((await res.json()) as HealthStatus)
       } catch {
         if (!cancelled) setHealth({ status: 'down', version: '0.1.0', database: false })
@@ -38,28 +55,35 @@ export const AppShell: React.FC<AppShellProps> = ({
     }
     pollHealth()
     const interval = setInterval(pollHealth, 10_000)
-    return () => { cancelled = true; clearInterval(interval) }
+    return () => {
+      cancelled = true
+      clearInterval(interval)
+    }
   }, [])
 
-  const isQueue = !currentPath.startsWith('/documents/') && !currentPath.startsWith('/settings')
-  const isSettings = currentPath.startsWith('/settings')
-  const isGraph = currentPath.includes('/graph')
-  const isHistory = currentPath.includes('/history')
-  const isWorkspace = currentPath.startsWith('/documents/') && !isGraph && !isHistory
+  const cleanPath = currentPath.split('?')[0] || '/'
+  const isDashboard = cleanPath === '/' || cleanPath === ''
+  const isQueue = cleanPath.startsWith('/queue')
+  const isSettings = cleanPath.startsWith('/settings')
+  const isGraph = cleanPath.includes('/graph')
+  const isHistory = cleanPath.includes('/history')
+  const isWorkspace = cleanPath.startsWith('/documents/') && !isGraph && !isHistory
   const docId = activeDocumentId ?? null
 
   const docLink = (tab: '' | '/graph' | '/history') =>
     docId ? `/documents/${docId}${tab}` : '/queue'
 
-  const sectionLabel = isQueue
-    ? 'Document Queue'
-    : isSettings
-      ? 'Settings'
-      : isGraph
-        ? 'Pipeline Execution'
-        : isHistory
-          ? 'Document History'
-          : 'Review Workspace'
+  const sectionLabel = isDashboard
+    ? 'Operations Dashboard'
+    : isQueue
+      ? 'Document Queue'
+      : isSettings
+        ? 'Settings'
+        : isGraph
+          ? 'Pipeline Execution'
+          : isHistory
+            ? 'Document History'
+            : 'Review Workspace'
 
   return (
     <div className="app-shell">
@@ -82,8 +106,6 @@ export const AppShell: React.FC<AppShellProps> = ({
           )}
         </div>
 
-        {/* Collapsed mode: the toggle lives on its own row below the logo,
-            never on top of the brand mark. */}
         {collapsed && (
           <div className="sidebar-collapse-row">
             <button
@@ -99,6 +121,16 @@ export const AppShell: React.FC<AppShellProps> = ({
         )}
 
         <nav className="sidebar-nav">
+          <button
+            type="button"
+            className={`nav-link ${isDashboard ? 'active' : ''}`}
+            onClick={() => onNavigate('/')}
+            title="Operations Dashboard"
+            aria-current={isDashboard ? 'page' : undefined}
+          >
+            <LayoutDashboard width={16} height={16} className="nav-ico" />
+            {!collapsed && <span>Dashboard</span>}
+          </button>
           <button
             type="button"
             className={`nav-link ${isQueue ? 'active' : ''}`}
@@ -123,7 +155,9 @@ export const AppShell: React.FC<AppShellProps> = ({
           <div className="nav-group">
             {!collapsed && <div className="nav-group-label">Document</div>}
             {docId && !collapsed && (
-              <div className="nav-doc-chip mono" title={docId}>…{tailId(docId, 12)}</div>
+              <div className="nav-doc-chip mono" title={docId}>
+                …{tailId(docId, 12)}
+              </div>
             )}
             <button
               type="button"
@@ -177,11 +211,34 @@ export const AppShell: React.FC<AppShellProps> = ({
             {docId && (
               <>
                 <span className="crumb-sep">/</span>
-                <span className="crumb-doc mono" title={docId}>{docId}</span>
+                <span className="crumb-doc mono" title={docId}>
+                  {docId}
+                </span>
               </>
             )}
           </div>
           <div className="topbar-right">
+            {user && (
+              <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                <span className="dim" style={{ fontSize: 12, fontWeight: 600 }}>
+                  {user.display_name}
+                </span>
+                <span className="chip">{user.role ?? 'admin'}</span>
+                <button
+                  type="button"
+                  className="btn btn-xs btn-ghost"
+                  onClick={() => logout()}
+                  title="Sign out"
+                >
+                  <LogOut width={12} height={12} /> Sign Out
+                </button>
+              </div>
+            )}
+            {sovereignMode && (
+              <span className="chip chip-green" title="Egress allowlist & strict token auth enforced">
+                Sovereign AI
+              </span>
+            )}
             <button
               type="button"
               className="icon-btn theme-toggle"
