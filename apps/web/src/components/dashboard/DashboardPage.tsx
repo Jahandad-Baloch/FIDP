@@ -42,8 +42,25 @@ export const DashboardPage: React.FC<DashboardPageProps> = ({ onNavigate }) => {
   }, [])
 
   useEffect(() => {
-    fetchSummary()
-  }, [fetchSummary])
+    let ignore = false
+    getDashboardSummary()
+      .then((data) => {
+        if (!ignore) setSummary(data)
+      })
+      .catch((err) => {
+        if (!ignore) toast.error('Failed to load dashboard', (err as Error).message)
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [])
+
+  // useEffect(() => {
+  //   fetchSummary()
+  // }, [fetchSummary])
 
   useEffect(() => {
     const sse = new EventSource('/api/v1/runs/events', { withCredentials: true })

@@ -125,7 +125,8 @@ def test_scalars(layout, base):
         and st(base, "/period_end") == LinkStatus.EXACT
     )
     assert st(base, "/currency") == LinkStatus.DERIVED
-    assert st(base, "/institution") == LinkStatus.FUZZY  # only "www.scotiabank.com" printed
+    assert st(base, "/institution") == LinkStatus.EXACT
+    assert L["/institution"].note == "matched domain in URL"
 
 
 def test_report_and_contract_integration(base):

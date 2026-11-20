@@ -7,11 +7,11 @@ import json
 import socket
 from functools import lru_cache
 from pathlib import Path
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 from urllib.parse import urlparse
 
 from pydantic import Field, SecretStr, field_validator, model_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 DEV_DEFAULT_MASTER_KEY = "dGhpcy1pcy1hLXNlY3VyZS0zMi1ieXRlLWtleS0xMjM0NTY="
 
@@ -39,7 +39,7 @@ class AppSettings(BaseSettings):
     jwt_ttl_s: int = Field(default=3600, ge=60)
 
     # CORS
-    cors_origins: list[str] = [
+    cors_origins: Annotated[list[str], NoDecode] = [
         "http://localhost:5173",
         "http://localhost:80",
         "http://localhost",
@@ -47,7 +47,7 @@ class AppSettings(BaseSettings):
 
     # Sovereign AI / Air-Gap Egress Guardrails
     sovereign_mode: bool = False
-    allowed_llm_hosts: list[str] = ["localhost", "127.0.0.1", "::1"]
+    allowed_llm_hosts: Annotated[list[str], NoDecode] = ["localhost", "127.0.0.1", "::1"]
 
     # Worker & Work Queue Tuning
     worker_poll_interval_s: float = Field(default=1.0, ge=0.1)

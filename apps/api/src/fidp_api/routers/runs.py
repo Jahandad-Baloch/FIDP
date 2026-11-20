@@ -19,8 +19,8 @@ from fidp_contracts.pipeline.runs import (
     RunStatusEvent,
 )
 from fidp_contracts.pipeline.state import HitlAction, HitlDecision
-from fidp_contracts.settings import HitlPolicy, LlmProvider, LlmSelection
-from fidp_contracts.views import RunSummary, UserProfile
+from fidp_contracts.settings import HitlPolicy, LlmProvider, LlmSelection, UserProfile
+from fidp_contracts.views import RunSummary
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 

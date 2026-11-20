@@ -34,11 +34,12 @@ export const ReviewQueueSidebar: React.FC<ReviewQueueSidebarProps> = ({
   const selectPointer = useSelectionStore((s) => s.selectPointer)
   const [filterReason, setFilterReason] = useState<ReviewReason | 'all'>('all')
   const listRef = useRef<HTMLDivElement | null>(null)
+  const docType = originalResult?.document_type
 
   const activeDescriptor = useMemo(() => {
-    if (!originalResult?.document_type || !descriptors.length) return null
-    return descriptors.find((d) => d.type === originalResult.document_type) ?? null
-  }, [originalResult?.document_type, descriptors])
+    if (!docType || !descriptors.length) return null
+    return descriptors.find((d) => d.type === docType) ?? null
+  }, [docType, descriptors])
 
   const getFieldLabel = useCallback((pointer: string): string => {
     if (!activeDescriptor?.field_labels) return pointer

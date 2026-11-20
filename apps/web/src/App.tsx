@@ -54,8 +54,21 @@ export default function App() {
   }, [setUser])
 
   useEffect(() => {
-    hydrateAuth()
-  }, [hydrateAuth])
+    let ignore = false
+    getBootstrap()
+      .then((boot) => {
+        if (!ignore) setUser(boot.user, Boolean(boot.features?.sovereign_mode))
+      })
+      .catch(() => {
+        // 401 is handled inside apiFetch -> setAuthRequired(true)
+      })
+      .finally(() => {
+        if (!ignore) setBootLoading(false)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [setUser])
 
   const navigate = useCallback((to: string) => {
     if (window.location.pathname + window.location.search !== to) {

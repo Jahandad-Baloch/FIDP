@@ -552,8 +552,8 @@ def main(argv: list[str] | None = None) -> int:
 
     for w in dict.fromkeys(wire_warn + all_warn):
         print(f"warning: {w}", file=sys.stderr)
-    for s in dict.fromkeys(all_found.skipped):
-        print(f"note: skipped {s}", file=sys.stderr)
+    # for s in dict.fromkeys(all_found.skipped):
+    #     print(f"note: skipped {s}", file=sys.stderr)
 
     if args.check and not ok:
         print(

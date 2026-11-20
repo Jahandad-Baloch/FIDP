@@ -40,7 +40,6 @@ export const DocumentQueueTable: React.FC<DocumentQueueTableProps> = ({ onNaviga
 
   const fetchQueue = useCallback(async () => {
     try {
-      setLoading(true)
       const res = await listDocuments({
         status: activeFilter !== 'all' ? [activeFilter] : undefined,
         limit: pageSize,
@@ -55,7 +54,29 @@ export const DocumentQueueTable: React.FC<DocumentQueueTableProps> = ({ onNaviga
     }
   }, [activeFilter, page])
 
-  useEffect(() => { fetchQueue() }, [fetchQueue])
+  useEffect(() => {
+    let ignore = false
+    listDocuments({
+      status: activeFilter !== 'all' ? [activeFilter] : undefined,
+      limit: pageSize,
+      offset: page * pageSize,
+    })
+      .then((res) => {
+        if (!ignore) {
+          setDocuments(res.items)
+          setTotalCount(res.total ?? res.items.length)
+        }
+      })
+      .catch((err) => {
+        if (!ignore) toast.error('Failed to load queue', (err as Error).message)
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false)
+      })
+    return () => {
+      ignore = true
+    }
+  }, [activeFilter, page])
 
   useEffect(() => {
     const sse = new EventSource('/api/v1/runs/events', { withCredentials: true })

@@ -147,7 +147,7 @@ export class JsonPointerMap {
         readString()
       } else {
         // primitive: number, boolean, null
-        while (index < json.length && !/[\s,\}\]]/.test(json[index]!)) {
+        while (index < json.length && !/[\s,}\]]/.test(json[index]!)) {
           advance()
         }
       }

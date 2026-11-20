@@ -38,9 +38,12 @@ export const MonacoJsonEditor: React.FC<MonacoJsonEditorProps> = ({
   const pointerMapRef = useRef(pointerMap)
   const valueRef = useRef(value)
   const resultRef = useRef(result)
-  pointerMapRef.current = pointerMap
-  valueRef.current = value
-  resultRef.current = result
+
+  useEffect(() => {
+    pointerMapRef.current = pointerMap
+    valueRef.current = value
+    resultRef.current = result
+  }, [pointerMap, value, result])
 
   // Themes are registered before the editor is created so the `theme` prop is
   // valid on first paint and reactive on every toggle.

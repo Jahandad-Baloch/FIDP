@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import logging
+from functools import lru_cache
 from typing import Any, LiteralString, cast
 
 from fidp_api.pipeline.context import (
@@ -39,6 +40,43 @@ __all__ = [
     "build_pre_extract_graph",
     "get_pipeline_runner",
 ]
+
+
+@lru_cache(maxsize=1)
+def _allowed_checkpoint_modules() -> tuple[tuple[str, str], ...]:
+    """Dynamically discover all BaseModel and Enum classes in fidp_contracts."""
+    import importlib
+    import inspect
+    import pkgutil
+    from enum import Enum
+
+    import fidp_contracts
+    from pydantic import BaseModel
+
+    allowed: set[tuple[str, str]] = set()
+    prefix = f"{fidp_contracts.__name__}."
+
+    for mod_info in pkgutil.walk_packages(fidp_contracts.__path__, prefix=prefix):
+        # Skip test-only factories at runtime
+        if mod_info.name == "fidp_contracts.testing" or mod_info.name.endswith(".testing"):
+            continue
+        mod = importlib.import_module(mod_info.name)
+        for _, cls in inspect.getmembers(mod, inspect.isclass):
+            if cls.__module__.startswith(prefix) and issubclass(cls, (BaseModel, Enum)):
+                allowed.add((cls.__module__, cls.__name__))
+
+    return tuple(sorted(allowed))
+
+
+def _build_checkpoint_serde() -> Any:
+    import inspect
+
+    from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+
+    sig = inspect.signature(JsonPlusSerializer.__init__)
+    if "allowed_msgpack_modules" in sig.parameters:
+        return JsonPlusSerializer(allowed_msgpack_modules=list(_allowed_checkpoint_modules()))
+    return JsonPlusSerializer()
 
 
 def _route_after_hitl_gate(state: PipelineState) -> LiteralString:
@@ -95,6 +133,7 @@ def build_post_extract_graph() -> Any:
 
 def build_postgres_checkpointer(database_url: str) -> BaseCheckpointSaver:
     """Constructs a persistent PostgresSaver if PostgreSQL is configured, with graceful fallback."""
+    serde = _build_checkpoint_serde()
     try:
         import psycopg
         from langgraph.checkpoint.postgres import PostgresSaver
@@ -109,7 +148,7 @@ def build_postgres_checkpointer(database_url: str) -> BaseCheckpointSaver:
             row_factory=cast(Any, dict_row),
             prepare_threshold=0,
         )
-        checkpointer = PostgresSaver(cast(Any, conn))
+        checkpointer = PostgresSaver(cast(Any, conn), serde=serde)
         checkpointer.setup()
         logger.info("LangGraph persistent PostgresSaver initialized.")
         return checkpointer
@@ -118,14 +157,14 @@ def build_postgres_checkpointer(database_url: str) -> BaseCheckpointSaver:
             f"PostgresSaver initialization skipped ({exc}); using in-memory checkpointing. "
             "Execution states are persisted in RunNodeRow."
         )
-        return MemorySaver()
+        return MemorySaver(serde=serde)
 
 
 class PipelineRunner:
     """Orchestrates full, pre-extract, and post-extract pipeline execution."""
 
     def __init__(self, checkpointer: BaseCheckpointSaver | None = None) -> None:
-        self.checkpointer = checkpointer or MemorySaver()
+        self.checkpointer = checkpointer or MemorySaver(serde=_build_checkpoint_serde())
         self.graph = build_pipeline_graph().compile(
             checkpointer=self.checkpointer,
             interrupt_after=["hitl_gate"],
@@ -230,12 +269,11 @@ _runner: PipelineRunner | None = None
 
 
 def get_pipeline_runner(database_url: str | None = None) -> PipelineRunner:
-    """Process-safe singleton factory for PipelineRunner."""
     global _runner
     if _runner is None:
         if database_url and "postgresql" in database_url:
             checkpointer = build_postgres_checkpointer(database_url)
             _runner = PipelineRunner(checkpointer=checkpointer)
         else:
-            _runner = PipelineRunner(checkpointer=MemorySaver())
+            _runner = PipelineRunner(checkpointer=MemorySaver(serde=_build_checkpoint_serde()))
     return _runner

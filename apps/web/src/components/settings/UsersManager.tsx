@@ -1,6 +1,5 @@
 // apps/web/src/components/settings/UsersManager.tsx
-
-import React, { useCallback, useEffect, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { UserPlus } from 'lucide-react'
 import { createUser, listUsers, updateUser } from '../../lib/api'
 import type { Role, UserProfile } from '../../lib/contracts'
@@ -23,23 +22,29 @@ export const UsersManager: React.FC = () => {
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
 
-  const fetchUsers = useCallback(async () => {
-    try {
-      setLoading(true)
-      setErrorMsg(null)
-      setUsers(await listUsers())
-    } catch (err) {
-      setErrorMsg((err as Error).message)
-    } finally {
-      setLoading(false)
+  // Asynchronous initial load on mount without cascading setState
+  useEffect(() => {
+    let ignore = false
+    listUsers()
+      .then((data) => {
+        if (!ignore) {
+          setUsers(data)
+          setErrorMsg(null)
+        }
+      })
+      .catch((err) => {
+        if (!ignore) setErrorMsg((err as Error).message)
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false)
+      })
+    return () => {
+      ignore = true
     }
   }, [])
 
-  useEffect(() => {
-    fetchUsers()
-  }, [fetchUsers])
 
-  const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleCreate = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
     setFormError(null)
     if (password.length < 8) {

@@ -34,6 +34,11 @@ export const SettingsPage: React.FC = () => {
     return 'credentials'
   })
 
+  const effectiveActiveTab: SettingsTab =
+    bootstrap && !isAdmin && (activeTab === 'credentials' || activeTab === 'users')
+      ? 'models'
+      : activeTab
+
   const selectTab = (tab: SettingsTab) => {
     setActiveTab(tab)
     const url = new URL(window.location.href)
@@ -41,26 +46,37 @@ export const SettingsPage: React.FC = () => {
     window.history.replaceState({}, '', url.toString())
   }
 
-  const loadData = useCallback(async (isInitial = false) => {
+  const loadData = useCallback(async () => {
     try {
-      if (isInitial) setLoading(true)
       const boot = await getBootstrap()
       setBootstrap(boot)
       setUser(boot.user, Boolean(boot.features?.sovereign_mode))
     } catch (err) {
       console.error('Failed to load settings:', err)
     } finally {
-      if (isInitial) setLoading(false)
+      setLoading(false)
     }
   }, [setUser])
 
-  useEffect(() => { loadData(true) }, [loadData])
-
   useEffect(() => {
-    if (bootstrap && !isAdmin && (activeTab === 'credentials' || activeTab === 'users')) {
-      setActiveTab('models')
+    let ignore = false
+    getBootstrap()
+      .then((boot) => {
+        if (!ignore) {
+          setBootstrap(boot)
+          setUser(boot.user, Boolean(boot.features?.sovereign_mode))
+        }
+      })
+      .catch((err) => {
+        console.error('Failed to load settings:', err)
+      })
+      .finally(() => {
+        if (!ignore) setLoading(false)
+      })
+    return () => {
+      ignore = true
     }
-  }, [bootstrap, isAdmin, activeTab])
+  }, [setUser])
 
   if (loading) {
     return <div className="state-screen"><span className="spinner spinner-lg" /><span>Loading system configuration…</span></div>
@@ -69,7 +85,7 @@ export const SettingsPage: React.FC = () => {
     return (
       <div className="state-screen">
         <h3>Failed to load system settings</h3>
-        <button type="button" className="btn" onClick={() => loadData(true)}>Retry</button>
+        <button type="button" className="btn" onClick={() => loadData()}>Retry</button>
       </div>
     )
   }
@@ -94,8 +110,8 @@ export const SettingsPage: React.FC = () => {
               key={t.id}
               type="button"
               role="tab"
-              aria-selected={activeTab === t.id}
-              className={`settings-tab ${activeTab === t.id ? 'on' : ''}`}
+              aria-selected={effectiveActiveTab === t.id}
+              className={`settings-tab ${effectiveActiveTab === t.id ? 'on' : ''}`}
               onClick={() => selectTab(t.id)}
             >
               {t.icon} {t.label}
@@ -104,19 +120,19 @@ export const SettingsPage: React.FC = () => {
         </div>
 
         <div className="settings-content" role="tabpanel">
-          {activeTab === 'credentials' && isAdmin && (
-            <CredentialsManager credentials={bootstrap.credentials || []} onRefresh={() => loadData(false)} />
+          {effectiveActiveTab === 'credentials' && isAdmin && (
+            <CredentialsManager credentials={bootstrap.credentials || []} onRefresh={() => loadData()} />
           )}
           {activeTab === 'models' && (
             <ModelSettingsForm
               settings={bootstrap.settings}
               models={bootstrap.models}
               credentials={bootstrap.credentials || []}
-              onRefresh={() => loadData(false)}
+              onRefresh={() => loadData()}
             />
           )}
           {activeTab === 'hitl' && (
-            <HitlPolicyForm settings={bootstrap.settings} onRefresh={() => loadData(false)} />
+            <HitlPolicyForm settings={bootstrap.settings} onRefresh={() => loadData()} />
           )}
           {activeTab === 'users' && isAdmin && <UsersManager />}
         </div>

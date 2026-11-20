@@ -64,7 +64,7 @@ export const ModelSettingsForm: React.FC<ModelSettingsFormProps> = ({
     }
   }, [provider, credentialId, credentials])
 
-  const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSave = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
     setErrorMsg(null)
     const payload = {

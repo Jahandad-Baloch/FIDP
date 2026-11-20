@@ -231,7 +231,7 @@ test.describe('M6: Invoice Document Ingestion, Line-Item Review & Multi-Sheet Ex
 
     // 1. Navigate to Queue view
     await page.goto('/queue')
-    await expect(page.locator('.queue-container')).toBeVisible({ timeout: 10_000 })
+    await expect(page.locator('.queue-page')).toBeVisible({ timeout: 10_000 })
 
     await page.getByRole('button', { name: /Upload Documents/i }).click()
     await expect(page.locator('.upload-dialog')).toBeVisible()
@@ -252,23 +252,23 @@ test.describe('M6: Invoice Document Ingestion, Line-Item Review & Multi-Sheet Ex
 
     await page.getByRole('button', { name: /Start Processing/i }).click()
 
-    // 2. Queue row appears with invoice type and transitions to needs_review
+    // 2. Queue row appears with invoice type and transitions to needs review
     const queueRow = page.locator('.queue-row').filter({ hasText: mockFilename })
     await expect(queueRow).toBeVisible({ timeout: 10_000 })
-    await expect(queueRow.locator('.status-tag')).toContainText('needs_review', { timeout: 15_000 })
+    await expect(queueRow.locator('.chip.st-needs_review')).toContainText(/needs review/i, { timeout: 15_000 })
 
     // 3. Open Review Workspace
     await queueRow.click()
     await expect(page.locator('.pdf-viewport-container')).toBeVisible({ timeout: 15_000 })
     await expect(page.locator('.monaco-pane-container')).toBeVisible({ timeout: 15_000 })
-    await expect(page.locator('.review-sidebar-container')).toBeVisible()
+    await expect(page.locator('.rq')).toBeVisible()
 
     // 4. Line item review card in sidebar
-    const lineItemCard = page.locator('.review-card').filter({ hasText: /line_items/i }).first()
+    const lineItemCard = page.locator('.rq-card').filter({ hasText: /line_items/i }).first()
     await expect(lineItemCard).toBeVisible()
     await lineItemCard.click()
 
-    // Monaco highlights the line (use .first() to avoid strict mode violations on Monaco overlay elements)
+    // Monaco highlights the line
     await expect(page.locator('.selected-json-line').first()).toBeVisible()
 
     await page.keyboard.press('c')
@@ -281,7 +281,7 @@ test.describe('M6: Invoice Document Ingestion, Line-Item Review & Multi-Sheet Ex
     const exportModal = page.locator('.export-modal')
     await expect(exportModal).toBeVisible()
 
-    await exportModal.getByRole('button', { name: /Excel/i }).click()
+    await exportModal.getByRole('radio', { name: /Excel/i }).click()
 
     const downloadPromise = page.waitForEvent('download')
     await exportModal.getByRole('button', { name: /Download File/i }).click()

@@ -15,7 +15,7 @@ import sys
 # sys.path.insert(0, str(ROOT / "apps" / "api" / "src"))
 from fidp_api.db.models import ArtifactRow, DocumentRow, RunRow
 from fidp_api.db.session import SessionLocal
-from fidp_api.pipeline.prompts import build_evidence_text, build_extraction_prompt
+from fidp_api.pipeline.prompts import build_extraction_prompt
 from fidp_api.settings import get_settings
 from fidp_api.storage import LocalStorage
 from fidp_contracts.artifacts import ArtifactKind

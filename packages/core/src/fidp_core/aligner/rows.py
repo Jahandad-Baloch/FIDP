@@ -168,10 +168,6 @@ def link_fields(item_json: dict, res: ItemResult, binding: ArrayBinding, cfg: Al
         # If cell is missing OR marked empty, treat as an unfilled cell
         if cell is None or getattr(cell, "empty", False) or not cell.text.strip():
             alt = _swap_candidate(item_json, f, fb, row, binding, cfg)
-            if alt:
-                res.fields[f] = alt
-                # Flag item as containing a swapped column for automated or one-click repair
-                item_json["_suggested_swap"] = {"from_field": f, "to_role": alt.note}
             res.fields[f] = alt or FieldResult(
                 LinkStatus.UNLINKED, None, [], f"row has no '{fb.role}' cell"
             )

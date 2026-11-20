@@ -121,7 +121,7 @@ def build_extraction_prompt_v1(doc_type: DocumentType, evidence_text: str) -> tu
     return sys_prompt, user_prompt
 
 
-def compile_evidence_text(layout):
+def compile_evidence_text(layout) -> str:
     # Compile layout lines across all pages with page demarcations
     # Build segment lookup for separating side-by-side blocks
     smap = {s.id: s for s in layout.segments}

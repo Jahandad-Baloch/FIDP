@@ -209,10 +209,9 @@ test.describe('M5: Operator Journey & Queue Management', () => {
 
     const queueRow = page.locator('.queue-row').filter({ hasText: 'statement_batch_01.pdf' })
     await expect(queueRow).toBeVisible()
-    await expect(queueRow.locator('.status-tag')).toContainText('queued')
+    await expect(queueRow.locator('.chip.st-queued')).toContainText(/queued/i)
 
-    await expect(queueRow.locator('.status-tag')).toContainText('needs_review', { timeout: 15_000 })
-
+    await expect(queueRow.locator('.chip.st-needs_review')).toContainText(/needs review/i, { timeout: 15_000 })
     await page.getByRole('button', { name: 'Settings' }).click()
     await expect(page.getByRole('heading', { name: 'Settings' })).toBeVisible()
 

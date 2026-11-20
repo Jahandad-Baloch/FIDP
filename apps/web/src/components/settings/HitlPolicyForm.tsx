@@ -58,7 +58,7 @@ export const HitlPolicyForm: React.FC<HitlPolicyFormProps> = ({ settings, onRefr
     touch()
   }
 
-  const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSave = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
     setErrorMsg(null)
     const normalized: HitlPolicy = {

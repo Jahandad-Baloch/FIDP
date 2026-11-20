@@ -147,11 +147,20 @@ export const ReasoningModal: React.FC<ReasoningModalProps> = ({ runId, isOpen, o
   const [query, setQuery] = useState('')
   const contentRef = useRef<HTMLDivElement | null>(null)
 
+  const activeKey = isOpen ? runId : null
+  const [prevActiveKey, setPrevActiveKey] = useState(activeKey)
+  if (activeKey !== prevActiveKey) {
+    setPrevActiveKey(activeKey)
+    if (activeKey) {
+      setLoading(true)
+      setError(null)
+      setData(null)
+    }
+  }
+
   useEffect(() => {
     if (!isOpen || !runId) return
     let cancelled = false
-    setLoading(true)
-    setError(null)
     getRunReasoning(runId)
       .then((res) => { if (!cancelled) setData(res) })
       .catch((err) => { if (!cancelled) setError((err as Error).message) })
@@ -166,12 +175,13 @@ export const ReasoningModal: React.FC<ReasoningModalProps> = ({ runId, isOpen, o
     return () => window.removeEventListener('keydown', onKey)
   }, [isOpen, onClose])
 
-  const sections = useMemo(() => parseReasoning(data?.reasoning ?? ''), [data?.reasoning])
+  const reasoning = data?.reasoning
+  const sections = useMemo(() => parseReasoning(reasoning ?? ''), [reasoning])
 
   const matchCount = useMemo(() => {
-    if (!query.trim() || !data?.reasoning) return 0
-    return (data.reasoning.match(new RegExp(escapeRegExp(query), 'gi')) ?? []).length
-  }, [query, data?.reasoning])
+    if (!query.trim() || !reasoning) return 0
+    return (reasoning.match(new RegExp(escapeRegExp(query), 'gi')) ?? []).length
+  }, [query, reasoning])
 
   if (!isOpen) return null
 

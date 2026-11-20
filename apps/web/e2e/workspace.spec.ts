@@ -161,6 +161,27 @@ test.describe('M4: Frontend Core Workspace Sync & Review', () => {
         body: Buffer.from('%PDF-1.4\n1 0 obj<</Type/Catalog/Pages 2 0 R>>endobj\n2 0 obj<</Type/Pages/Count 1/Kids[3 0 R]>>endobj\n3 0 obj<</Type/Page/MediaBox[0 0 612 792]>>endobj\nxref\n0 4\n0000000000 65535 f\n0000000010 00000 n\n0000000053 00000 n\n0000000102 00000 n\ntrailer<</Size 4/Root 1 0 R>>\nstartxref\n149\n%%EOF'),
       })
     })
+
+    await page.route('**/api/v1/bootstrap', async (route) => {
+      await route.fulfill({
+        status: 200,
+        json: {
+          version: '0.1.0',
+          user: { user_id: 'usr_admin_default', display_name: 'Admin', role: 'admin' },
+          settings: {
+            user_id: 'usr_admin_default',
+            default_document_type: 'auto',
+            llm: { provider: 'openai', model: 'gpt-4o-mini', temperature: 0.0 },
+            hitl: { confidence_threshold: 0.85, auto_approve_when_clean: false },
+          },
+          credentials: [],
+          document_types: [],
+          models: [],
+          pipelines: [],
+          features: { auth_mode: 'local', sovereign_mode: false },
+        },
+      })
+    })
   })
 
   test('bidirectional selection synchronization between PDF and Monaco JSON', async ({ page }) => {
@@ -168,19 +189,19 @@ test.describe('M4: Frontend Core Workspace Sync & Review', () => {
 
     await expect(page.locator('.pdf-viewport')).toBeVisible()
     await expect(page.locator('.monaco-pane-container')).toBeVisible()
-    await expect(page.locator('.review-sidebar')).toBeVisible()
+    await expect(page.locator('.rq')).toBeVisible()
 
     // 1. Click word "344.22" in PDF
     const wordHitbox = page.locator('[data-word-text="344.22"]')
     await expect(wordHitbox).toBeVisible()
     await wordHitbox.click()
 
-    // Assert: Monaco editor decorates active line (use .first() to avoid strict mode violations on Monaco overlay elements)
+    // Assert: Monaco editor decorates active line
     const activeLine = page.locator('.monaco-editor .selected-json-line').first()
     await expect(activeLine).toBeVisible()
 
     // 2. Select low-confidence "/opening_balance" item from Review Queue Sidebar
-    const reviewCard = page.locator('.review-card').filter({ hasText: '/opening_balance' })
+    const reviewCard = page.locator('.rq-card').filter({ hasText: '/opening_balance' })
     await reviewCard.click()
 
     // Assert: SVG highlight on PDF pulses and becomes visible
@@ -191,14 +212,14 @@ test.describe('M4: Frontend Core Workspace Sync & Review', () => {
 
   test('keyboard review triage shortcuts (J/K navigation and C confirm)', async ({ page }) => {
     await page.goto('/documents/doc_test_statement')
-    await expect(page.locator('.review-sidebar')).toBeVisible()
+    await expect(page.locator('.rq')).toBeVisible()
 
     await expect(page.locator('.pending-pill')).toContainText('2 pending')
 
-    await page.locator('.review-sidebar').click()
+    await page.locator('.rq').click()
 
     await page.keyboard.press('j')
-    const selectedCard = page.locator('.review-card.selected')
+    const selectedCard = page.locator('.rq-card.sel')
     await expect(selectedCard).toBeVisible()
 
     await page.keyboard.press('c')
@@ -207,23 +228,40 @@ test.describe('M4: Frontend Core Workspace Sync & Review', () => {
   })
 
   test('optimistic concurrency conflict handling (HTTP 409)', async ({ page }) => {
+    let postHit = false
     await page.route('**/api/v1/documents/doc_test_statement/result*', async (route) => {
       if (route.request().method() === 'POST') {
+        postHit = true
         await route.fulfill({
           status: 409,
           contentType: 'application/json',
-          json: { detail: 'Version conflict. Document modified by another user.' },
+          json: {
+            detail: {
+              code: 'version_conflict',
+              message: 'Version conflict. Document modified by another user.',
+              server_version: 2,
+            },
+          },
         })
       } else {
-        await route.fulfill({ status: 200, json: MOCK_RESULT })
+        await route.fulfill({
+          status: 200,
+          json: postHit ? { ...MOCK_RESULT, version: 2 } : MOCK_RESULT,
+        })
       }
     })
 
     await page.goto('/documents/doc_test_statement')
-    await expect(page.locator('.hitl-header-toolbar')).toBeVisible()
+    await expect(page.locator('.docbar')).toBeVisible()
+    await expect(page.locator('.rq')).toBeVisible()
 
-    const saveButton = page.getByRole('button', { name: 'Save Changes' })
-    await expect(saveButton).toBeVisible()
+    // Confirm one field so the draft becomes dirty and "Save draft" is enabled
+    await page.locator('.rq').click()
+    await page.keyboard.press('j')
+    await page.keyboard.press('c')
+
+    const saveButton = page.getByRole('button', { name: /Save draft/i })
+    await expect(saveButton).toBeEnabled()
     await saveButton.click()
 
     await expect(page.locator('.conflict-modal')).toBeVisible()

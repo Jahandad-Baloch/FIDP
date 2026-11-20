@@ -18,6 +18,14 @@ export const CredentialsManager: React.FC<CredentialsManagerProps> = ({
   const [credentials, setCredentials] = useState<ProviderCredentialView[]>(
     Array.isArray(initialCredentials) ? initialCredentials : [],
   )
+  const [prevInitial, setPrevInitial] = useState(initialCredentials)
+  if (initialCredentials !== prevInitial) {
+    setPrevInitial(initialCredentials)
+    if (Array.isArray(initialCredentials)) {
+      setCredentials(initialCredentials)
+    }
+  }
+
   const [isModalOpen, setIsModalOpen] = useState(false)
   const [provider, setProvider] = useState<LlmProvider>('openai')
   const [label, setLabel] = useState('')
@@ -34,12 +42,23 @@ export const CredentialsManager: React.FC<CredentialsManagerProps> = ({
     }
   }, [])
 
-  useEffect(() => { fetchCredentials() }, [fetchCredentials])
   useEffect(() => {
-    if (Array.isArray(initialCredentials) && initialCredentials.length > 0) setCredentials(initialCredentials)
+    if (!initialCredentials) {
+      let ignore = false
+      listCredentials()
+        .then((data) => {
+          if (!ignore && Array.isArray(data)) setCredentials(data)
+        })
+        .catch((err) => {
+          console.error('Failed to load credentials:', err)
+        })
+      return () => {
+        ignore = true
+      }
+    }
   }, [initialCredentials])
 
-  const handleCreateCredential = async (e: React.FormEvent<HTMLFormElement>) => {
+  const handleCreateCredential = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault()
     setFormError(null)
     const result = credentialFormSchema.safeParse({ provider, label, api_key: apiKey })

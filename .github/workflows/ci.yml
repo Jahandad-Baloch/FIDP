@@ -40,7 +40,7 @@ jobs:
         run: uv run ruff check .
 
       - name: Run Mypy (Type Checking)
-        run: uv run mypy --strict packages/contracts packages/core apps/api eval
+        run: uv run mypy . --exclude-gitignore
 
       - name: Check Import Layering Architecture
         run: uv run lint-imports

@@ -25,9 +25,45 @@ _EFFORT_BUDGET_MAP = {
     "max": 16384,
 }
 
+_COHERE_SUPPORTED_FORMATS = frozenset({"date-time", "uuid", "date", "time"})
+_COHERE_UNSUPPORTED_KEYS = frozenset(
+    {
+        "default",
+        "title",
+        "examples",
+        "$schema",
+        "oneOf",
+        "not",
+        "minimum",
+        "maximum",
+        "exclusiveMinimum",
+        "exclusiveMaximum",
+        "multipleOf",
+        "minItems",
+        "maxItems",
+        "uniqueItems",
+        "minLength",
+        "maxLength",
+    }
+)
+_JSON_SCHEMA_COMPATIBLE_PREFIXES = (
+    "command-a-03-2025",
+    "command-a-plus",
+    "command-r-plus",
+    "command-r-08-2024",
+    "command-r",
+)
+
+
+def _supports_cohere_json_schema(model: str) -> bool:
+    m = model.lower()
+    if "reasoning" in m or "r7b" in m or "translate" in m:
+        return False
+    return any(m.startswith(p) for p in _JSON_SCHEMA_COMPATIBLE_PREFIXES)
+
 
 def _to_cohere_json_schema(raw_schema: dict[str, Any]) -> dict[str, Any]:
-    """Inline local $defs/$ref references and strip unsupported metadata for Cohere response_format."""
+    """Transform a Pydantic JSON schema into Cohere Structured Outputs compliant JSON Schema."""
     schema_copy: dict[str, Any] = json.loads(json.dumps(raw_schema))
     defs = schema_copy.pop("$defs", {}) or schema_copy.pop("definitions", {}) or {}
 
@@ -36,6 +72,14 @@ def _to_cohere_json_schema(raw_schema: dict[str, Any]) -> dict[str, Any]:
             return [_resolve(item) for item in node]
         if not isinstance(node, dict):
             return node
+
+        # Unwrap single-item allOf wrappers emitted around $ref by Pydantic
+        if "allOf" in node and isinstance(node["allOf"], list) and len(node["allOf"]) == 1:
+            merged_all = dict(node)
+            inner = merged_all.pop("allOf")[0]
+            if isinstance(inner, dict):
+                merged_all = {**inner, **merged_all}
+            return _resolve(merged_all)
 
         if "$ref" in node and isinstance(node["$ref"], str):
             ref_name = node["$ref"].split("/")[-1]
@@ -48,13 +92,36 @@ def _to_cohere_json_schema(raw_schema: dict[str, Any]) -> dict[str, Any]:
 
         cleaned: dict[str, Any] = {}
         for k, v in node.items():
-            if k in ("default", "title"):
+            if k in _COHERE_UNSUPPORTED_KEYS or k == "allOf":
+                continue
+            if k == "format":
+                if isinstance(v, str) and v in _COHERE_SUPPORTED_FORMATS:
+                    cleaned[k] = v
+                continue
+            if k == "pattern" and isinstance(v, str):
+                # Strip leading/trailing anchors; drop if lookarounds or inner anchors exist
+                if "?=" in v or "?!" in v:
+                    continue
+                stripped = v.removeprefix("^").removesuffix("$")
+                if "^" in stripped or "$" in stripped or not stripped:
+                    continue
+                cleaned[k] = stripped
                 continue
             cleaned[k] = _resolve(v)
+
+        props = cleaned.get("properties")
+        if isinstance(props, dict) and props:
+            cleaned["required"] = list(props.keys())
+            cleaned["additionalProperties"] = False
+
         return cleaned
 
     resolved = _resolve(schema_copy)
-    return resolved if isinstance(resolved, dict) else schema_copy
+    if isinstance(resolved, dict):
+        if "type" not in resolved:
+            resolved["type"] = "object"
+        return resolved
+    return schema_copy
 
 
 class CohereAdapter(LlmProviderAdapter):
@@ -104,7 +171,13 @@ class CohereAdapter(LlmProviderAdapter):
         }
 
         # Structured output via Cohere ResponseFormatV2
-        if request.json_schema:
+        # use json_schema only on compatible model
+        use_thinking = "thinking" in payload and payload["thinking"].get("type") == "enabled"
+        if (
+            request.json_schema
+            and _supports_cohere_json_schema(selection.model)
+            and not use_thinking
+        ):
             payload["response_format"] = {
                 "type": "json_object",
                 "json_schema": _to_cohere_json_schema(request.json_schema),
