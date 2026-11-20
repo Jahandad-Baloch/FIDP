@@ -46,7 +46,7 @@ jobs:
         run: uv run lint-imports
 
       - name: Run Pytest Suite with Coverage
-        run: uv run pytest packages/core apps/api eval -v --cov=packages --cov=apps/api --durations=10
+        run: uv run pytest packages/contracts packages/core apps/api eval -v --cov=packages --cov=apps/api --durations=10
 
   # =========================================================================
   # 2. Strict Schema Drift & TypeScript Contract Parity
@@ -87,7 +87,7 @@ jobs:
           cd apps/web
           npm ci
           npx json-schema-to-typescript -i ../../build/contracts.schema.json -o src/lib/contracts.d.ts --unreachableDefinitions
-          git diff --exit-code src/lib/contracts.d.ts || (echo "Error: TypeScript contracts.d.ts is out of sync with Pydantic contracts. Run 'uv run python scripts/export_json_schema.py' and commit." && exit 1)
+          git diff --exit-code src/lib/contracts.d.ts || (echo "Error: TypeScript contracts.d.ts is out of sync with Pydantic contracts. Run 'uv run python scripts/export_json_schema.py build/contracts.schema.json' and 'npm run gen:contracts' in apps/web and commit." && exit 1)
 
   # =========================================================================
   # 3. Frontend Lint, Typecheck & Production Build
