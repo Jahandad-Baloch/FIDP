@@ -8,7 +8,7 @@ from datetime import datetime, timedelta
 from fidp_contracts.common import ApiError, new_id, utcnow
 from fidp_contracts.errors import ErrorCode, make_error
 from fidp_contracts.pipeline.jobs import Job, JobKind, JobPayload, JobStatus, RetryPolicy
-from sqlalchemy import or_, select
+from sqlalchemy import or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -115,6 +115,54 @@ def claim(
             & (JobRow.attempts < JobRow.max_attempts)
         ),
     )
+
+    if s.bind and s.bind.dialect.name == "sqlite":
+        for _ in range(50):
+            q = (
+                select(JobRow)
+                .where(runnable_condition, JobRow.run_after <= now)
+                .order_by(
+                    JobRow.priority.desc(),
+                    JobRow.run_after.asc(),
+                    JobRow.created_at.asc(),
+                    JobRow.job_id.asc(),
+                )
+                .limit(1)
+            )
+            if kinds:
+                q = q.where(JobRow.kind.in_([k.value for k in kinds]))
+
+            row = s.execute(q).scalars().first()
+            if row is None:
+                return None
+
+            old_fence = row.fence_token or 0
+            res = s.execute(
+                update(JobRow)
+                .where(
+                    JobRow.job_id == row.job_id,
+                    JobRow.fence_token == old_fence,
+                    runnable_condition,
+                )
+                .values(
+                    status=JobStatus.RUNNING.value,
+                    attempts=JobRow.attempts + 1,
+                    locked_by=worker_id,
+                    locked_at=now,
+                    fence_token=old_fence + 1,
+                    updated_at=now,
+                )
+            )
+            if res.rowcount == 1:
+                s.expire(row)
+                refreshed = (
+                    s.execute(select(JobRow).where(JobRow.job_id == row.job_id)).scalars().one()
+                )
+                return job_from_row(refreshed)
+
+            # Lost the CAS race to another thread: clear stale read snapshot and retry
+            s.rollback()
+        return None
 
     q = (
         select(JobRow)
