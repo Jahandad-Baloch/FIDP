@@ -86,7 +86,6 @@ def init_opentelemetry(app: Any) -> None:
         from opentelemetry import trace
         from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
         from opentelemetry.instrumentation.fastapi import FastAPIInstrumentor
-        from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
         from opentelemetry.sdk.resources import Resource
         from opentelemetry.sdk.trace import TracerProvider
         from opentelemetry.sdk.trace.export import BatchSpanProcessor
@@ -99,13 +98,12 @@ def init_opentelemetry(app: Any) -> None:
 
         FastAPIInstrumentor.instrument_app(app, tracer_provider=provider)
 
-        # Safely attempt SQLAlchemy instrumentation
         try:
-            from .db.session import engine
+            from opentelemetry.instrumentation.psycopg import PsycopgInstrumentor
 
-            SQLAlchemyInstrumentor().instrument(engine=engine)
-        except Exception as sqla_err:
-            logger.debug(f"SQLAlchemy OTel instrumentation skipped: {sqla_err}")
+            PsycopgInstrumentor().instrument(tracer_provider=provider)
+        except Exception as db_err:
+            logger.debug(f"Psycopg OTel instrumentation skipped: {db_err}")
 
         logger.info(f"OpenTelemetry initialized -> {endpoint}")
     except ImportError:
@@ -129,7 +127,7 @@ def configure_langsmith_guard() -> None:
 
 
 def init_worker_opentelemetry(service_name: str = "fidp-worker") -> None:
-    """Initialize OpenTelemetry TracerProvider and SQLAlchemy instrumentation for the worker."""
+    """Initialize OpenTelemetry TracerProvider and Psycopg instrumentation for the worker."""
     configure_langsmith_guard()
     settings = get_settings()
     endpoint = (settings.otel_endpoint or "").strip()
@@ -140,7 +138,6 @@ def init_worker_opentelemetry(service_name: str = "fidp-worker") -> None:
     try:
         from opentelemetry import trace
         from opentelemetry.exporter.otlp.proto.grpc.trace_exporter import OTLPSpanExporter
-        from opentelemetry.instrumentation.sqlalchemy import SQLAlchemyInstrumentor
         from opentelemetry.sdk.resources import Resource
         from opentelemetry.sdk.trace import TracerProvider
         from opentelemetry.sdk.trace.export import BatchSpanProcessor
@@ -151,11 +148,11 @@ def init_worker_opentelemetry(service_name: str = "fidp-worker") -> None:
         trace.set_tracer_provider(provider)
 
         try:
-            from .db.session import engine
+            from opentelemetry.instrumentation.psycopg import PsycopgInstrumentor
 
-            SQLAlchemyInstrumentor().instrument(engine=engine)
-        except Exception as sqla_err:
-            logger.debug(f"Worker SQLAlchemy OTel instrumentation skipped: {sqla_err}")
+            PsycopgInstrumentor().instrument(tracer_provider=provider)
+        except Exception as db_err:
+            logger.debug(f"Worker Psycopg OTel instrumentation skipped: {db_err}")
 
         logger.info(f"Worker OpenTelemetry initialized -> {endpoint}")
     except ImportError:
