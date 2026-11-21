@@ -4,11 +4,12 @@ retries with backoff, stale-lock recovery.
 Synchronous Session API (workers are plain processes; FastAPI calls it from a threadpool)."""
 
 from datetime import datetime, timedelta
+from typing import Any, cast
 
 from fidp_contracts.common import ApiError, new_id, utcnow
 from fidp_contracts.errors import ErrorCode, make_error
 from fidp_contracts.pipeline.jobs import Job, JobKind, JobPayload, JobStatus, RetryPolicy
-from sqlalchemy import or_, select, update
+from sqlalchemy import CursorResult, or_, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -137,21 +138,24 @@ def claim(
                 return None
 
             old_fence = row.fence_token or 0
-            res = s.execute(
-                update(JobRow)
-                .where(
-                    JobRow.job_id == row.job_id,
-                    JobRow.fence_token == old_fence,
-                    runnable_condition,
-                )
-                .values(
-                    status=JobStatus.RUNNING.value,
-                    attempts=JobRow.attempts + 1,
-                    locked_by=worker_id,
-                    locked_at=now,
-                    fence_token=old_fence + 1,
-                    updated_at=now,
-                )
+            res = cast(
+                CursorResult[Any],
+                s.execute(
+                    update(JobRow)
+                    .where(
+                        JobRow.job_id == row.job_id,
+                        JobRow.fence_token == old_fence,
+                        runnable_condition,
+                    )
+                    .values(
+                        status=JobStatus.RUNNING.value,
+                        attempts=JobRow.attempts + 1,
+                        locked_by=worker_id,
+                        locked_at=now,
+                        fence_token=old_fence + 1,
+                        updated_at=now,
+                    )
+                ),
             )
             if res.rowcount == 1:
                 s.expire(row)
