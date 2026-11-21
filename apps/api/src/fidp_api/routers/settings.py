@@ -21,10 +21,9 @@ from sqlalchemy.orm import Session
 
 from ..db.models import CredentialRow, UserSettingsRow
 from ..dependencies import get_current_user_id, get_db
-from ..security import CredentialVault
+from ..security import get_vault
 
 router = APIRouter(prefix="/api/v1/settings", tags=["settings"])
-vault = CredentialVault()
 
 
 def _to_doc_type_choice(val: str | None) -> DocumentTypeChoice:
@@ -162,7 +161,7 @@ def create_credential(
     db: Annotated[Session, Depends(get_db)],
     user_id: Annotated[str, Depends(get_current_user_id)],
 ) -> ProviderCredentialView:
-    encrypted_key, last4 = vault.encrypt_key(body.api_key)
+    encrypted_key, last4 = get_vault().encrypt_key(body.api_key)
     cred_id = new_id("cred")
     now = utcnow()
 

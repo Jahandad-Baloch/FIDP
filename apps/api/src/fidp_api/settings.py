@@ -13,7 +13,7 @@ from urllib.parse import urlparse
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
-DEV_DEFAULT_MASTER_KEY = "dGhpcy1pcy1hLXNlY3VyZS0zMi1ieXRlLWtleS0xMjM0NTY="
+DEV_DEFAULT_MASTER_KEY = "MDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDA="
 
 
 class AppSettings(BaseSettings):
