@@ -7,7 +7,7 @@
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6.svg?logo=typescript)](https://www.typescriptlang.org/)
 [![Docker](https://img.shields.io/badge/Docker-Production%20Stack-2496ED.svg?logo=docker)](docker-compose.yml)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1.svg?logo=postgresql)](https://www.postgresql.org/)
-[![CI](https://github.com/Jahandad-Baloch/FIDP/actions/workflows/ci.yml/badge.svg?event=workflow_run)](https://github.com/Jahandad-Baloch/FIDP/actions/workflows/ci.yml)
+[![CI](https://github.com/Jahandad-Baloch/FIDP/actions/workflows/ci.yml/badge.svg)](https://github.com/Jahandad-Baloch/FIDP/actions/workflows/ci.yml)
 
 **Deterministic Grounding · Monotone Sequence Alignment · Sub-10ms Local Re-alignment · Air-Gapped LLM Execution**
 
