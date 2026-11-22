@@ -213,7 +213,7 @@ def user_from_row(row: UserRow) -> UserProfile:
 
 
 def settings_to_row(s: UserSettings) -> UserSettingsRow:
-    return UserSettingsRow(**_kwargs(s, {"llm", "hitl", "ui"}))
+    return UserSettingsRow(**_kwargs(s, {"llm", "hitl", "privacy", "ui"}))
 
 
 def settings_from_row(row: UserSettingsRow) -> UserSettings:

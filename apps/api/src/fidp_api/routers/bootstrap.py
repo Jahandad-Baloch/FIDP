@@ -11,6 +11,7 @@ from fidp_contracts.settings import (
     HitlPolicy,
     LlmProvider,
     LlmSelection,
+    PrivacyPolicy,
     ProviderCredentialView,
     Role,
     UiPreferences,
@@ -166,6 +167,7 @@ def get_bootstrap(
             default_document_type="auto",
             llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini"),
             hitl=HitlPolicy(),
+            privacy=PrivacyPolicy(),
             ui=UiPreferences(),
             updated_at=utcnow(),
         )
@@ -174,6 +176,7 @@ def get_bootstrap(
             default_document_type=settings_obj.default_document_type,
             llm=settings_obj.llm.model_dump(mode="json"),
             hitl=settings_obj.hitl.model_dump(mode="json"),
+            privacy=settings_obj.privacy.model_dump(mode="json"),
             ui=settings_obj.ui.model_dump(mode="json"),
             updated_at=utcnow(),
         )
@@ -190,6 +193,7 @@ def get_bootstrap(
         default_document_type=settings_row.default_document_type,  # type: ignore
         llm=LlmSelection.model_validate(settings_row.llm),
         hitl=HitlPolicy.model_validate(settings_row.hitl),
+        privacy=PrivacyPolicy.model_validate(settings_row.privacy or {}),
         ui=UiPreferences.model_validate(settings_row.ui),
         updated_at=settings_row.updated_at,
     )

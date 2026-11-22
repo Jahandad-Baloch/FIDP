@@ -3,6 +3,7 @@
 
 from fidp_contracts.doctypes.base import DocumentType
 from fidp_contracts.layout import LayoutIndex
+from fidp_contracts.settings import PrivacyPolicy
 
 
 def build_evidence_text(layout: LayoutIndex) -> str:
@@ -34,8 +35,14 @@ def build_evidence_text(layout: LayoutIndex) -> str:
     return "\n".join(evidence_lines)
 
 
-def build_extraction_prompt(doc_type: DocumentType, evidence_text: str) -> tuple[str, str]:
+def build_extraction_prompt(
+    doc_type: DocumentType,
+    evidence_text: str,
+    privacy: PrivacyPolicy | None = None,
+) -> tuple[str, str]:
     """Generate specialized system instructions and structured user prompt."""
+    effective_privacy = privacy or PrivacyPolicy()
+
     if doc_type == DocumentType.INVOICE:
         sys_prompt = (
             "You are an expert financial document extraction engine. "
@@ -54,6 +61,25 @@ def build_extraction_prompt(doc_type: DocumentType, evidence_text: str) -> tuple
         )
         return sys_prompt, user_prompt
 
+    acct_rule = (
+        "Mask account numbers by replacing all but the last 4 digits with asterisks (e.g. '***3468' or '****4682')."
+        if effective_privacy.mask_account_numbers
+        else "Extract the full account number exactly as printed without masking."
+    )
+
+    if effective_privacy.mask_account_holder:
+        holder_rule = (
+            "Mask the account holder's full name by replacing all but the first letter of each "
+            "word with asterisks (e.g. 'J*** A***')."
+        )
+    elif effective_privacy.mask_last_name:
+        holder_rule = (
+            "Keep the account holder's given name(s) as printed and mask only the last name by "
+            "replacing all but its first letter with asterisks (e.g. 'John A***')."
+        )
+    else:
+        holder_rule = "Extract the account holder's full name exactly as printed."
+
     sys_prompt = (
         "You are an expert financial document extraction engine. "
         "Extract bank statement transactions and summary figures accurately.\n"
@@ -62,62 +88,18 @@ def build_extraction_prompt(doc_type: DocumentType, evidence_text: str) -> tuple
         "2. IMPORTANT: Do NOT include 'Opening Balance' or 'Closing Balance' summary lines as items in the 'transactions' array.\n"
         "3. Every transaction in the 'transactions' array MUST be a real transaction with either a positive 'withdrawal' or 'deposit'. "
         "Leave the other field null (e.g., if withdrawal exists, deposit must be null, NOT 0.00).\n"
-        "4. Mask account numbers by replacing all but the last 4 digits with asterisks (e.g. '***3468' or '****4682').\n"
-        "5. Format all dates as YYYY-MM-DD and numbers as strings without currency signs.\n"
-        "6. ARITHMETIC BALANCE CHECK: For every transaction line, check the previous balance. "
+        f"4. {acct_rule}\n"
+        f"5. {holder_rule}\n"
+        "6. Format all dates as YYYY-MM-DD and numbers as strings without currency signs.\n"
+        "7. ARITHMETIC BALANCE CHECK: For every transaction line, check the previous balance. "
         "If (Previous Balance + Amount == Current Balance), the transaction is a DEPOSIT. "
         "If (Previous Balance - Amount == Current Balance), the transaction is a WITHDRAWAL.\n"
-        "7. Return the JSON object matching the BankStatementExtraction schema."
+        "8. Return the JSON object matching the BankStatementExtraction schema."
     )
     user_prompt = (
         f"Extract bank statement details from the layout lines below.\n"
         f"Layout Lines:\n{evidence_text}\n"
     )
-    return sys_prompt, user_prompt
-
-
-def build_extraction_prompt_v1(doc_type: DocumentType, evidence_text: str) -> tuple[str, str]:
-    """Generates specialized system instructions and structured prompt."""
-    if doc_type == DocumentType.INVOICE:
-        sys_prompt = (
-            "You are an expert financial document extraction engine. "
-            "Extract structured invoice fields exactly as printed.\n"
-            "Rules:\n"
-            "1. Currency must be an ISO-4217 3-letter code (e.g. 'CAD', 'USD', 'EUR', 'GBP').\n"
-            "2. Extract every line item with description, quantity, unit_price, and amount.\n"
-            "3. Dates must be formatted as YYYY-MM-DD.\n"
-            "4. Return clean numeric values as strings without currency signs.\n"
-            "5. You may optionally provide an 'evidence' dictionary mapping JSON pointers to layout line IDs."
-        )
-        user_prompt = (
-            f"Extract all invoice details from the marked layout lines below.\n"
-            f"Layout Lines:\n{evidence_text}\n\n"
-            f"Output must be valid JSON matching the invoice schema."
-        )
-        return sys_prompt, user_prompt
-
-    # Bank statement prompt
-    sys_prompt = (
-        "You are an expert financial document extraction engine. "
-        "Extract bank statement transactions and summary figures accurately.\n"
-        "Rules:\n"
-        "1. Extract opening_balance and closing_balance into the top-level fields only.\n"
-        "2. IMPORTANT: Do NOT include 'Opening Balance' or 'Closing Balance' summary lines as items in the 'transactions' array.\n"
-        "3. Every transaction in the 'transactions' array MUST be a real transaction with either a positive 'withdrawal' or 'deposit'. "
-        "Leave the other field null (e.g., if withdrawal exists, deposit must be null, NOT 0.00).\n"
-        "4. Mask account numbers by replacing all but the last 4 digits with asterisks (e.g. '***3468' or '****4682').\n"
-        "5. Format all dates as YYYY-MM-DD and numbers as strings without currency signs.\n"
-        "6. ARITHMETIC BALANCE CHECK: For every transaction line, check the previous balance. "
-        "If (Previous Balance + Amount == Current Balance), the transaction is a DEPOSIT. "
-        "If (Previous Balance - Amount == Current Balance), the transaction is a WITHDRAWAL.\n"
-        "7. Return the JSON object matching the BankStatementExtraction schema."
-    )
-
-    user_prompt = (
-        f"Extract bank statement details from the layout lines below.\n"
-        f"Layout Lines:\n{evidence_text}\n"
-    )
-
     return sys_prompt, user_prompt
 
 

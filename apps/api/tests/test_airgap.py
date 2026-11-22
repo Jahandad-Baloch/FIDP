@@ -24,7 +24,7 @@ from fidp_contracts.llm import LlmRequest
 from fidp_contracts.pipeline.kinds import NodeStatus
 from fidp_contracts.pipeline.runs import RunConfigSnapshot
 from fidp_contracts.pipeline.state import PipelineState
-from fidp_contracts.settings import HitlPolicy, LlmProvider, LlmSelection
+from fidp_contracts.settings import HitlPolicy, LlmProvider, LlmSelection, PrivacyPolicy
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 from sqlalchemy import create_engine
@@ -115,6 +115,7 @@ def test_airgap_local_provider_isolation(tmp_path: Path, socket_monitor):
             base_url="http://127.0.0.1:11434/v1",
         ),
         hitl=HitlPolicy(),
+        privacy=PrivacyPolicy(),
     )
 
     # Seed minimal valid PDF artifact and persist metadata

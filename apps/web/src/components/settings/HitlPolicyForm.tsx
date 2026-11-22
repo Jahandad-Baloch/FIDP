@@ -3,8 +3,8 @@
 import React, { useEffect, useState } from 'react'
 import { Check } from 'lucide-react'
 import { patchUserSettings } from '../../lib/api'
-import type { HitlPolicy, UserSettings } from '../../lib/contracts'
-import { hitlPolicySchema, isValidPointerPattern } from '../../lib/schemas'
+import type { HitlPolicy, PrivacyPolicy, UserSettings } from '../../lib/contracts'
+import { hitlPolicySchema, isValidPointerPattern, privacyPolicySchema } from '../../lib/schemas'
 import { toast } from '../../lib/stores/toastStore'
 import './settings.css'
 
@@ -21,9 +21,23 @@ export const HitlPolicyForm: React.FC<HitlPolicyFormProps> = ({ settings, onRefr
   const [savedPulse, setSavedPulse] = useState(false)
   const [dirty, setDirty] = useState(false)
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
+  const [privacy, setPrivacy] = useState<PrivacyPolicy>(
+      settings.privacy || {
+        mask_account_numbers: true,
+        mask_account_holder: false,
+        mask_last_name: false,
+      },
+    )
 
   useEffect(() => {
     setPolicy(settings.hitl || {})
+    setPrivacy(
+      settings.privacy || {
+        mask_account_numbers: true,
+        mask_account_holder: false,
+        mask_last_name: false,
+      },
+    )
     setDirty(false)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [settings.updated_at])
@@ -76,9 +90,20 @@ export const HitlPolicyForm: React.FC<HitlPolicyFormProps> = ({ settings, onRefr
       setErrorMsg(validation.error.issues[0]?.message || 'Invalid HITL policy.')
       return
     }
+    const normalizedPrivacy: PrivacyPolicy = {
+      mask_account_numbers: privacy.mask_account_numbers ?? true,
+      mask_account_holder: privacy.mask_account_holder ?? false,
+      mask_last_name: privacy.mask_account_holder ? false : (privacy.mask_last_name ?? false),
+    }
+    const privacyValidation = privacyPolicySchema.safeParse(normalizedPrivacy)
+    if (!privacyValidation.success) {
+      setErrorMsg(privacyValidation.error.issues[0]?.message || 'Invalid privacy masking policy.')
+      return
+    }
+
     try {
       setSaving(true)
-      await patchUserSettings({ hitl: normalized })
+      await patchUserSettings({ hitl: normalized, privacy: normalizedPrivacy })
       setSavedPulse(true)
       window.setTimeout(() => setSavedPulse(false), 2500)
       toast.success('HITL policy saved', `Global threshold ${Math.round((normalized.confidence_threshold ?? 0.85) * 100)}%`)
@@ -174,7 +199,65 @@ export const HitlPolicyForm: React.FC<HitlPolicyFormProps> = ({ settings, onRefr
             </tbody>
           </table>
         </div>
-
+        <div>
+          <h4 style={{ fontSize: 12.5, marginBottom: 4 }}>Privacy &amp; PII Masking (Bank Statements)</h4>
+          <span className="form-hint" style={{ display: 'block', marginBottom: 8 }}>
+            Controls whether account identifiers and holder names are redacted during extraction.
+          </span>
+          <div className="toggle-group">
+            <label htmlFor="toggle-mask-acct">
+              Mask account numbers (keep last 4 digits only, e.g. <code>****4682</code>)
+            </label>
+            <input
+              id="toggle-mask-acct"
+              type="checkbox"
+              className="toggle-input"
+              checked={privacy.mask_account_numbers ?? true}
+              onChange={() => {
+                setPrivacy((p) => ({ ...p, mask_account_numbers: !(p.mask_account_numbers ?? true) }))
+                touch()
+              }}
+            />
+          </div>
+          <div className="toggle-group">
+            <label htmlFor="toggle-mask-holder">
+              Mask full account holder name (e.g. <code>J*** A***</code>)
+            </label>
+            <input
+              id="toggle-mask-holder"
+              type="checkbox"
+              className="toggle-input"
+              checked={privacy.mask_account_holder ?? false}
+              onChange={() => {
+                setPrivacy((p) => {
+                  const next = !(p.mask_account_holder ?? false)
+                  return {
+                    ...p,
+                    mask_account_holder: next,
+                    mask_last_name: next ? false : p.mask_last_name,
+                  }
+                })
+                touch()
+              }}
+            />
+          </div>
+          <div className="toggle-group">
+            <label htmlFor="toggle-mask-last-name">
+              Mask last name only (e.g. <code>John A***</code>)
+            </label>
+            <input
+              id="toggle-mask-last-name"
+              type="checkbox"
+              className="toggle-input"
+              disabled={privacy.mask_account_holder ?? false}
+              checked={!privacy.mask_account_holder && (privacy.mask_last_name ?? false)}
+              onChange={() => {
+                setPrivacy((p) => ({ ...p, mask_last_name: !(p.mask_last_name ?? false) }))
+                touch()
+              }}
+            />
+          </div>
+        </div>
         <div className="form-actions">
           {savedPulse && <span className="save-note"><Check width={13} height={13} /> Policy persisted</span>}
           <button

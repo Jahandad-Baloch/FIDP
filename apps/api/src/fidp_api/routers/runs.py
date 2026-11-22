@@ -19,7 +19,13 @@ from fidp_contracts.pipeline.runs import (
     RunStatusEvent,
 )
 from fidp_contracts.pipeline.state import HitlAction, HitlDecision
-from fidp_contracts.settings import HitlPolicy, LlmProvider, LlmSelection, UserProfile
+from fidp_contracts.settings import (
+    HitlPolicy,
+    LlmProvider,
+    LlmSelection,
+    PrivacyPolicy,
+    UserProfile,
+)
 from fidp_contracts.views import RunSummary
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -238,6 +244,7 @@ def resume_run(
             llm=decision.rerun_llm
             or LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini"),
             hitl=HitlPolicy(auto_approve_when_clean=False),
+            privacy=PrivacyPolicy(),
         )
         new_run = RunRow(
             run_id=new_run_id,

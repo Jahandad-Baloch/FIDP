@@ -46,11 +46,18 @@ export const uiPreferencesSchema = z.object({
   highlight_opacity: z.number().min(0.05).max(1),
 })
 
+export const privacyPolicySchema = z.object({
+  mask_account_numbers: z.boolean().default(true),
+  mask_account_holder: z.boolean().default(false),
+  mask_last_name: z.boolean().default(false),
+})
+
 export const settingsFormSchema = z.object({
   user_id: z.string(),
   default_document_type: z.enum(DOC_TYPE_CHOICES),
   llm: llmSelectionSchema,
   hitl: hitlPolicySchema,
+  privacy: privacyPolicySchema,
   ui: uiPreferencesSchema,
   updated_at: z.string().nullable(),
 })

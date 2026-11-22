@@ -7,7 +7,14 @@ from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
 from fidp_contracts.audit import AuditEventKind
 from fidp_contracts.common import new_id, utcnow
 from fidp_contracts.errors import ErrorCode, make_error
-from fidp_contracts.settings import HitlPolicy, LlmProvider, LlmSelection, Role, UiPreferences
+from fidp_contracts.settings import (
+    HitlPolicy,
+    LlmProvider,
+    LlmSelection,
+    PrivacyPolicy,
+    Role,
+    UiPreferences,
+)
 from fidp_contracts.views import (
     LoginRequest,
     PasswordChangeRequest,
@@ -221,6 +228,7 @@ def create_user(
                 mode="json"
             ),
             hitl=HitlPolicy().model_dump(mode="json"),
+            privacy=PrivacyPolicy().model_dump(mode="json"),
             ui=UiPreferences().model_dump(mode="json"),
             updated_at=now,
         )

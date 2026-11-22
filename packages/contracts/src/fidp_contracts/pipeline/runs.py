@@ -10,7 +10,7 @@ from fidp_contracts.documents import DocumentStatus
 
 from ..common import ApiError, Contract
 from ..doctypes.base import DocumentType
-from ..settings import HitlPolicy, LlmSelection
+from ..settings import HitlPolicy, LlmSelection, PrivacyPolicy
 from .kinds import NodeKind, NodeStatus
 
 
@@ -22,6 +22,7 @@ class RunConfigSnapshot(Contract):
     pipeline_id: str
     llm: LlmSelection
     hitl: HitlPolicy
+    privacy: PrivacyPolicy = PrivacyPolicy()
     prompt_version: str | None = None
     geometry_params: dict[str, float | int | str] = {}
 

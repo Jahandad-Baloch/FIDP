@@ -16,7 +16,7 @@ from fidp_contracts.doctypes.base import DocumentType
 from fidp_contracts.documents import DocumentStatus
 from fidp_contracts.pipeline.runs import RunConfigSnapshot
 from fidp_contracts.pipeline.state import PipelineState
-from fidp_contracts.settings import HitlPolicy, LlmProvider, LlmSelection
+from fidp_contracts.settings import HitlPolicy, LlmProvider, LlmSelection, PrivacyPolicy
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import sessionmaker
 
@@ -87,6 +87,7 @@ def test_pipeline_runner_end_to_end_to_needs_review(test_env):
         pipeline_id="bank_statement.default",
         llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna"),
         hitl=HitlPolicy(auto_approve_when_clean=False),
+        privacy=PrivacyPolicy(mask_account_holder=True),
     )
 
     # Seed the RunRow so audit_node can create RunNodeRow without violating foreign key

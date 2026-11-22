@@ -49,6 +49,12 @@ class LlmSelection(Contract):
     thinking_budget: int | None = Field(default=None, ge=0)
 
 
+class PrivacyPolicy(Contract):
+    mask_account_numbers: bool = True
+    mask_account_holder: bool = False
+    mask_last_name: bool = False
+
+
 class HitlPolicy(Contract):
     """Human-in-the-loop policy evaluated both server-side and client-side."""
 
@@ -83,6 +89,7 @@ class UserSettings(Contract):
     default_document_type: DocumentTypeChoice = "auto"
     llm: LlmSelection
     hitl: HitlPolicy = HitlPolicy()
+    privacy: PrivacyPolicy = PrivacyPolicy()
     ui: UiPreferences = UiPreferences()
     updated_at: datetime | None = None
 
@@ -91,6 +98,7 @@ class UserSettingsPatch(Contract):
     default_document_type: DocumentTypeChoice | None = None
     llm: LlmSelection | None = None
     hitl: HitlPolicy | None = None
+    privacy: PrivacyPolicy | None = None
     ui: UiPreferences | None = None
 
 

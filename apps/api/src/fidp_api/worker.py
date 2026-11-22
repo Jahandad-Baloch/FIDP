@@ -42,7 +42,7 @@ from fidp_contracts.pipeline.state import (
     GeometryOutput,
     PipelineState,
 )
-from fidp_contracts.settings import HitlPolicy, LlmProvider, LlmSelection
+from fidp_contracts.settings import HitlPolicy, LlmProvider, LlmSelection, PrivacyPolicy
 from fidp_core.cost import compute_cost
 from pydantic import SecretStr
 from sqlalchemy import select
@@ -366,6 +366,7 @@ def execute_process_document(
                     pipeline_id=f"{fallback_type.value}.default",
                     llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini"),
                     hitl=HitlPolicy(),
+                    privacy=PrivacyPolicy(),
                 )
             )
 
@@ -522,15 +523,22 @@ def execute_batch_submit(
         doc_id = str(entry["document_id"])
         run_id = str(entry["run_id"])
         run_row = session.get(RunRow, run_id)
-        if run_row and run_row.config and first_selection is None:
-            first_selection = RunConfigSnapshot.model_validate(run_row.config).llm
+        run_cfg = (
+            RunConfigSnapshot.model_validate(run_row.config) if run_row and run_row.config else None
+        )
+        if run_cfg and first_selection is None:
+            first_selection = run_cfg.llm
 
         ev_art = session.get(ArtifactRow, str(entry["evidence_artifact_id"]))
         if not ev_art:
             continue
         evidence_text = storage_inst.get(ev_art.storage_uri).decode("utf-8")
         doc_type = DocumentType(str(entry["document_type"]))
-        sys_prompt, user_prompt = build_extraction_prompt(doc_type, evidence_text)
+        sys_prompt, user_prompt = build_extraction_prompt(
+            doc_type,
+            evidence_text,
+            privacy=run_cfg.privacy if run_cfg else None,
+        )
         items.append(
             BatchRequestItem(
                 custom_id=str(entry["custom_id"]),
@@ -693,7 +701,9 @@ def execute_poll_provider_batch(
             # Single-item realtime repair fallback
             ev_art = session.get(ArtifactRow, str(entry["evidence_artifact_id"]))
             evidence_text = storage_inst.get(ev_art.storage_uri).decode("utf-8") if ev_art else ""
-            sys_prompt, user_prompt = build_extraction_prompt(doc_type, evidence_text)
+            sys_prompt, user_prompt = build_extraction_prompt(
+                doc_type, evidence_text, privacy=cfg.privacy
+            )
             adapter = registry.get(cfg.llm.provider)
             validated_payload, resp, repairs = extract_with_schema_retry(
                 adapter=adapter,

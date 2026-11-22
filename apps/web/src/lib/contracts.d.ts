@@ -749,6 +749,7 @@ export interface UserSettings {
   default_document_type?: DocumentType | "auto";
   llm: LlmSelection;
   hitl?: HitlPolicy;
+  privacy?: PrivacyPolicy;
   ui?: UiPreferences;
   updated_at?: string | null;
 }
@@ -780,6 +781,11 @@ export interface HitlPolicy {
   review_fuzzy?: boolean;
   review_failed_checks?: boolean;
   auto_approve_when_clean?: boolean;
+}
+export interface PrivacyPolicy {
+  mask_account_numbers?: boolean;
+  mask_account_holder?: boolean;
+  mask_last_name?: boolean;
 }
 export interface UiPreferences {
   theme?: "system" | "light" | "dark";
@@ -2050,10 +2056,16 @@ export interface RunConfigSnapshot {
   pipeline_id: string;
   llm: LlmSelection;
   hitl: HitlPolicy1;
+  privacy?: PrivacyPolicy1;
   prompt_version?: string | null;
   geometry_params?: {
     [k: string]: number | string;
   };
+}
+export interface PrivacyPolicy1 {
+  mask_account_numbers?: boolean;
+  mask_account_holder?: boolean;
+  mask_last_name?: boolean;
 }
 /**
  * Graph state. Each node reads earlier outputs and writes exactly its own field.
@@ -2092,6 +2104,15 @@ export interface ValidateOutput {
  */
 export interface ValidationReport2 {
   checks?: ValidationCheck[];
+}
+/**
+ * This interface was referenced by `FIDPContracts`'s JSON-Schema
+ * via the `definition` "PrivacyPolicy".
+ */
+export interface PrivacyPolicy2 {
+  mask_account_numbers?: boolean;
+  mask_account_holder?: boolean;
+  mask_last_name?: boolean;
 }
 /**
  * This interface was referenced by `FIDPContracts`'s JSON-Schema
@@ -2281,6 +2302,7 @@ export interface UserSettingsPatch {
   default_document_type?: DocumentType | "auto" | null;
   llm?: LlmSelection | null;
   hitl?: HitlPolicy1 | null;
+  privacy?: PrivacyPolicy2 | null;
   ui?: UiPreferences1 | null;
 }
 /**

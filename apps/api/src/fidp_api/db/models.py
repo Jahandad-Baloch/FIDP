@@ -46,6 +46,7 @@ class UserSettingsRow(Base):
     default_document_type: Mapped[str] = mapped_column(String(32), default="auto")
     llm: Mapped[dict] = mapped_column(JSONType)
     hitl: Mapped[dict] = mapped_column(JSONType)
+    privacy: Mapped[dict] = mapped_column(JSONType)
     ui: Mapped[dict] = mapped_column(JSONType)
     updated_at: Mapped[datetime | None] = mapped_column(UtcDateTime, nullable=True)
 

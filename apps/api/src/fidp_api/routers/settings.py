@@ -10,6 +10,7 @@ from fidp_contracts.settings import (
     HitlPolicy,
     LlmProvider,
     LlmSelection,
+    PrivacyPolicy,
     ProviderCredentialCreate,
     ProviderCredentialView,
     UiPreferences,
@@ -52,6 +53,7 @@ def get_user_settings(
             default_document_type="auto",
             llm=LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini"),
             hitl=HitlPolicy(),
+            privacy=PrivacyPolicy(),
             ui=UiPreferences(),
             updated_at=utcnow(),
         )
@@ -60,6 +62,7 @@ def get_user_settings(
             default_document_type=default_settings.default_document_type,
             llm=default_settings.llm.model_dump(mode="json"),
             hitl=default_settings.hitl.model_dump(mode="json"),
+            privacy=default_settings.privacy.model_dump(mode="json"),
             ui=default_settings.ui.model_dump(mode="json"),
             updated_at=utcnow(),
         )
@@ -71,6 +74,7 @@ def get_user_settings(
         default_document_type=_to_doc_type_choice(row.default_document_type),
         llm=LlmSelection.model_validate(row.llm),
         hitl=HitlPolicy.model_validate(row.hitl),
+        privacy=PrivacyPolicy.model_validate(row.privacy),
         ui=UiPreferences.model_validate(row.ui),
         updated_at=row.updated_at,
     )
@@ -95,6 +99,7 @@ def patch_user_settings(
                 mode="json"
             ),
             hitl=HitlPolicy().model_dump(mode="json"),
+            privacy=PrivacyPolicy().model_dump(mode="json"),
             ui=UiPreferences().model_dump(mode="json"),
             updated_at=utcnow(),
         )
@@ -110,6 +115,8 @@ def patch_user_settings(
         row.llm = patch.llm.model_dump(mode="json")
     if patch.hitl is not None:
         row.hitl = patch.hitl.model_dump(mode="json")
+    if patch.privacy is not None:
+        row.privacy = patch.privacy.model_dump(mode="json")
     if patch.ui is not None:
         row.ui = patch.ui.model_dump(mode="json")
 
@@ -121,6 +128,7 @@ def patch_user_settings(
         default_document_type=_to_doc_type_choice(row.default_document_type),
         llm=LlmSelection.model_validate(row.llm),
         hitl=HitlPolicy.model_validate(row.hitl),
+        privacy=PrivacyPolicy.model_validate(row.privacy),
         ui=UiPreferences.model_validate(row.ui),
         updated_at=row.updated_at,
     )

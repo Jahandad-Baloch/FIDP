@@ -62,6 +62,7 @@ from fidp_contracts.settings import (
     HitlPolicy,
     LlmProvider,
     LlmSelection,
+    PrivacyPolicy,
     ProviderCredentialView,
 )
 from fidp_contracts.testing import make_result
@@ -495,6 +496,7 @@ def test_pipeline_state_roundtrip():
         pipeline_id="p",
         llm=llm,
         hitl=HitlPolicy(),
+        privacy=PrivacyPolicy(),
     )
     call = LlmCallRecord(call_id="c", provider=LlmProvider.ANTHROPIC, model="m", started_at=T0)
     st = PipelineState(

@@ -1,6 +1,7 @@
 # apps/api/src/fidp_api/pipeline/nodes.py
 """Pure node implementations for the LangGraph document processing pipeline."""
 
+import re
 import tempfile
 import time
 from pathlib import Path
@@ -53,7 +54,8 @@ from fidp_contracts.pipeline.state import (
     PipelineState,
     ValidateOutput,
 )
-from fidp_contracts.settings import LlmProvider
+from fidp_contracts.provenance import Link, LinkStatus
+from fidp_contracts.settings import LlmProvider, PrivacyPolicy
 from fidp_core.aligner import align_document, build_field_meta
 from fidp_core.aligner.engine import AlignmentOutput
 from fidp_core.doctypes import get_profile
@@ -78,6 +80,29 @@ def _load_layout(ctx: Any, artifact_id: str) -> LayoutIndex:
         .one()
     )
     return LayoutIndex.model_validate_json(ctx.storage.get(art.storage_uri))
+
+
+def _mask_token(tok: str) -> str:
+    return f"{tok[0]}***" if len(tok) > 1 else tok
+
+
+def _apply_privacy_to_statement(
+    stmt: BankStatementExtraction, privacy: PrivacyPolicy
+) -> BankStatementExtraction:
+    updates: dict[str, Any] = {}
+    if privacy.mask_account_numbers and stmt.account_number_masked:
+        compact = re.sub(r"\s+", "", stmt.account_number_masked)
+        if len(compact) > 4 and not compact.startswith("*"):
+            updates["account_number_masked"] = f"****{compact[-4:]}"
+
+    if stmt.account_holder:
+        tokens = stmt.account_holder.split()
+        if privacy.mask_account_holder and tokens:
+            updates["account_holder"] = " ".join(_mask_token(t) for t in tokens)
+        elif privacy.mask_last_name and len(tokens) >= 2:
+            updates["account_holder"] = " ".join([*tokens[:-1], _mask_token(tokens[-1])])
+
+    return stmt.model_copy(update=updates) if updates else stmt
 
 
 @audit_node(NodeKind.INGEST, "ingest")
@@ -312,7 +337,12 @@ def node_extract(state: PipelineState) -> PipelineState:
 
     layout = _load_layout(ctx, state.geometry.layout_artifact_id)
     evidence_text = build_evidence_text(layout)
-    sys_prompt, user_prompt = build_extraction_prompt(state.config.document_type, evidence_text)
+    sys_prompt, user_prompt = build_extraction_prompt(
+        state.config.document_type,
+        evidence_text,
+        privacy=state.config.privacy,
+    )
+
     request = LlmRequest(
         model=state.config.llm.model,
         prompt=user_prompt,
@@ -474,6 +504,23 @@ def node_validate(state: PipelineState) -> PipelineState:
     result_envelope: AnyResult
     if doc_type == DocumentType.BANK_STATEMENT:
         parsed_statement = BankStatementExtraction.model_validate(state.extract.extraction)
+        parsed_statement = _apply_privacy_to_statement(parsed_statement, state.config.privacy)
+        # If an intentionally masked account_holder could not be aligned literally,
+        # mark as DERIVED
+        if (
+            (state.config.privacy.mask_account_holder or state.config.privacy.mask_last_name)
+            and "/account_holder" in state.align.provenance.links
+            and state.align.provenance.links["/account_holder"].status == LinkStatus.UNLINKED
+        ):
+            old_link = state.align.provenance.links["/account_holder"]
+            state.align.provenance.links["/account_holder"] = Link(
+                node_id=old_link.node_id,
+                status=LinkStatus.DERIVED,
+                method="derived",
+                note="redacted per privacy policy",
+            )
+            state.align.provenance.recompute_stats()
+
         val_report = validate_bank_statement(parsed_statement)
         doc_info = build_statement_info(parsed_statement, state.geometry.page_count)
         result_envelope = BankStatementResult(

@@ -18,7 +18,7 @@ class DocumentInfo(Contract):
     currency: CurrencyCode | None = None
     language: str | None = None
     document_date: date | None = None
-    identifiers: dict[str, str] = {}  # e.g. {"account_mask": "***6885"}
+    identifiers: dict[str, str] = {}
 
 
 class FieldSource(StrEnum):

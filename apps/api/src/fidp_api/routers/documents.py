@@ -13,7 +13,14 @@ from fidp_contracts.errors import ErrorCode, make_error
 from fidp_contracts.pipeline.jobs import JobStatus, ProcessDocumentJob
 from fidp_contracts.pipeline.kinds import NodeStatus
 from fidp_contracts.pipeline.runs import RunConfigSnapshot
-from fidp_contracts.settings import HitlPolicy, LlmProvider, LlmSelection, Role, UserProfile
+from fidp_contracts.settings import (
+    HitlPolicy,
+    LlmProvider,
+    LlmSelection,
+    PrivacyPolicy,
+    Role,
+    UserProfile,
+)
 from fidp_contracts.views import (
     BulkAction,
     BulkActionRequest,
@@ -168,6 +175,11 @@ async def upload_document(
         if user_settings_row and user_settings_row.hitl
         else HitlPolicy(auto_approve_when_clean=False)
     )
+    privacy_policy = (
+        PrivacyPolicy.model_validate(user_settings_row.privacy)
+        if user_settings_row and user_settings_row.privacy
+        else PrivacyPolicy()
+    )
 
     current_trace_id = get_current_trace_id()
     run_cfg = RunConfigSnapshot(
@@ -176,6 +188,7 @@ async def upload_document(
         pipeline_id=f"{effective_type.value}.default",
         llm=llm_selection,
         hitl=hitl_policy,
+        privacy=privacy_policy,
     )
     run_row = RunRow(
         run_id=run_id,
@@ -382,6 +395,11 @@ def execute_bulk_action(
                     if user_settings_row and user_settings_row.hitl
                     else HitlPolicy(auto_approve_when_clean=False)
                 )
+                configured_privacy = (
+                    PrivacyPolicy.model_validate(user_settings_row.privacy)
+                    if user_settings_row and user_settings_row.privacy
+                    else PrivacyPolicy()
+                )
                 effective_type = (
                     DocumentType(doc.requested_type)
                     if doc.requested_type != "auto"
@@ -397,6 +415,7 @@ def execute_bulk_action(
                     pipeline_id=f"{effective_type.value}.default",
                     llm=req.rerun_llm or configured_llm,
                     hitl=configured_hitl,
+                    privacy=configured_privacy,
                 )
                 db.add(
                     RunRow(
