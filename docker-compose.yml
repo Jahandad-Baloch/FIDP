@@ -102,6 +102,19 @@ services:
     networks:
       - fidp_internal
 
+  jaeger:
+    image: jaegertracing/all-in-one:1.76.0
+    container_name: fidp_jaeger
+    profiles: ["observability"]
+    restart: unless-stopped
+    environment:
+      - COLLECTOR_OTLP_ENABLED=true
+    ports:
+      - "16686:16686"   # Jaeger UI
+      - "4317:4317"     # OTLP gRPC
+    networks:
+      - fidp_internal
+
 volumes:
   postgres_data:
     name: fidp_postgres_data
