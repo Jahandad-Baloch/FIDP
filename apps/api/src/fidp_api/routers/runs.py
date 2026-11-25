@@ -195,24 +195,34 @@ def resume_run(
         run.status = NodeStatus.SUCCEEDED.value
         run.finished_at = now
 
-        # Clear review queue and mark all field_meta confirmed
+        # Clear review queue and mark unedited field_meta entries confirmed
         if doc.current_result_id:
             res_row = (
                 db.execute(select(ResultRow).where(ResultRow.result_id == doc.current_result_id))
                 .scalars()
                 .first()
             )
-            if res_row and res_row.field_meta:
-                meta = dict(res_row.field_meta)
-                for ptr in meta:
-                    if isinstance(meta[ptr], dict):
-                        meta[ptr]["review_state"] = "confirmed"
-                res_row.field_meta = meta
+            if res_row:
+                if res_row.field_meta:
+                    # Build fresh inner dicts so SQLAlchemy detects the JSONB change
+                    # (preserving "edited" on human-modified fields).
+                    updated_meta: dict[str, Any] = {}
+                    for ptr, val in res_row.field_meta.items():
+                        if isinstance(val, dict):
+                            next_state = (
+                                "edited" if val.get("review_state") == "edited" else "confirmed"
+                            )
+                            updated_meta[ptr] = {**val, "review_state": next_state}
+                        else:
+                            updated_meta[ptr] = val
+                    res_row.field_meta = updated_meta
+
                 res_row.approval = {
                     "status": "approved",
                     "by": user_id,
                     "at": now.isoformat(),
                 }
+
             clean_summary = {
                 "pending": 0,
                 "low_confidence": 0,

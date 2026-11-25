@@ -91,8 +91,8 @@ def _apply_privacy_to_statement(
 ) -> BankStatementExtraction:
     updates: dict[str, Any] = {}
     if privacy.mask_account_numbers and stmt.account_number_masked:
-        compact = re.sub(r"\s+", "", stmt.account_number_masked)
-        if len(compact) > 4 and not compact.startswith("*"):
+        compact = re.sub(r"[\s*•]+", "", stmt.account_number_masked)
+        if len(compact) > 4:
             updates["account_number_masked"] = f"****{compact[-4:]}"
 
     if stmt.account_holder:

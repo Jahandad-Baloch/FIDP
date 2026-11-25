@@ -87,6 +87,8 @@ function extractLeafValues(obj: unknown, base = ''): Map<string, string> {
 }
 
 const newCorrectionId = () => `c_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`
+const newNodeId = () =>
+  `n_${(Math.random().toString(16).slice(2) + Math.random().toString(16).slice(2) + '00000000').slice(0, 10)}`
 
 /**
  * One correction per field per draft session.
@@ -179,7 +181,7 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
         const prevVal = oldLeaves.get(ptr)
         if (prevVal !== undefined && prevVal !== nextVal) {
           changedPointers.push(ptr)
-          const nodeId = nextNodeIds[ptr] || `n_${Math.random().toString(16).slice(2, 10)}`
+          const nodeId = nextNodeIds[ptr] || newNodeId()
           nextNodeIds[ptr] = nodeId
           nextCorrections = upsertCorrection(
             nextCorrections,
@@ -230,7 +232,7 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
     if (prevValue === nextValue) return
 
     const nextJson = setByPointer(state.workingJson, pointer, nextValue)
-    const nodeId = state.nodeIds[pointer] || `n_${Math.random().toString(16).slice(2, 10)}`
+    const nodeId = state.nodeIds[pointer] || newNodeId()
     const persistedIds = new Set((state.originalResult?.corrections ?? []).map((c) => c.id))
     const nextCorrections = upsertCorrection(
       state.corrections,
@@ -288,16 +290,31 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
         prev_link: prevLink,
       })
       if (res && res.link) {
-        set((curr) => ({
-          provenance: {
-            ...(curr.provenance || {}),
-            links: {
-              ...(curr.provenance?.links || {}),
-              [pointer]: res.link,
+        set((curr) => {
+          const canonicalNodeId = curr.nodeIds[pointer] || res.link.node_id
+          const syncedLink: Link = { ...res.link, node_id: canonicalNodeId }
+          const existingMeta = curr.fieldMeta[pointer]
+          return {
+            nodeIds: {
+              ...curr.nodeIds,
+              [pointer]: canonicalNodeId,
             },
-          },
-          alignmentPending: curr.alignmentPending.filter((p) => p !== pointer),
-        }))
+            fieldMeta: existingMeta
+              ? {
+                  ...curr.fieldMeta,
+                  [pointer]: { ...existingMeta, node_id: canonicalNodeId },
+                }
+              : curr.fieldMeta,
+            provenance: {
+              ...(curr.provenance || {}),
+              links: {
+                ...(curr.provenance?.links || {}),
+                [pointer]: syncedLink,
+              },
+            },
+            alignmentPending: curr.alignmentPending.filter((p) => p !== pointer),
+          }
+        })
       }
     } catch (err) {
       console.warn(`Dynamic realignment skipped for ${pointer}:`, err)
@@ -306,7 +323,7 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
 
   applyManualLink: (pointer: string, wordIds: string[], page: number, rects: Rect[] = []) => {
     const state = get()
-    const nodeId = state.nodeIds[pointer] || `n_${Math.random().toString(16).slice(2, 10)}`
+    const nodeId = state.nodeIds[pointer] || newNodeId()
 
     // Ensure non-empty rects satisfy the Pydantic Link contract and render SVG highlights
     const safeRects: Rect[] = rects.length > 0 ? rects : [[0, 0, 10, 10]]
@@ -392,7 +409,7 @@ export const useDraftStore = create<DraftStore>((set, get) => ({
   confirmField: (pointer: string) => {
     const state = get()
     const meta = state.fieldMeta[pointer]
-    const nodeId = state.nodeIds[pointer] || meta?.node_id || `n_${Math.random().toString(16).slice(2, 10)}`
+    const nodeId = state.nodeIds[pointer] || meta?.node_id || newNodeId()
     set({
       fieldMeta: {
         ...state.fieldMeta,

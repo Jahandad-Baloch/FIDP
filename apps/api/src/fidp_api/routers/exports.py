@@ -6,7 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 from fidp_api.db.audit import log_audit_event
 from fidp_api.db.mapping import export_to_row, row_to_result
-from fidp_api.db.models import ArtifactRow, DocumentRow, ExportRow, ResultRow
+from fidp_api.db.models import ArtifactRow, CorrectionRow, DocumentRow, ExportRow, ResultRow
 from fidp_api.dependencies import (
     get_current_user_profile,
     get_db,
@@ -73,7 +73,20 @@ def create_export(
     if not res_row:
         raise HTTPException(status_code=404, detail="No extraction result found to export.")
 
-    res_envelope = row_to_result(res_row)
+    correction_rows = (
+        db.execute(
+            select(CorrectionRow)
+            .join(ResultRow, CorrectionRow.result_id == ResultRow.result_id)
+            .where(
+                ResultRow.document_id == document_id,
+                ResultRow.version <= res_row.version,
+            )
+            .order_by(CorrectionRow.at.asc())
+        )
+        .scalars()
+        .all()
+    )
+    res_envelope = row_to_result(res_row, list(correction_rows))
     doc_type = DocumentType(res_row.document_type)
 
     export_id = new_id("exp")

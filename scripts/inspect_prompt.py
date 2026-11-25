@@ -121,4 +121,4 @@ if __name__ == "__main__":
     #     print("Usage: uv run python scripts/inspect_prompt.py <document_id_or_run_id>")
     #     sys.exit(1)
     # inspect_prompt(sys.argv[1])
-    inspect_prompt("doc_4eff9954ca58")
+    inspect_prompt("doc_d7cbd9e09222")
