@@ -76,9 +76,11 @@ from fidp_api.storage import LocalStorage, Storage
 from fidp_api.tracing import (
     get_current_span_id,
     init_worker_opentelemetry,
+    parse_traceparent,
     reset_trace_context,
     set_trace_context,
     start_span,
+    suppress_otel_instrumentation,
 )
 
 from .db import (
@@ -322,6 +324,10 @@ def execute_process_document(
 ) -> None:
     trace_id = payload.trace_id or job.job_id
     tokens = set_trace_context(trace_id)
+    raw_trace = payload.trace_id or job.job_id
+    trace_id, _ = parse_traceparent(raw_trace) if raw_trace.startswith("00-") else (raw_trace, None)
+    parent_tp = raw_trace if raw_trace.startswith("00-") else None
+    tokens = set_trace_context(trace_id)
 
     try:
         with start_span(
@@ -331,6 +337,7 @@ def execute_process_document(
                 TRACING_ATTR_RUN_ID: payload.run_id,
                 TRACING_ATTR_TRACE_ID: trace_id,
             },
+            parent_traceparent=parent_tp,
         ):
             doc = (
                 session.execute(
@@ -956,7 +963,8 @@ def run_worker(worker_id: str | None = None) -> None:
 
     while _running:
         try:
-            with SessionLocal() as session:
+            # with SessionLocal() as session:
+            with suppress_otel_instrumentation(), SessionLocal() as session:
                 stale_count = queue.reclaim_stale(
                     session, lease_duration_s=settings.worker_heartbeat_interval_s * 2
                 )

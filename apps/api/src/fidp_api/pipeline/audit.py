@@ -12,12 +12,13 @@ from fidp_api.db.models import RunNodeRow
 from fidp_api.pipeline.context import bind_pipeline_context, get_pipeline_context
 from fidp_contracts.common import ApiError, utcnow
 from fidp_contracts.errors import error_from_exception
+from fidp_contracts.llm import TRACING_ATTR_DOCUMENT_ID, TRACING_ATTR_NODE_ID, TRACING_ATTR_RUN_ID
 from fidp_contracts.pipeline.kinds import NodeKind, NodeStatus
 from fidp_contracts.pipeline.runs import NodeEvent, NodeMetrics, PipelineNodeState
 from fidp_contracts.pipeline.state import PipelineState
 from sqlalchemy import select, text
 
-from ..tracing import get_current_trace_id
+from ..tracing import get_current_trace_id, start_span
 
 
 def audit_node(kind: NodeKind, node_id: str) -> Callable:
@@ -71,21 +72,29 @@ def audit_node(kind: NodeKind, node_id: str) -> Callable:
 
             # 2. Execute node logic
             try:
-                new_state = func(state)
-                latency_ms = int((time.perf_counter() - t0) * 1000)
-                end_ts = utcnow()
+                with start_span(
+                    f"pipeline.node.{kind.value}",
+                    {
+                        TRACING_ATTR_DOCUMENT_ID: state.document_id,
+                        TRACING_ATTR_RUN_ID: state.run_id,
+                        TRACING_ATTR_NODE_ID: node_id,
+                    },
+                ):
+                    new_state = func(state)
+                    latency_ms = int((time.perf_counter() - t0) * 1000)
+                    end_ts = utcnow()
 
-                row.status = (
-                    NodeStatus.WAITING_HUMAN.value
-                    if new_state.hitl and kind == NodeKind.HITL_GATE
-                    else NodeStatus.SUCCEEDED.value
-                )
-                row.ended_at = end_ts
-                row.metrics = {"latency_ms": latency_ms}
-                s.flush()
-                _notify_node_event(s, new_state, row)
-                s.commit()
-                return new_state
+                    row.status = (
+                        NodeStatus.WAITING_HUMAN.value
+                        if new_state.hitl and kind == NodeKind.HITL_GATE
+                        else NodeStatus.SUCCEEDED.value
+                    )
+                    row.ended_at = end_ts
+                    row.metrics = {"latency_ms": latency_ms}
+                    s.flush()
+                    _notify_node_event(s, new_state, row)
+                    s.commit()
+                    return new_state
 
             except Exception as exc:
                 latency_ms = int((time.perf_counter() - t0) * 1000)

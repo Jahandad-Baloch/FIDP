@@ -70,6 +70,40 @@ def parse_traceparent(header_value: str | None) -> tuple[str, str | None]:
     return new_trace_id(), None
 
 
+def get_current_otel_traceparent() -> str | None:
+    """Return active OTel W3C traceparent ('00-<32hex>-<16hex>-01') if an OTel span is active."""
+    try:
+        from opentelemetry import trace
+        from opentelemetry.propagate import inject
+
+        span = trace.get_current_span()
+        ctx = span.get_span_context() if span else None
+        if ctx and ctx.is_valid:
+            carrier: dict[str, str] = {}
+            inject(carrier)
+            if "traceparent" in carrier:
+                return carrier["traceparent"]
+    except ImportError:
+        pass
+    return None
+
+
+@contextmanager
+def suppress_otel_instrumentation() -> Generator[None, None, None]:
+    """Suppress OTel SQL/HTTP instrumentation during idle worker queue polling."""
+    try:
+        from opentelemetry import context as otel_ctx
+        from opentelemetry.context import _SUPPRESS_INSTRUMENTATION_KEY
+
+        token = otel_ctx.attach(otel_ctx.set_value(_SUPPRESS_INSTRUMENTATION_KEY, True))
+        try:
+            yield
+        finally:
+            otel_ctx.detach(token)
+    except ImportError:
+        yield
+
+
 def init_opentelemetry(app: Any) -> None:
     """Optionally initializes OpenTelemetry instrumentation if configured with a real endpoint."""
     configure_langsmith_guard()
@@ -104,6 +138,13 @@ def init_opentelemetry(app: Any) -> None:
             PsycopgInstrumentor().instrument(tracer_provider=provider)
         except Exception as db_err:
             logger.debug(f"Psycopg OTel instrumentation skipped: {db_err}")
+
+        try:
+            from opentelemetry.instrumentation.httpx import HTTPXClientInstrumentor
+
+            HTTPXClientInstrumentor().instrument(tracer_provider=provider)
+        except Exception as http_err:
+            logger.debug(f"HTTPX OTel instrumentation skipped: {http_err}")
 
         logger.info(f"OpenTelemetry initialized -> {endpoint}")
     except ImportError:
@@ -160,8 +201,13 @@ def init_worker_opentelemetry(service_name: str = "fidp-worker") -> None:
 
 
 @contextmanager
-def start_span(name: str, attributes: dict[str, Any] | None = None) -> Generator[Any]:
-    """Create an OTel span if OTel is enabled & installed; otherwise zero-overhead no-op."""
+def start_span(
+    name: str,
+    attributes: dict[str, Any] | None = None,
+    *,
+    parent_traceparent: str | None = None,
+) -> Generator[Any, None, None]:
+    """Create an OTel span (optionally linked to a parent W3C traceparent)."""
     settings = get_settings()
     endpoint = (settings.otel_endpoint or "").strip()
     if not settings.is_otel_enabled or endpoint in ("", "TODO"):
@@ -172,10 +218,18 @@ def start_span(name: str, attributes: dict[str, Any] | None = None) -> Generator
     try:
         from fidp_contracts.llm import TRACING_ATTR_TRACE_ID
         from opentelemetry import trace
+        from opentelemetry.propagate import extract
 
+        parent_ctx = (
+            extract({"traceparent": parent_traceparent})
+            if parent_traceparent and W3C_TRACEPARENT_RE.match(parent_traceparent.strip())
+            else None
+        )
         tracer = trace.get_tracer("fidp")
-        with tracer.start_as_current_span(name) as span:
-            span.set_attribute(TRACING_ATTR_TRACE_ID, get_current_trace_id())
+        with tracer.start_as_current_span(name, context=parent_ctx) as span:
+            ctx = span.get_span_context()
+            hex_tid = f"{ctx.trace_id:032x}" if ctx and ctx.is_valid else get_current_trace_id()
+            span.set_attribute(TRACING_ATTR_TRACE_ID, hex_tid)
             if attributes:
                 for k, v in attributes.items():
                     if v is not None:

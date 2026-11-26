@@ -60,7 +60,7 @@ from ..dependencies import (
     tenant_filter,
 )
 from ..storage import Storage
-from ..tracing import get_current_trace_id
+from ..tracing import get_current_otel_traceparent, get_current_trace_id, parse_traceparent
 
 router = APIRouter(prefix="/api/v1/documents", tags=["documents"])
 _BATCH_SUPPORTED_PROVIDERS = {LlmProvider.OPENAI, LlmProvider.ANTHROPIC, LlmProvider.GOOGLE}
@@ -181,7 +181,9 @@ async def upload_document(
         else PrivacyPolicy()
     )
 
-    current_trace_id = get_current_trace_id()
+    otel_tp = get_current_otel_traceparent()
+    current_trace_id = parse_traceparent(otel_tp)[0] if otel_tp else get_current_trace_id()
+
     run_cfg = RunConfigSnapshot(
         document_type=effective_type,
         schema_version="1.0",
@@ -197,7 +199,7 @@ async def upload_document(
         status="pending",
         started_at=now,
         triggered_by=user_id,
-        trace_id=current_trace_id,
+        trace_id=otel_tp or current_trace_id,
     )
     db.add(run_row)
     db.flush()
@@ -206,7 +208,7 @@ async def upload_document(
         document_id=doc_id,
         run_id=run_id,
         user_id=user_id,
-        trace_id=current_trace_id,
+        trace_id=otel_tp or current_trace_id,
     )
     queue.enqueue(db, payload=job_payload, priority=priority, now=now)
     db.commit()
