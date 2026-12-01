@@ -9,17 +9,33 @@
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1.svg?logo=postgresql)](https://www.postgresql.org/)
 [![CI](https://github.com/Jahandad-Baloch/FIDP/actions/workflows/ci.yml/badge.svg)](https://github.com/Jahandad-Baloch/FIDP/actions/workflows/ci.yml)
 
-**Deterministic Grounding · Monotone Sequence Alignment · Sub-10ms Local Re-alignment · Air-Gapped LLM Execution**
+**Verifiable PDF-to-JSON extraction for financial documents: every extracted field links back to the exact word and bounding box it came from.**
+
+[![Watch the 2-minute demo](docs/snaps/video-thumb.png)](https://youtu.be/LgWTyBZuL-g)
+
+![Click a JSON field, jump to its PDF location, and back](docs/snaps/provenance-sync.gif)
 
 </div>
 
----
+FIDP is a self-hosted, contract-first, human-in-the-loop platform for extracting, validating, aligning, and auditing structured data from digital bank statements and invoices. **FIDP Studio** is its React review workspace.
 
-# FIDP — Financial Intelligence Document Processing
+## Why it's built this way
 
-**FIDP** is a self-hosted, contract-first, human-in-the-loop (HITL) platform for extracting, validating, aligning, and auditing structured financial data from digital PDFs (bank statements and invoices).
+- **LLMs extract, code verifies.** Arithmetic balance chains, totals reconciliation, and chronology checks run deterministically, so a model that swaps a deposit for a withdrawal is caught instead of reaching the ledger.
+- **Provenance is computed, not trusted.** PDF-to-JSON alignment is a deterministic monotone DP over `pdfplumber` geometry, kept in a sidecar `ProvenanceMap` rather than asking the model for coordinates.
+- **One contract, three layers.** Pydantic v2 models generate the JSON Schema and TypeScript types, and CI fails on drift.
+- **Boring infrastructure on purpose.** PostgreSQL `SKIP LOCKED` job queue, `LISTEN/NOTIFY` for live SSE, and no separate broker. Zero AGPL dependencies.
+- **Air-gap safe observability.** An in-DB LLM call ledger always runs; OpenTelemetry/Jaeger export is a strict no-op unless configured.
+- **Provider-agnostic.** Cohere, OpenAI, Anthropic, Gemini, or local vLLM, swapped with no code changes, plus ~50% cheaper batch mode.
 
-Built around **Pydantic v2 single-source-of-truth contracts**, **deterministic post-hoc PDF-to-JSON geometric alignment**, **PostgreSQL `SKIP LOCKED` job orchestration**, **LangGraph checkpointed execution**, and a **multi-pane React/Monaco/PDF.js review workspace**, FIDP provides full auditability without SaaS lock-in.
+## Tour
+
+| | |
+|---|---|
+| ![Review workspace](docs/snaps/review-workspace.png)<br>**Review workspace**: synchronized PDF/JSON with local re-alignment | ![Pipeline](docs/snaps/langgraph-dag.png)<br>**Live pipeline DAG** over PostgreSQL LISTEN/NOTIFY |
+| ![Dashboard](docs/snaps/dashboard.png)<br>**Operations dashboard**: throughput, STP rate, cost, latency | ![Tracing](docs/snaps/jaeger-tracing.png)<br>**Distributed traces** across API, worker, Postgres, LLM calls |
+
+Full 4-minute walkthrough: [YouTube](https://youtu.be/iEs6ODx1hXg)
 
 ---
 
@@ -86,7 +102,6 @@ cd apps/web && npm ci && cd ../..
 ```bash
 uv run python -m fidp_api.db.seed
 ```
-*(Seeds `usr_admin_default` with email `operator@fidp.internal` and default password `fidp-dev-admin` — override via `FIDP_SEED_ADMIN_PASSWORD` — plus sample bank statement and invoice fixtures.)*
 
 ### 3. Run API, Worker, and Web Dev Server (3 terminals)
 ```bash
