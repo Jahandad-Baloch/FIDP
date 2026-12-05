@@ -2,7 +2,7 @@
 """Document intake and management endpoints."""
 
 import hashlib
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from fidp_contracts.artifacts import Artifact, ArtifactKind
@@ -28,6 +28,7 @@ from fidp_contracts.views import (
     BulkItemResult,
     DocumentDetail,
     ResultSummary,
+    ResultVersionSummary,  # NEW
     RunSummary,
 )
 from sqlalchemy import func, select
@@ -44,6 +45,7 @@ from ..db.mapping import (
 )
 from ..db.models import (
     ArtifactRow,
+    CorrectionRow,  # NEW
     DocumentRow,
     JobRow,
     ResultRow,
@@ -75,15 +77,56 @@ async def upload_document(
     requested_type: Annotated[DocumentTypeChoice, Form()] = "auto",
     priority: Annotated[int, Form()] = 0,
     processing_mode: Annotated[ProcessingMode, Form()] = ProcessingMode.REALTIME,
+    on_duplicate: Annotated[Literal["dedupe", "rerun"], Form()] = "dedupe",
+    provider: Annotated[LlmProvider | None, Form()] = None,
+    model: Annotated[str | None, Form()] = None,
+    batch_id: Annotated[str | None, Form()] = None,
 ) -> DocumentRecord:
     content = await file.read()
     if not content:
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
-
     sha256 = hashlib.sha256(content).hexdigest()
     user_id, org_id = get_tenant_scope(profile)
 
-    # Deduplication check per tenant (NFR-SEC-3)
+    # Resolve settings + effective LLM once, before dedupe handling:
+    # the rerun branch needs llm/hitl/privacy too.
+    user_settings_row = (
+        db.execute(select(UserSettingsRow).where(UserSettingsRow.user_id == user_id))
+        .scalars()
+        .first()
+    )
+    base_llm = (
+        LlmSelection.model_validate(user_settings_row.llm)
+        if user_settings_row and user_settings_row.llm
+        else LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini")
+    )
+    if provider is not None and model and model.strip():
+        same = base_llm.provider == provider
+        llm_selection = LlmSelection(
+            provider=provider,
+            model=model.strip(),
+            temperature=base_llm.temperature,
+            # Endpoint/reasoning knobs are provider-specific; never leak them across providers.
+            base_url=base_llm.base_url if same else None,
+            reasoning_effort=base_llm.reasoning_effort if same else None,
+            thinking_budget=base_llm.thinking_budget if same else None,
+        )
+    else:
+        llm_selection = base_llm
+
+    if (
+        processing_mode == ProcessingMode.BATCH
+        and llm_selection.provider not in _BATCH_SUPPORTED_PROVIDERS
+    ):
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+            detail=make_error(
+                ErrorCode.VALIDATION_ERROR,
+                f"Batch processing mode is only supported for OpenAI, Anthropic, and Google "
+                f"providers (current: {llm_selection.provider.value}).",
+            ).model_dump(mode="json"),
+        )
+
     existing = (
         db.execute(
             select(DocumentRow).where(
@@ -96,38 +139,89 @@ async def upload_document(
         .first()
     )
     if existing:
-        return document_from_row(existing)
+        if on_duplicate == "rerun" and existing.status not in (
+            DocumentStatus.QUEUED.value,
+            DocumentStatus.PROCESSING.value,
+        ):
+            now = utcnow()
+            new_run_id = new_id("run")
+            if requested_type != "auto":
+                effective_type = DocumentType(requested_type)
+            elif existing.requested_type != "auto":
+                effective_type = DocumentType(existing.requested_type)
+            elif existing.detected_type:
+                effective_type = DocumentType(existing.detected_type.get("type", "bank_statement"))
+            else:
+                effective_type = DocumentType.BANK_STATEMENT
+            hitl_policy = (
+                HitlPolicy.model_validate(user_settings_row.hitl)
+                if user_settings_row and user_settings_row.hitl
+                else HitlPolicy(auto_approve_when_clean=False)
+            )
+            privacy_policy = (
+                PrivacyPolicy.model_validate(user_settings_row.privacy)
+                if user_settings_row and user_settings_row.privacy
+                else PrivacyPolicy()
+            )
+            otel_tp = get_current_otel_traceparent()
+            trace_id = parse_traceparent(otel_tp)[0] if otel_tp else get_current_trace_id()
+            run_cfg = RunConfigSnapshot(
+                document_type=effective_type,
+                schema_version="1.0",
+                pipeline_id=f"{effective_type.value}.default",
+                llm=llm_selection,
+                hitl=hitl_policy,
+                privacy=privacy_policy,
+            )
+            db.add(
+                RunRow(
+                    run_id=new_run_id,
+                    document_id=existing.document_id,
+                    config=run_cfg.model_dump(mode="json"),
+                    status=NodeStatus.PENDING.value,
+                    started_at=now,
+                    triggered_by=user_id,
+                    parent_run_id=existing.current_run_id,
+                    trace_id=otel_tp or trace_id,
+                )
+            )
+            existing.status = DocumentStatus.QUEUED.value
+            existing.processing_mode = processing_mode.value
+            existing.error = None
+            existing.current_run_id = new_run_id
+            existing.updated_at = now
+            if batch_id:
+                existing.batch_id = batch_id
+            queue.enqueue(
+                db,
+                payload=ProcessDocumentJob(
+                    document_id=existing.document_id,
+                    run_id=new_run_id,
+                    user_id=user_id,
+                    trace_id=otel_tp or trace_id,
+                ),
+                # Preserve the stored priority; the form default (0) must not downgrade it.
+                priority=existing.priority,
+                now=now,
+            )
+            db.commit()
+            rec = document_from_row(existing)
+            rec.llm = llm_selection
+            return rec
 
-    # Retrieve user settings before creating records so batch provider validation can fail fast
-    user_settings_row = (
-        db.execute(select(UserSettingsRow).where(UserSettingsRow.user_id == user_id))
-        .scalars()
-        .first()
-    )
-    llm_selection = (
-        LlmSelection.model_validate(user_settings_row.llm)
-        if user_settings_row and user_settings_row.llm
-        else LlmSelection(provider=LlmProvider.OPENAI, model="gpt-4o-mini")
-    )
+        # dedupe (or rerun requested while a run is already in flight)
+        rec = document_from_row(existing)
+        if existing.current_run_id:
+            r = db.get(RunRow, existing.current_run_id)  # identity-map cached, cheap
+            rec.llm = _llm_from_run_config(r.config if r else None)
+        return rec
 
-    if (
-        processing_mode == ProcessingMode.BATCH
-        and llm_selection.provider not in _BATCH_SUPPORTED_PROVIDERS
-    ):
-        raise HTTPException(
-            status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
-            detail=make_error(
-                ErrorCode.VALIDATION_ERROR,
-                f"Batch processing mode is only supported for OpenAI, Anthropic, and Google providers (current: {llm_selection.provider.value}).",
-            ).model_dump(mode="json"),
-        )
-
+    # ---- fresh upload ----
     storage_uri = storage.put(user_id=user_id, content=content, ext="pdf")
     doc_id = new_id("doc")
     artifact_id = new_id("art")
     run_id = new_id("run")
     now = utcnow()
-
     doc = DocumentRecord(
         document_id=doc_id,
         user_id=user_id,
@@ -138,6 +232,7 @@ async def upload_document(
         priority=priority,
         requested_type=requested_type,
         processing_mode=processing_mode,
+        batch_id=batch_id,
         status=DocumentStatus.QUEUED,
         current_run_id=run_id,
         uploaded_at=now,
@@ -147,7 +242,6 @@ async def upload_document(
     doc_row.org_id = org_id
     db.add(doc_row)
     db.flush()
-
     artifact = Artifact(
         artifact_id=artifact_id,
         document_id=doc_id,
@@ -160,8 +254,7 @@ async def upload_document(
         created_at=now,
     )
     db.add(artifact_to_row(artifact))
-
-    effective_type: DocumentType = (
+    effective_type = (
         DocumentType(requested_type)
         if requested_type != "auto"
         else (
@@ -180,10 +273,8 @@ async def upload_document(
         if user_settings_row and user_settings_row.privacy
         else PrivacyPolicy()
     )
-
     otel_tp = get_current_otel_traceparent()
     current_trace_id = parse_traceparent(otel_tp)[0] if otel_tp else get_current_trace_id()
-
     run_cfg = RunConfigSnapshot(
         document_type=effective_type,
         schema_version="1.0",
@@ -192,27 +283,31 @@ async def upload_document(
         hitl=hitl_policy,
         privacy=privacy_policy,
     )
-    run_row = RunRow(
-        run_id=run_id,
-        document_id=doc_id,
-        config=run_cfg.model_dump(mode="json"),
-        status="pending",
-        started_at=now,
-        triggered_by=user_id,
-        trace_id=otel_tp or current_trace_id,
+    db.add(
+        RunRow(
+            run_id=run_id,
+            document_id=doc_id,
+            config=run_cfg.model_dump(mode="json"),
+            status=NodeStatus.PENDING.value,
+            started_at=now,
+            triggered_by=user_id,
+            trace_id=otel_tp or current_trace_id,
+        )
     )
-    db.add(run_row)
     db.flush()
-
-    job_payload = ProcessDocumentJob(
-        document_id=doc_id,
-        run_id=run_id,
-        user_id=user_id,
-        trace_id=otel_tp or current_trace_id,
+    queue.enqueue(
+        db,
+        payload=ProcessDocumentJob(
+            document_id=doc_id,
+            run_id=run_id,
+            user_id=user_id,
+            trace_id=otel_tp or current_trace_id,
+        ),
+        priority=priority,
+        now=now,
     )
-    queue.enqueue(db, payload=job_payload, priority=priority, now=now)
     db.commit()
-
+    doc.llm = llm_selection
     return doc
 
 
@@ -222,6 +317,7 @@ def list_documents(
     profile: Annotated[UserProfile, Depends(get_current_user_profile)],
     status_filter: Annotated[list[DocumentStatus] | None, Query(alias="status")] = None,
     document_type: DocumentType | None = None,
+    batch_id: str | None = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 50,
     offset: Annotated[int, Query(ge=0)] = 0,
 ) -> Paged[DocumentRecord]:
@@ -234,19 +330,39 @@ def list_documents(
         conditions.append(DocumentRow.status.in_([s.value for s in status_filter]))
     if document_type:
         conditions.append(DocumentRow.requested_type == document_type.value)
+    if batch_id:
+        conditions.append(DocumentRow.batch_id == batch_id)
 
-    count_q = select(func.count()).select_from(DocumentRow).where(*conditions)
-    total_count: int = db.execute(count_q).scalar_one()
-
-    q = (
-        select(DocumentRow)
-        .where(*conditions)
-        .order_by(DocumentRow.uploaded_at.desc())
-        .limit(limit)
-        .offset(offset)
+    total_count: int = db.execute(
+        select(func.count()).select_from(DocumentRow).where(*conditions)
+    ).scalar_one()
+    rows = (
+        db.execute(
+            select(DocumentRow)
+            .where(*conditions)
+            .order_by(DocumentRow.uploaded_at.desc())
+            .limit(limit)
+            .offset(offset)
+        )
+        .scalars()
+        .all()
     )
-    rows = db.execute(q).scalars().all()
-    return Paged[DocumentRecord](items=[document_from_row(r) for r in rows], total=total_count)
+
+    run_ids = [r.current_run_id for r in rows if r.current_run_id]
+    llm_by_run: dict[str, LlmSelection | None] = {}
+    if run_ids:
+        for rid, cfg in db.execute(
+            select(RunRow.run_id, RunRow.config).where(RunRow.run_id.in_(run_ids))
+        ).all():
+            llm_by_run[rid] = _llm_from_run_config(cfg)
+
+    items: list[DocumentRecord] = []
+    for r in rows:
+        rec = document_from_row(r)
+        if r.current_run_id:
+            rec.llm = llm_by_run.get(r.current_run_id)
+        items.append(rec)
+    return Paged[DocumentRecord](items=items, total=total_count)
 
 
 @router.get("/{document_id}", response_model=DocumentDetail)
@@ -269,8 +385,8 @@ def get_document_detail(
     )
     if not doc_row:
         raise HTTPException(status_code=404, detail="Document not found.")
-
     doc_rec = document_from_row(doc_row)
+
     run_summary: RunSummary | None = None
     if doc_row.current_run_id:
         r_row = (
@@ -285,12 +401,14 @@ def get_document_detail(
                 .all()
             )
             run = run_from_rows(r_row, list(node_rows))
+            doc_rec.llm = run.config.llm
             run_summary = RunSummary(
                 run_id=run.run_id,
                 status=run.status,
                 started_at=run.started_at,
                 finished_at=run.finished_at,
                 triggered_by=run.triggered_by,
+                llm=run.config.llm,
                 nodes=run.nodes,
                 error=run.error,
             )
@@ -315,6 +433,54 @@ def get_document_detail(
                 failed_checks=len(res.validation.failed),
             )
 
+    # Version history: metadata columns only — never load extraction/provenance
+    # JSONB blobs here (they can be hundreds of KB per version).
+    ver_rows = db.execute(
+        select(
+            ResultRow.result_id,
+            ResultRow.run_id,
+            ResultRow.version,
+            ResultRow.parent_version,
+            ResultRow.created_at,
+            ResultRow.created_by,
+            ResultRow.validation,
+        )
+        .where(ResultRow.document_id == document_id)
+        .order_by(ResultRow.version.desc())
+    ).all()
+    versions: list[ResultVersionSummary] = []
+    if ver_rows:
+        corr_counts = dict(
+            db.execute(
+                select(CorrectionRow.result_id, func.count())
+                .where(CorrectionRow.document_id == document_id)
+                .group_by(CorrectionRow.result_id)
+            ).all()
+        )
+        ver_run_ids = {vr.run_id for vr in ver_rows}
+        ver_llm: dict[str, LlmSelection | None] = {}
+        if ver_run_ids:
+            for rid, cfg in db.execute(
+                select(RunRow.run_id, RunRow.config).where(RunRow.run_id.in_(ver_run_ids))
+            ).all():
+                ver_llm[rid] = _llm_from_run_config(cfg)
+        versions = [
+            ResultVersionSummary(
+                version=vr.version,
+                parent_version=vr.parent_version,
+                created_at=vr.created_at,
+                created_by=vr.created_by,
+                corrections=int(corr_counts.get(vr.result_id, 0)),
+                llm=ver_llm.get(vr.run_id),
+                failed_checks=sum(
+                    1
+                    for c in (vr.validation or {}).get("checks", [])
+                    if isinstance(c, dict) and c.get("status") == "failed"
+                ),
+            )
+            for vr in ver_rows
+        ]
+
     art_rows = (
         db.execute(select(ArtifactRow).where(ArtifactRow.document_id == document_id))
         .scalars()
@@ -324,6 +490,7 @@ def get_document_detail(
         record=doc_rec,
         current_run=run_summary,
         current_result=result_summary,
+        versions=versions,
         artifacts=[artifact_from_row(a) for a in art_rows],
     )
 
@@ -464,3 +631,12 @@ def execute_bulk_action(
 
     db.commit()
     return BulkActionResponse(results=results)
+
+
+def _llm_from_run_config(config: dict | None) -> LlmSelection | None:
+    if not config or not isinstance(config.get("llm"), dict):
+        return None
+    try:
+        return LlmSelection.model_validate(config["llm"])
+    except Exception:
+        return None

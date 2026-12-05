@@ -6,6 +6,7 @@ from enum import StrEnum
 
 from .common import ApiError, Confidence, Contract, JsonPointer
 from .doctypes import DocumentType, DocumentTypeChoice
+from .settings import LlmSelection
 
 
 class DocumentStatus(StrEnum):
@@ -97,6 +98,7 @@ class DocumentRecord(Contract):
     batch_id: str | None = None
     priority: int = 0
     processing_mode: ProcessingMode = ProcessingMode.REALTIME
+    llm: LlmSelection | None = None
     page_count: int | None = None
     requested_type: DocumentTypeChoice = "auto"
     detected_type: DetectedType | None = None

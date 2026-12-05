@@ -21,9 +21,9 @@
       "truth": {
         "expected_extraction": {
           "institution": "Scotiabank",
-          "account_holder": "MR JAHANDAD JAHANDAD",
-          "account_number_masked": "90266 03346 85",
-          "account_type": "Student Banking Advantage Plan",
+          "account_holder": "MR JIMMY SILK",
+          "account_number_masked": "90099 01234 58",
+          "account_type": "Basic Banking Plus Plan",
           "currency": "CAD",
           "period_start": "2023-04-18",
           "period_end": "2023-05-17",
@@ -41,7 +41,7 @@
             },
             {
               "date": "2023-04-28",
-              "description": "Payroll dep. University of Ottawa",
+              "description": "Payroll dep. ShawShank Brewing Company",
               "withdrawal": null,
               "deposit": "680.92",
               "balance": "2957.04"
@@ -146,7 +146,7 @@
             },
             {
               "date": "2023-05-15",
-              "description": "Payroll dep. University of Ottawa",
+              "description": "Payroll dep. ShawShank Brewing Company",
               "withdrawal": null,
               "deposit": "687.18",
               "balance": "985.17"

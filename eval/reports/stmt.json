@@ -1,0 +1,193 @@
+{
+  "run_id": "eval_acb733f4eed9",
+  "dataset_id": "ds_bank_statement_gold",
+  "started_at": "2026-12-04T14:35:35.402720Z",
+  "finished_at": "2026-12-04T14:35:35.515744Z",
+  "git_sha": "d874df8fa78eed56085ca6b8ff33a9e4933c2222",
+  "aligner": {
+    "weights": {
+      "by_type": {
+        "date": 0.8,
+        "text": 0.8,
+        "amount": 1.0,
+        "id": 1.0
+      },
+      "by_role": {
+        "balance": 1.5
+      },
+      "evidence_boost": 0.05
+    },
+    "amount": {
+      "decimal_comma": false,
+      "ignore_sign": true,
+      "currency_symbols": [
+        "$",
+        "€",
+        "£",
+        "CAD",
+        "USD"
+      ]
+    },
+    "date": {
+      "day_first": false,
+      "infer_missing_year": true
+    },
+    "min_row_score": 0.55,
+    "out_of_order_min": 0.8,
+    "exact_text": 0.97,
+    "scalar_min": 0.7,
+    "ambiguity_margin": 0.05,
+    "twin_confidence_cap": 0.9,
+    "max_ambiguous_candidates": 4
+  },
+  "llm": null,
+  "iou_threshold": 0.5,
+  "aggregate": {
+    "link_precision": 1.0,
+    "link_recall": 1.0,
+    "coverage": 1.0,
+    "extraction_accuracy": null,
+    "mean_iou": 1.0,
+    "row_match_rate": 1.0,
+    "by_field_type": {
+      "text": {
+        "total": 25,
+        "linked": 25,
+        "correct": 25,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "id": {
+        "total": 1,
+        "linked": 1,
+        "correct": 1,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "date": {
+        "total": 24,
+        "linked": 24,
+        "correct": 24,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "amount": {
+        "total": 48,
+        "linked": 48,
+        "correct": 48,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "case_scotiabank_1",
+      "metrics": {
+        "link_precision": 1.0,
+        "link_recall": 1.0,
+        "coverage": 1.0,
+        "extraction_accuracy": null,
+        "mean_iou": 1.0,
+        "row_match_rate": 1.0,
+        "by_field_type": {
+          "text": {
+            "total": 25,
+            "linked": 25,
+            "correct": 25,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "id": {
+            "total": 1,
+            "linked": 1,
+            "correct": 1,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "date": {
+            "total": 24,
+            "linked": 24,
+            "correct": 24,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "amount": {
+            "total": 48,
+            "linked": 48,
+            "correct": 48,
+            "precision": 1.0,
+            "recall": 1.0
+          }
+        }
+      },
+      "report": {
+        "total_nodes": 121,
+        "coverage": 1.0,
+        "by_status": {
+          "exact": 120,
+          "derived": 1
+        },
+        "by_field_type": {
+          "date": {
+            "total": 24,
+            "linked": 24,
+            "exact": 24,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 0,
+            "unlinked": 0
+          },
+          "text": {
+            "total": 26,
+            "linked": 26,
+            "exact": 25,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 1,
+            "unlinked": 0
+          },
+          "amount": {
+            "total": 48,
+            "linked": 48,
+            "exact": 48,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 0,
+            "unlinked": 0
+          },
+          "object": {
+            "total": 22,
+            "linked": 22,
+            "exact": 22,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 0,
+            "unlinked": 0
+          },
+          "id": {
+            "total": 1,
+            "linked": 1,
+            "exact": 1,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 0,
+            "unlinked": 0
+          }
+        },
+        "json_items": 22,
+        "rows_matched": 22,
+        "unmatched_items": [],
+        "missing_rows": [],
+        "untracked_pointers": [],
+        "timings_ms": {
+          "geometry": 90.55,
+          "extract": 0.0,
+          "align": 21.98,
+          "total": 112.54
+        }
+      },
+      "failures": []
+    }
+  ]
+}

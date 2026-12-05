@@ -1,0 +1,849 @@
+{
+  "dataset_id": "ds_invoice_hard",
+  "name": "Invoice Hard Split (twin rows, heavy wrap)",
+  "document_type": "invoice",
+  "version": "1.1",
+  "created_at": "2026-12-04T14:35:27.372568Z",
+  "cases": [
+    {
+      "case_id": "case_twin_amounts",
+      "spec": {
+        "spec_id": "spec_case_twin_amounts",
+        "document_type": "invoice",
+        "seed": 42,
+        "n_rows": 6,
+        "layout_variant": "case_twin_amounts",
+        "locale": "en_CA",
+        "duplicate_amount_rate": 0.2,
+        "wrap_rate": 0.5
+      },
+      "pdf_path": "synthetic_invoice_twins.pdf",
+      "truth": {
+        "expected_extraction": {
+          "vendor_name": "Uniform Services LLC",
+          "invoice_number": "US-000111",
+          "invoice_date": "2026-04-01",
+          "due_date": "2026-05-01",
+          "currency": "USD",
+          "subtotal": "270.00",
+          "tax_total": "27.00",
+          "total": "297.00",
+          "line_items": [
+            {
+              "description": "Managed Endpoint License Seat 0",
+              "quantity": "1",
+              "unit_price": "45.00",
+              "amount": "45.00"
+            },
+            {
+              "description": "Managed Endpoint License Seat 1",
+              "quantity": "1",
+              "unit_price": "45.00",
+              "amount": "45.00"
+            },
+            {
+              "description": "Managed Endpoint License Seat 2",
+              "quantity": "1",
+              "unit_price": "45.00",
+              "amount": "45.00"
+            },
+            {
+              "description": "Managed Endpoint License Seat 3",
+              "quantity": "1",
+              "unit_price": "45.00",
+              "amount": "45.00"
+            },
+            {
+              "description": "Managed Endpoint License Seat 4",
+              "quantity": "1",
+              "unit_price": "45.00",
+              "amount": "45.00"
+            },
+            {
+              "description": "Managed Endpoint License Seat 5",
+              "quantity": "1",
+              "unit_price": "45.00",
+              "amount": "45.00"
+            }
+          ]
+        },
+        "links": [
+          {
+            "pointer": "/vendor_name",
+            "page": 1,
+            "rects": [
+              [
+                50.0,
+                38.9,
+                196.26,
+                52.9
+              ]
+            ]
+          },
+          {
+            "pointer": "/invoice_number",
+            "page": 1,
+            "rects": [
+              [
+                460.0,
+                67.86,
+                505.52,
+                76.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/invoice_date",
+            "page": 1,
+            "rects": [
+              [
+                460.0,
+                81.86,
+                506.03,
+                90.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/due_date",
+            "page": 1,
+            "rects": [
+              [
+                460.0,
+                95.86,
+                506.03,
+                104.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/0/description",
+            "page": 1,
+            "rects": [
+              [
+                50.0,
+                155.86,
+                187.58,
+                164.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/0/quantity",
+            "page": 1,
+            "rects": [
+              [
+                335.0,
+                155.86,
+                340.0,
+                164.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/0/unit_price",
+            "page": 1,
+            "rects": [
+              [
+                402.48,
+                155.86,
+                430.0,
+                164.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/0/amount",
+            "page": 1,
+            "rects": [
+              [
+                512.48,
+                155.86,
+                540.0,
+                164.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/1/description",
+            "page": 1,
+            "rects": [
+              [
+                50.0,
+                169.86,
+                187.58,
+                178.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/1/quantity",
+            "page": 1,
+            "rects": [
+              [
+                335.0,
+                169.86,
+                340.0,
+                178.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/1/unit_price",
+            "page": 1,
+            "rects": [
+              [
+                402.48,
+                169.86,
+                430.0,
+                178.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/1/amount",
+            "page": 1,
+            "rects": [
+              [
+                512.48,
+                169.86,
+                540.0,
+                178.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/2/description",
+            "page": 1,
+            "rects": [
+              [
+                50.0,
+                183.86,
+                187.58,
+                192.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/2/quantity",
+            "page": 1,
+            "rects": [
+              [
+                335.0,
+                183.86,
+                340.0,
+                192.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/2/unit_price",
+            "page": 1,
+            "rects": [
+              [
+                402.48,
+                183.86,
+                430.0,
+                192.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/2/amount",
+            "page": 1,
+            "rects": [
+              [
+                512.48,
+                183.86,
+                540.0,
+                192.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/3/description",
+            "page": 1,
+            "rects": [
+              [
+                50.0,
+                197.86,
+                187.58,
+                206.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/3/quantity",
+            "page": 1,
+            "rects": [
+              [
+                335.0,
+                197.86,
+                340.0,
+                206.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/3/unit_price",
+            "page": 1,
+            "rects": [
+              [
+                402.48,
+                197.86,
+                430.0,
+                206.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/3/amount",
+            "page": 1,
+            "rects": [
+              [
+                512.48,
+                197.86,
+                540.0,
+                206.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/4/description",
+            "page": 1,
+            "rects": [
+              [
+                50.0,
+                211.86,
+                187.58,
+                220.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/4/quantity",
+            "page": 1,
+            "rects": [
+              [
+                335.0,
+                211.86,
+                340.0,
+                220.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/4/unit_price",
+            "page": 1,
+            "rects": [
+              [
+                402.48,
+                211.86,
+                430.0,
+                220.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/4/amount",
+            "page": 1,
+            "rects": [
+              [
+                512.48,
+                211.86,
+                540.0,
+                220.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/5/description",
+            "page": 1,
+            "rects": [
+              [
+                50.0,
+                225.86,
+                187.58,
+                234.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/5/quantity",
+            "page": 1,
+            "rects": [
+              [
+                335.0,
+                225.86,
+                340.0,
+                234.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/5/unit_price",
+            "page": 1,
+            "rects": [
+              [
+                402.48,
+                225.86,
+                430.0,
+                234.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/5/amount",
+            "page": 1,
+            "rects": [
+              [
+                512.48,
+                225.86,
+                540.0,
+                234.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/subtotal",
+            "page": 1,
+            "rects": [
+              [
+                507.47,
+                255.86,
+                540.0,
+                264.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/tax_total",
+            "page": 1,
+            "rects": [
+              [
+                512.48,
+                269.86,
+                540.0,
+                278.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/total",
+            "page": 1,
+            "rects": [
+              [
+                503.86,
+                285.07,
+                540.0,
+                295.07
+              ]
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "case_heavy_wrap",
+      "spec": {
+        "spec_id": "spec_case_heavy_wrap",
+        "document_type": "invoice",
+        "seed": 42,
+        "n_rows": 4,
+        "layout_variant": "case_heavy_wrap",
+        "locale": "en_CA",
+        "duplicate_amount_rate": 0.2,
+        "wrap_rate": 0.5
+      },
+      "pdf_path": "synthetic_invoice_wrap.pdf",
+      "truth": {
+        "expected_extraction": {
+          "vendor_name": "Verbose Consulting Group",
+          "invoice_number": "VC-777001",
+          "invoice_date": "2026-04-15",
+          "due_date": "2026-05-15",
+          "currency": "GBP",
+          "subtotal": "2480.00",
+          "tax_total": "496.00",
+          "total": "2976.00",
+          "line_items": [
+            {
+              "description": "Advisory Workstream 0 Phase 0 discovery workshops and stakeholder interviews Deliverable 0 architecture decision records Reference PO-2026-0000 cost centre CC-0",
+              "quantity": "2",
+              "unit_price": "310.00",
+              "amount": "620.00"
+            },
+            {
+              "description": "Advisory Workstream 1 Phase 1 discovery workshops and stakeholder interviews Deliverable 1 architecture decision records Reference PO-2026-0001 cost centre CC-1",
+              "quantity": "2",
+              "unit_price": "310.00",
+              "amount": "620.00"
+            },
+            {
+              "description": "Advisory Workstream 2 Phase 2 discovery workshops and stakeholder interviews Deliverable 2 architecture decision records Reference PO-2026-0002 cost centre CC-2",
+              "quantity": "2",
+              "unit_price": "310.00",
+              "amount": "620.00"
+            },
+            {
+              "description": "Advisory Workstream 3 Phase 3 discovery workshops and stakeholder interviews Deliverable 3 architecture decision records Reference PO-2026-0003 cost centre CC-3",
+              "quantity": "2",
+              "unit_price": "310.00",
+              "amount": "620.00"
+            }
+          ]
+        },
+        "links": [
+          {
+            "pointer": "/vendor_name",
+            "page": 1,
+            "rects": [
+              [
+                50.0,
+                38.9,
+                228.14,
+                52.9
+              ]
+            ]
+          },
+          {
+            "pointer": "/invoice_number",
+            "page": 1,
+            "rects": [
+              [
+                460.0,
+                67.86,
+                505.52,
+                76.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/invoice_date",
+            "page": 1,
+            "rects": [
+              [
+                460.0,
+                81.86,
+                506.03,
+                90.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/due_date",
+            "page": 1,
+            "rects": [
+              [
+                460.0,
+                95.86,
+                506.03,
+                104.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/0/description",
+            "page": 1,
+            "rects": [
+              [
+                50.0,
+                155.86,
+                143.02,
+                164.86
+              ],
+              [
+                60.0,
+                167.66,
+                262.74,
+                175.66
+              ],
+              [
+                60.0,
+                178.66,
+                211.16,
+                186.66
+              ],
+              [
+                60.0,
+                189.66,
+                213.84,
+                197.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/0/quantity",
+            "page": 1,
+            "rects": [
+              [
+                335.0,
+                155.86,
+                340.0,
+                164.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/0/unit_price",
+            "page": 1,
+            "rects": [
+              [
+                397.47,
+                155.86,
+                430.0,
+                164.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/0/amount",
+            "page": 1,
+            "rects": [
+              [
+                507.47,
+                155.86,
+                540.0,
+                164.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/1/description",
+            "page": 1,
+            "rects": [
+              [
+                50.0,
+                202.86,
+                143.02,
+                211.86
+              ],
+              [
+                60.0,
+                214.66,
+                262.74,
+                222.66
+              ],
+              [
+                60.0,
+                225.66,
+                211.16,
+                233.66
+              ],
+              [
+                60.0,
+                236.66,
+                213.84,
+                244.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/1/quantity",
+            "page": 1,
+            "rects": [
+              [
+                335.0,
+                202.86,
+                340.0,
+                211.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/1/unit_price",
+            "page": 1,
+            "rects": [
+              [
+                397.47,
+                202.86,
+                430.0,
+                211.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/1/amount",
+            "page": 1,
+            "rects": [
+              [
+                507.47,
+                202.86,
+                540.0,
+                211.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/2/description",
+            "page": 1,
+            "rects": [
+              [
+                50.0,
+                249.86,
+                143.02,
+                258.86
+              ],
+              [
+                60.0,
+                261.66,
+                262.74,
+                269.66
+              ],
+              [
+                60.0,
+                272.66,
+                211.16,
+                280.66
+              ],
+              [
+                60.0,
+                283.66,
+                213.84,
+                291.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/2/quantity",
+            "page": 1,
+            "rects": [
+              [
+                335.0,
+                249.86,
+                340.0,
+                258.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/2/unit_price",
+            "page": 1,
+            "rects": [
+              [
+                397.47,
+                249.86,
+                430.0,
+                258.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/2/amount",
+            "page": 1,
+            "rects": [
+              [
+                507.47,
+                249.86,
+                540.0,
+                258.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/3/description",
+            "page": 1,
+            "rects": [
+              [
+                50.0,
+                296.86,
+                143.02,
+                305.86
+              ],
+              [
+                60.0,
+                308.66,
+                262.74,
+                316.66
+              ],
+              [
+                60.0,
+                319.66,
+                211.16,
+                327.66
+              ],
+              [
+                60.0,
+                330.66,
+                213.84,
+                338.66
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/3/quantity",
+            "page": 1,
+            "rects": [
+              [
+                335.0,
+                296.86,
+                340.0,
+                305.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/3/unit_price",
+            "page": 1,
+            "rects": [
+              [
+                397.47,
+                296.86,
+                430.0,
+                305.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/line_items/3/amount",
+            "page": 1,
+            "rects": [
+              [
+                507.47,
+                296.86,
+                540.0,
+                305.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/subtotal",
+            "page": 1,
+            "rects": [
+              [
+                502.47,
+                359.86,
+                540.0,
+                368.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/tax_total",
+            "page": 1,
+            "rects": [
+              [
+                507.47,
+                373.86,
+                540.0,
+                382.86
+              ]
+            ]
+          },
+          {
+            "pointer": "/total",
+            "page": 1,
+            "rects": [
+              [
+                498.3,
+                389.07,
+                540.0,
+                399.07
+              ]
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

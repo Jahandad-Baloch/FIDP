@@ -1,0 +1,50 @@
+{
+  "run_id": "e2e_7e0613ac89d4",
+  "api_url": "http://localhost:8000",
+  "dataset_id": "ds_demo_statements_e2e",
+  "provider": "cohere",
+  "model": "command-a-03-2025",
+  "started_at": "2026-12-04T16:46:16.918031Z",
+  "cases": [
+    {
+      "case_id": "case_stmt_aug_2026",
+      "document_id": "doc_fdfb3135b3bb",
+      "run_id": "run_2e257e3b8a68",
+      "status": "needs_review",
+      "extraction_accuracy": 0.9706,
+      "validation_passed": false,
+      "failed_checks": [
+        "balance_chain",
+        "summary_totals"
+      ],
+      "review_pending": 4,
+      "metrics": null,
+      "failures": [],
+      "latency_ms": 31653,
+      "cost_usd": null,
+      "tokens_in": 3569,
+      "tokens_out": 2339
+    },
+    {
+      "case_id": "case_stmt_nov_2024",
+      "document_id": "doc_a85bb6e3d003",
+      "run_id": "run_d0f7acd8ba82",
+      "status": "needs_review",
+      "extraction_accuracy": 0.725,
+      "validation_passed": false,
+      "failed_checks": [
+        "summary_totals"
+      ],
+      "review_pending": 10,
+      "metrics": null,
+      "failures": [],
+      "latency_ms": 13838,
+      "cost_usd": null,
+      "tokens_in": 2735,
+      "tokens_out": 1324
+    }
+  ],
+  "aggregate": null,
+  "mean_extraction_accuracy": 0.8478,
+  "total_cost_usd": 0.0
+}

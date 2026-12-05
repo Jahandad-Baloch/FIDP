@@ -41,7 +41,7 @@ class Link(Contract):
     note: str | None = None  # why the link is fuzzy / ambiguous / paired by order
 
     @model_validator(mode="after")
-    def _status_rules(self):
+    def _status_rules(self) -> "Link":
         if self.status == LinkStatus.UNLINKED and self.spans:
             raise ValueError("unlinked link must not carry spans")
         if (

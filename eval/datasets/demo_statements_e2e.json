@@ -1,0 +1,405 @@
+{
+  "dataset_id": "ds_demo_statements_e2e",
+  "name": "Sanitized Multi-Page Real Bank Statements (T3 Live LLM Benchmark)",
+  "document_type": "bank_statement",
+  "version": "1.0",
+  "created_at": "2026-12-04T15:00:00Z",
+  "cases": [
+    {
+      "case_id": "case_stmt_aug_2026",
+      "spec": {
+        "spec_id": "spec_stmt_aug_2026",
+        "document_type": "bank_statement",
+        "seed": 0,
+        "n_rows": 17,
+        "layout_variant": "scotiabank_multipage_sanitized",
+        "locale": "en_CA"
+      },
+      "pdf_path": "demo_statement_aug_2026.pdf",
+      "truth": {
+        "expected_extraction": {
+					"institution": "Scotiabank",
+					"account_holder": "MR JIMMY SILK",
+					"account_number_masked": "********6789",
+					"account_type": "Preferred Package",
+					"currency": "CAD",
+					"period_start": "2026-07-18",
+					"period_end": "2026-08-17",
+					"opening_balance": "887.92",
+					"closing_balance": "390.00",
+					"total_withdrawals": "2559.71",
+					"total_deposits": "2061.79",
+					"transactions": [
+						{
+							"date": "2026-07-20",
+							"description": "Point of sale purchase Gpos Food Basics 100 Ottawa ONCA",
+							"withdrawal": "26.61",
+							"deposit": null,
+							"balance": "861.31"
+						},
+						{
+							"date": "2026-07-20",
+							"description": "Withdrawal 59271088 Free Interac E-Transfer",
+							"withdrawal": "372.75",
+							"deposit": null,
+							"balance": "488.56"
+						},
+						{
+							"date": "2026-07-23",
+							"description": "Point of sale purchase Apos Food Basics 100 Ottawa ONCA",
+							"withdrawal": "68.75",
+							"deposit": null,
+							"balance": "419.81"
+						},
+						{
+							"date": "2026-07-23",
+							"description": "Point of sale purchase Gpos Food Basics 100 Ottawa ONCA",
+							"withdrawal": "8.46",
+							"deposit": null,
+							"balance": "411.35"
+						},
+						{
+							"date": "2026-07-23",
+							"description": "Point of sale purchase Gpos Food Basics 100 Ottawa ONCA",
+							"withdrawal": "2.25",
+							"deposit": null,
+							"balance": "409.10"
+						},
+						{
+							"date": "2026-07-24",
+							"description": "Point of sale purchase Opos Lucky Mobile Mississaugaonca",
+							"withdrawal": "22.60",
+							"deposit": null,
+							"balance": "386.50"
+						},
+						{
+							"date": "2026-07-25",
+							"description": "Point of sale purchase Gpos KFC # 1470 Ottawa ONCA",
+							"withdrawal": "5.07",
+							"deposit": null,
+							"balance": "381.43"
+						},
+						{
+							"date": "2026-07-27",
+							"description": "Point of sale purchase Gpos Massine'S Y.I.G Ottawa ONCA",
+							"withdrawal": "6.44",
+							"deposit": null,
+							"balance": "374.99"
+						},
+						{
+							"date": "2026-07-30",
+							"description": "Point of sale purchase Opos Mango Vapes Ottawa ONCA",
+							"withdrawal": "70.85",
+							"deposit": null,
+							"balance": "304.14"
+						},
+						{
+							"date": "2026-07-30",
+							"description": "Point of sale purchase Apos Food Basics 100 Ottawa ONCA",
+							"withdrawal": "53.92",
+							"deposit": null,
+							"balance": "250.22"
+						},
+						{
+							"date": "2026-07-30",
+							"description": "Misc. payment Ptc Akhtar",
+							"withdrawal": null,
+							"deposit": "1500.90",
+							"balance": "1751.12"
+						},
+						{
+							"date": "2026-08-03",
+							"description": "Withdrawal 91913348 Free Interac E-Transfer",
+							"withdrawal": "1464.91",
+							"deposit": null,
+							"balance": "286.21"
+						},
+						{
+							"date": "2026-08-03",
+							"description": "Point of sale purchase Gpos Food Basics 100 Ottawa ONCA",
+							"withdrawal": "16.21",
+							"deposit": null,
+							"balance": "270.00"
+						},
+						{
+							"date": "2026-08-03",
+							"description": "Point of sale purchase Opos Uber Canada/ Ubertriptoronto ONCA",
+							"withdrawal": "5.52",
+							"deposit": null,
+							"balance": "264.48"
+						},
+						{
+							"date": "2026-08-03",
+							"description": "Point of sale purchase Gpos Dollarama #1467 Ottawa ONCA",
+							"withdrawal": "26.56",
+							"deposit": null,
+							"balance": "237.92"
+						},
+						{
+							"date": "2026-08-03",
+							"description": "Point of sale purchase Gpos Shoppers Drug M Ottawa ONCA",
+							"withdrawal": "93.81",
+							"deposit": null,
+							"balance": "144.11"
+						},
+						{
+							"date": "2026-08-03",
+							"description": "Deposit 95797782 Free Interac E-Transfer",
+							"withdrawal": null,
+							"deposit": "1.00",
+							"balance": "145.11"
+						},
+						{
+							"date": "2026-08-03",
+							"description": "Deposit 95834694 Free Interac E-Transfer",
+							"withdrawal": null,
+							"deposit": "500.00",
+							"balance": "645.11"
+						},
+						{
+							"date": "2026-08-05",
+							"description": "Point of sale purchase Gpos The Oz Store Ottawa ONCA",
+							"withdrawal": "26.56",
+							"deposit": null,
+							"balance": "618.55"
+						},
+						{
+							"date": "2026-08-07",
+							"description": "Point of sale purchase Gpos Tim Hortons #37 Ottawa ONCA",
+							"withdrawal": "18.69",
+							"deposit": null,
+							"balance": "599.86"
+						},
+						{
+							"date": "2026-08-08",
+							"description": "Point of sale purchase Gpos Palermo Express Ottawa ONCA",
+							"withdrawal": "4.19",
+							"deposit": null,
+							"balance": "595.67"
+						},
+						{
+							"date": "2026-08-10",
+							"description": "Point of sale purchase Gpos Food Basics 100 Ottawa ONCA",
+							"withdrawal": "38.70",
+							"deposit": null,
+							"balance": "556.97"
+						},
+						{
+							"date": "2026-08-10",
+							"description": "Point of sale purchase Opos Coinamatic Mississaugaonca",
+							"withdrawal": "25.25",
+							"deposit": null,
+							"balance": "531.72"
+						},
+						{
+							"date": "2026-08-10",
+							"description": "Provincial Payment Canada",
+							"withdrawal": null,
+							"deposit": "59.89",
+							"balance": "591.61"
+						},
+						{
+							"date": "2026-08-12",
+							"description": "Point of sale purchase Gpos Dollarama # 697 Ottawa ONCA",
+							"withdrawal": "7.65",
+							"deposit": null,
+							"balance": "583.96"
+						},
+						{
+							"date": "2026-08-12",
+							"description": "Point of sale purchase Gpos Shoppers Drug M Ottawa ONCA",
+							"withdrawal": "4.28",
+							"deposit": null,
+							"balance": "579.68"
+						},
+						{
+							"date": "2026-08-13",
+							"description": "Point of sale purchase Gpos Food Basics 100 Ottawa ONCA",
+							"withdrawal": "19.01",
+							"deposit": null,
+							"balance": "560.67"
+						},
+						{
+							"date": "2026-08-14",
+							"description": "Point of sale purchase Gpos Sq *Active Newc Ottawa ONCA",
+							"withdrawal": "13.00",
+							"deposit": null,
+							"balance": "547.67"
+						},
+						{
+							"date": "2026-08-14",
+							"description": "Point of sale purchase Opos Rogers/Fido Bill 888-764-377ONCA",
+							"withdrawal": "102.81",
+							"deposit": null,
+							"balance": "444.86"
+						},
+						{
+							"date": "2026-08-17",
+							"description": "Point of sale purchase Apos Food Basics 100 Ottawa ONCA",
+							"withdrawal": "37.91",
+							"deposit": null,
+							"balance": "406.95"
+						},
+						{
+							"date": "2026-08-17",
+							"description": "Service charge Monthly Fees",
+							"withdrawal": "16.95",
+							"deposit": null,
+							"balance": "390.00"
+						}
+					]
+        },
+        "links": []
+      }
+    },
+    {
+      "case_id": "case_stmt_nov_2024",
+      "spec": {
+        "spec_id": "spec_stmt_nov_2024",
+        "document_type": "bank_statement",
+        "seed": 0,
+        "n_rows": 17,
+        "layout_variant": "scotiabank_multipage_sanitized",
+        "locale": "en_CA"
+      },
+      "pdf_path": "demo_statement_nov_2024.pdf",
+      "truth": {
+        "expected_extraction": {
+					"institution": "Scotiabank",
+					"account_holder": "MR JORDAN AVERY",
+					"account_number_masked": "****6723",
+					"account_type": "Preferred Package account",
+					"currency": "CAD",
+					"period_start": "2024-10-18",
+					"period_end": "2024-11-16",
+					"opening_balance": "1539.25",
+					"closing_balance": "715.46",
+					"total_withdrawals": "3424.93",
+					"total_deposits": "2601.14",
+					"transactions": [
+						{
+							"date": "2024-10-21",
+							"description": "Point of sale purchase - Gpos Royal Scissors Ottawa ONCA",
+							"withdrawal": "31.19",
+							"deposit": null,
+							"balance": "1508.06"
+						},
+						{
+							"date": "2024-10-28",
+							"description": "MB-Transfer to Credit Card",
+							"withdrawal": "800.00",
+							"deposit": null,
+							"balance": "708.06"
+						},
+						{
+							"date": "2024-10-31",
+							"description": "Payroll dep. - Uottawa",
+							"withdrawal": null,
+							"deposit": "773.39",
+							"balance": "1481.45"
+						},
+						{
+							"date": "2024-11-01",
+							"description": "Insurance - Westland Express Insurance",
+							"withdrawal": "22.31",
+							"deposit": null,
+							"balance": "1459.14"
+						},
+						{
+							"date": "2024-11-05",
+							"description": "Credit Card/LOC payment",
+							"withdrawal": "356.66",
+							"deposit": null,
+							"balance": "1102.48"
+						},
+						{
+							"date": "2024-11-07",
+							"description": "Point of sale purchase - Uottawa Dental Clinic Ottawa ONCA",
+							"withdrawal": "513.00",
+							"deposit": null,
+							"balance": "589.48"
+						},
+						{
+							"date": "2024-11-07",
+							"description": "Investment - Wealthsimple Investments Inc.",
+							"withdrawal": null,
+							"deposit": "353.00",
+							"balance": "942.48"
+						},
+						{
+							"date": "2024-11-08",
+							"description": "Provincial Payment - Canada",
+							"withdrawal": null,
+							"deposit": "90.00",
+							"balance": "1032.48"
+						},
+						{
+							"date": "2024-11-12",
+							"description": "Point of sale purchase - Opos 22.60 Openai *Chatgp+1415879968CAUS",
+							"withdrawal": "32.27",
+							"deposit": null,
+							"balance": "1000.21"
+						},
+						{
+							"date": "2024-11-12",
+							"description": "Insurance - G.S. Canada:",
+							"withdrawal": null,
+							"deposit": "441.00",
+							"balance": "1441.21"
+						},
+						{
+							"date": "2024-11-12",
+							"description": "Shared ABM withdrawal - Interac",
+							"withdrawal": "43.50",
+							"deposit": null,
+							"balance": "1397.71"
+						},
+						{
+							"date": "2024-11-12",
+							"description": "Point of sale purchase - Fpos Uottawa Dental Cliniottawa ONCA",
+							"withdrawal": "176.00",
+							"deposit": null,
+							"balance": "1221.71"
+						},
+						{
+							"date": "2024-11-13",
+							"description": "Insurance - G.S. Canada:",
+							"withdrawal": null,
+							"deposit": "170.36",
+							"balance": "1392.07"
+						},
+						{
+							"date": "2024-11-15",
+							"description": "Payroll dep. - Uottawa",
+							"withdrawal": null,
+							"deposit": "773.39",
+							"balance": "2165.46"
+						},
+						{
+							"date": "2024-11-15",
+							"description": "Withdrawal - 03222597 Free Interac E-Transfer",
+							"withdrawal": "40.00",
+							"deposit": null,
+							"balance": "2125.46"
+						},
+						{
+							"date": "2024-11-15",
+							"description": "Withdrawal - 03229610 Free Interac E-Transfer",
+							"withdrawal": "40.00",
+							"deposit": null,
+							"balance": "2085.46"
+						},
+						{
+							"date": "2024-11-15",
+							"description": "Withdrawal - 06126720 Free Interac E-Transfer",
+							"withdrawal": "1370.00",
+							"deposit": null,
+							"balance": "715.46"
+						}
+					]
+        },
+        "links": []
+      }
+    }
+  ]
+}

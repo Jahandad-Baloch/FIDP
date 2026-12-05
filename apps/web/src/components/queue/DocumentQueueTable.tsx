@@ -234,7 +234,16 @@ export const DocumentQueueTable: React.FC<DocumentQueueTableProps> = ({ onNaviga
                         <span className="file-meta">{fmtKB(doc.size_bytes)} · {doc.page_count ?? 1} pg</span>
                       </div>
                     </td>
-                    <td><span className="chip chip-type">{effectiveType.replace('_', ' ')}</span></td>
+                    <td>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
+                        <span className="chip chip-type">{effectiveType.replace('_', ' ')}</span>
+                        {doc.llm && (
+                          <span className="file-meta mono" title={`${doc.llm.provider} · ${doc.llm.model}`}>
+                            {doc.llm.provider} · {doc.llm.model.split('/').pop()}
+                          </span>
+                        )}
+                      </div>
+                    </td>
                     <td><span className={`chip st-${doc.status}`}>{(doc.status ?? '').replace('_', ' ')}</span></td>
                     <td>
                       <div className="review-summary-chips">

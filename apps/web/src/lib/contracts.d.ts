@@ -1010,6 +1010,7 @@ export interface DocumentRecord {
   batch_id?: string | null;
   priority?: number;
   processing_mode?: ProcessingMode;
+  llm?: LlmSelection | null;
   page_count?: number | null;
   requested_type?: DocumentType | "auto";
   detected_type?: DetectedType | null;
@@ -1102,6 +1103,7 @@ export interface RunSummary {
   started_at?: string | null;
   finished_at?: string | null;
   triggered_by?: string;
+  llm?: LlmSelection | null;
   nodes?: PipelineNodeState[];
   error?: ApiError | null;
 }
@@ -1165,6 +1167,8 @@ export interface ResultVersionSummary {
   created_at: string;
   created_by: string;
   corrections?: number;
+  llm?: LlmSelection | null;
+  failed_checks?: number;
 }
 /**
  * Tells the viewer what exists; word-level data is fetched per page (LayoutPageSlice).

@@ -38,7 +38,7 @@ class WebhookEndpointCreate(Contract):
 
     @field_validator("events")
     @classmethod
-    def _unique(cls, v):
+    def _unique(cls, v: list[WebhookEventType]) -> list[WebhookEventType]:
         if len(set(v)) != len(v):
             raise ValueError("duplicate events")
         return v

@@ -6,40 +6,43 @@ from pathlib import Path
 import pytest
 from fidp_contracts.alignment import AlignerConfig
 from fidp_contracts.doctypes.bank_statement import BankStatementExtraction
+from fidp_contracts.doctypes.base import DocumentType
 from fidp_contracts.doctypes.invoice import InvoiceExtraction
 from fidp_contracts.evaluation import EvalDataset
 from fidp_core.validation import validate_bank_statement, validate_invoice
+from fidp_eval.gates import evaluate_gates, gates_passed, policy_for
 from fidp_eval.runner import run_benchmark
 from fidp_eval.synthetic.invoice import generate_invoice_dataset
 from fidp_eval.synthetic.statement import generate_statement_dataset
 
 DATASETS_DIR = Path("eval/datasets")
+GOLD_VERSION = "1.1"
 
 
 @pytest.fixture(scope="module", autouse=True)
 def ensure_gold_datasets():
-    """Ensure evaluation datasets exist before running regression tests."""
     DATASETS_DIR.mkdir(parents=True, exist_ok=True)
-    if not (DATASETS_DIR / "bank_statement_gold.json").exists():
-        generate_statement_dataset(DATASETS_DIR)
-    if not (DATASETS_DIR / "invoice_gold.json").exists():
-        generate_invoice_dataset(DATASETS_DIR)
+    for fname, gen in (
+        ("bank_statement_gold.json", generate_statement_dataset),
+        ("invoice_gold.json", generate_invoice_dataset),
+    ):
+        p = DATASETS_DIR / fname
+        stale = True
+        if p.exists():
+            stale = EvalDataset.model_validate_json(p.read_text()).version != GOLD_VERSION
+        if stale:
+            gen(DATASETS_DIR)
 
 
 def test_bank_statement_gold_regression_gate():
     """CI Gate: Bank statement alignment precision >= 95% and coverage >= 90%."""
-    dataset_file = DATASETS_DIR / "bank_statement_gold.json"
-    dataset = EvalDataset.model_validate_json(dataset_file.read_text(encoding="utf-8"))
-
-    cfg = AlignerConfig()
-    eval_run = run_benchmark(dataset, DATASETS_DIR, cfg=cfg, iou_threshold=0.5)
-    agg = eval_run.aggregate
-
-    assert agg.link_precision >= 0.95, (
-        f"Bank statement precision regressed: {agg.link_precision:.2%} < 95%"
+    dataset = EvalDataset.model_validate_json(
+        (DATASETS_DIR / "bank_statement_gold.json").read_text()
     )
-    assert agg.coverage >= 0.90, f"Bank statement coverage regressed: {agg.coverage:.2%} < 90%"
-    assert agg.mean_iou >= 0.70, f"Bank statement IoU regressed: {agg.mean_iou:.2f} < 0.70"
+    run = run_benchmark(dataset, DATASETS_DIR, cfg=AlignerConfig(), iou_threshold=0.5)
+    results = evaluate_gates(run.aggregate, policy_for(DocumentType.BANK_STATEMENT))
+    assert gates_passed(results), results
+    assert all(not c.failures for c in run.cases), "exhaustive truth ⇒ zero failures expected"
 
     # Verify arithmetic validation checks on ground-truth extraction
     for c in dataset.cases:
@@ -50,23 +53,11 @@ def test_bank_statement_gold_regression_gate():
 
 def test_invoice_gold_regression_gate():
     """CI Gate: Invoice alignment precision >= 90%, recall >= 85%, and row match >= 90%."""
-    dataset_file = DATASETS_DIR / "invoice_gold.json"
-    dataset = EvalDataset.model_validate_json(dataset_file.read_text(encoding="utf-8"))
-
-    cfg = AlignerConfig()
-    eval_run = run_benchmark(dataset, DATASETS_DIR, cfg=cfg, iou_threshold=0.5)
-    agg = eval_run.aggregate
-
-    assert agg.link_precision >= 0.90, (
-        f"Invoice link precision regressed: {agg.link_precision:.2%} < 90%"
-    )
-    assert agg.link_recall >= 0.85, f"Invoice link recall regressed: {agg.link_recall:.2%} < 85%"
-    assert agg.mean_iou >= 0.70, f"Invoice mean IoU regressed: {agg.mean_iou:.2f} < 0.70"
-
-    if agg.row_match_rate is not None:
-        assert agg.row_match_rate >= 0.90, (
-            f"Invoice line-item match regressed: {agg.row_match_rate:.2%} < 90%"
-        )
+    dataset = EvalDataset.model_validate_json((DATASETS_DIR / "invoice_gold.json").read_text())
+    run = run_benchmark(dataset, DATASETS_DIR, cfg=AlignerConfig(), iou_threshold=0.5)
+    results = evaluate_gates(run.aggregate, policy_for(DocumentType.INVOICE))
+    assert gates_passed(results), results
+    assert all(f.kind != "spurious_link" for c in run.cases for f in c.failures)
 
     # Verify arithmetic validation checks on ground-truth extraction
     for c in dataset.cases:

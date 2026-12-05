@@ -1,0 +1,42 @@
+{
+  "dataset_id": "ds_invoice_gold",
+  "dataset_version": "1.1",
+  "dataset_sha256": "e345d09b5cd95c046d80bf67d1bcab32eda13b51735c8003b54bd9c9903211af",
+  "extractor": "oracle",
+  "iou_threshold": 0.5,
+  "git_sha": "d874df8fa78eed56085ca6b8ff33a9e4933c2222",
+  "run_id": "eval_4e6e56254c3d",
+  "gates": [
+    {
+      "name": "link_precision",
+      "actual": 1.0,
+      "threshold": 0.9,
+      "passed": true
+    },
+    {
+      "name": "link_recall",
+      "actual": 1.0,
+      "threshold": 0.85,
+      "passed": true
+    },
+    {
+      "name": "coverage",
+      "actual": 1.0,
+      "threshold": 0.85,
+      "passed": true
+    },
+    {
+      "name": "mean_iou",
+      "actual": 1.0,
+      "threshold": 0.7,
+      "passed": true
+    },
+    {
+      "name": "row_match_rate",
+      "actual": 1.0,
+      "threshold": 0.9,
+      "passed": true
+    }
+  ],
+  "gates_passed": true
+}

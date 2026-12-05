@@ -26,7 +26,7 @@ export const LoginPage: React.FC<LoginPageProps> = ({ onSuccess }) => {
     try {
       const tokenRes = await login(email.trim(), password)
       const boot = await getBootstrap()
-      setUser(boot.user ?? tokenRes.user, Boolean(boot.features?.sovereign_mode))
+      setUser(boot.user ?? tokenRes.user, Boolean(boot.features?.sovereign_mode), boot.settings?.llm ?? null)
       toast.success('Signed in', `Welcome back, ${boot.user.display_name}`)
       onSuccess?.()
     } catch (err) {

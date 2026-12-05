@@ -37,6 +37,24 @@ def pointer_types(profile: LayoutProfile, extraction: dict) -> dict[str, str]:
     return out
 
 
+def linkable_pointers(profile: LayoutProfile, extraction: dict) -> set[str]:
+    """Pointers that can legitimately carry a link: profile-bound, non-derived,
+    non-container, AND holding a non-null value in the extraction.
+
+    Null columns (e.g. /transactions/i/deposit on a withdrawal row) are NOT
+    linkable: nothing is printed, so the aligner and the ledger both skip them.
+    """
+    derived = {s.pointer for s in profile.scalars if s.derived}
+    out: set[str] = set()
+    for ptr, ftype in pointer_types(profile, extraction).items():
+        if ftype == "object" or ptr in derived:
+            continue
+        if get_ptr(extraction, ptr) is None:
+            continue
+        out.add(ptr)
+    return out
+
+
 def score_alignment(
     prov: ProvenanceMap,
     truth: GroundTruth,
@@ -44,6 +62,7 @@ def score_alignment(
     *,
     extraction: dict | None = None,
     iou_threshold: float = 0.5,
+    unjudged_pointers: set[str] | None = None,
 ) -> tuple[EvalMetrics, list[EvalFailure]]:
     """Compare links to ground truth: link precision/recall/coverage, IoU and per-field failures."""
     stats: dict[str, dict[str, int]] = {}
@@ -73,8 +92,14 @@ def score_alignment(
             st["correct"] += 1
         else:
             failures.append(EvalFailure(pointer=t.pointer, kind="wrong_link", iou=round(iou, 3)))
+
     for ptr, link in prov.links.items():
-        if ptr not in truth_ptrs and link.status in USABLE and ptypes.get(ptr) != "object":
+        if (
+            ptr not in truth_ptrs
+            and ptr not in (unjudged_pointers or set())
+            and link.status in USABLE
+            and ptypes.get(ptr) != "object"
+        ):
             failures.append(EvalFailure(pointer=ptr, kind="spurious_link"))
 
     by_type = {

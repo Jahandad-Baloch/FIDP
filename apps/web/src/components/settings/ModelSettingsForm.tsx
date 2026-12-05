@@ -5,6 +5,7 @@ import { Check } from 'lucide-react'
 import { patchUserSettings } from '../../lib/api'
 import type { LlmProvider, ModelCatalogEntry, ProviderCredentialView, UserSettings } from '../../lib/contracts'
 import { llmSelectionSchema, type ReasoningEffort } from '../../lib/schemas'
+import { useAuthStore } from '../../lib/stores/authStore'
 import { toast } from '../../lib/stores/toastStore'
 import './settings.css'
 
@@ -84,7 +85,10 @@ export const ModelSettingsForm: React.FC<ModelSettingsFormProps> = ({
     }
     try {
       setSaving(true)
-      await patchUserSettings({ llm: payload })
+      const updated = await patchUserSettings({ llm: payload })
+      // Server truth, already typed LlmSelection — no casting the local payload,
+      // and the topbar pill updates immediately (before onRefresh round-trips).
+      useAuthStore.getState().setActiveLlm(updated.llm)
       setSavedPulse(true)
       window.setTimeout(() => setSavedPulse(false), 2500)
       toast.success('LLM settings saved', `${provider} · ${payload.model}`)

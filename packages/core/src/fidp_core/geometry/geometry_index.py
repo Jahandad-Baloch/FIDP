@@ -600,16 +600,18 @@ class GeometryIndex:
         group = [hi]
         hdr = [self._w[w] for w in lines[hi].word_ids]
         x0, x1 = min(w.x0 for w in hdr), max(w.x1 for w in hdr)
-        j = hi - 1  # stacked header lines ("Amounts" above "withdrawn ($)")
+        j = hi - 1  # stacked header modifiers ("Amounts" above "withdrawn ($)")
         while j >= 0 and hi - j <= 2:
             ws = self._lw(lines[j])
-            if not any(MONEY_RE.match(w.text) for w in ws) and all(
-                w.x1 >= x0 - 2 and w.x0 <= x1 + 2 for w in ws
-            ):
-                group.append(j)
-                j -= 1
-            else:
+            # Never absorb value-bearing metadata (dates/numbers) or prose lines.
+            if any(MONEY_RE.match(w.text) or any(ch.isdigit() for ch in w.text) for w in ws):
                 break
+            if not self._header_cells(ws):
+                break
+            if not all(w.x1 >= x0 - 2 and w.x0 <= x1 + 2 for w in ws):
+                break
+            group.append(j)
+            j -= 1
         for g in group:
             lines[g].region = "table_header"
             for w in self._lw(lines[g]):

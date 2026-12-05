@@ -1,0 +1,818 @@
+{
+  "run_id": "mut_260cf8af9ba0",
+  "started_at": "2026-12-04T14:37:40.157937Z",
+  "finished_at": "2026-12-04T14:37:40.926124Z",
+  "outcomes": [
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "flip_digit",
+      "seed": 0,
+      "critical": true,
+      "mutated_pointers": [
+        "/transactions/18/deposit"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/transactions/18/deposit",
+        "/transactions/18"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "flip_digit",
+      "seed": 1,
+      "critical": true,
+      "mutated_pointers": [
+        "/transactions/11/withdrawal"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/transactions/11/withdrawal",
+        "/transactions/11"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "flip_digit",
+      "seed": 2,
+      "critical": true,
+      "mutated_pointers": [
+        "/transactions/4/balance"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/transactions/4/balance",
+        "/transactions/4"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "swap_columns",
+      "seed": 0,
+      "critical": true,
+      "mutated_pointers": [
+        "/transactions/11/deposit",
+        "/transactions/11/withdrawal"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/transactions/11/deposit",
+        "/transactions/11"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "swap_columns",
+      "seed": 1,
+      "critical": true,
+      "mutated_pointers": [
+        "/transactions/13/deposit",
+        "/transactions/13/withdrawal"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/transactions/13/deposit",
+        "/transactions/13"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "swap_columns",
+      "seed": 2,
+      "critical": true,
+      "mutated_pointers": [
+        "/transactions/12/deposit",
+        "/transactions/12/withdrawal"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/transactions/12/deposit",
+        "/transactions/12"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "drop_row",
+      "seed": 0,
+      "critical": true,
+      "mutated_pointers": [
+        "/transactions/12"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "drop_row",
+      "seed": 1,
+      "critical": true,
+      "mutated_pointers": [
+        "/transactions/12"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "drop_row",
+      "seed": 2,
+      "critical": true,
+      "mutated_pointers": [
+        "/transactions/16"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "duplicate_row",
+      "seed": 0,
+      "critical": true,
+      "mutated_pointers": [
+        "/transactions/1"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/transactions/0/date",
+        "/transactions/0/description",
+        "/transactions/0/withdrawal",
+        "/transactions/0/balance",
+        "/transactions/0",
+        "/transactions/0"
+      ],
+      "detected": true,
+      "localized": false
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "duplicate_row",
+      "seed": 1,
+      "critical": true,
+      "mutated_pointers": [
+        "/transactions/15"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/transactions/14/date",
+        "/transactions/14/description",
+        "/transactions/14/withdrawal",
+        "/transactions/14/balance",
+        "/transactions/14",
+        "/transactions/14"
+      ],
+      "detected": true,
+      "localized": false
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "duplicate_row",
+      "seed": 2,
+      "critical": true,
+      "mutated_pointers": [
+        "/transactions/5"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/transactions/4/date",
+        "/transactions/4/description",
+        "/transactions/4/withdrawal",
+        "/transactions/4/balance",
+        "/transactions/4",
+        "/transactions/4"
+      ],
+      "detected": true,
+      "localized": false
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "fabricate_row",
+      "seed": 0,
+      "critical": true,
+      "mutated_pointers": [
+        "/transactions/21"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/transactions/21/date",
+        "/transactions/21/description",
+        "/transactions/21/deposit",
+        "/transactions/21/balance",
+        "/transactions/21",
+        "/transactions/21"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "fabricate_row",
+      "seed": 1,
+      "critical": true,
+      "mutated_pointers": [
+        "/transactions/10"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/transactions/10/date",
+        "/transactions/10/description",
+        "/transactions/10/withdrawal",
+        "/transactions/10/balance",
+        "/transactions/10",
+        "/transactions/10"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "fabricate_row",
+      "seed": 2,
+      "critical": true,
+      "mutated_pointers": [
+        "/transactions/13"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/transactions/13/date",
+        "/transactions/13/description",
+        "/transactions/13/withdrawal",
+        "/transactions/13/balance",
+        "/transactions/13",
+        "/transactions/13"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "perturb_total",
+      "seed": 0,
+      "critical": true,
+      "mutated_pointers": [
+        "/closing_balance"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/closing_balance"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "perturb_total",
+      "seed": 1,
+      "critical": true,
+      "mutated_pointers": [
+        "/closing_balance"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/closing_balance"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "perturb_total",
+      "seed": 2,
+      "critical": true,
+      "mutated_pointers": [
+        "/closing_balance"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/closing_balance"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "reorder_rows",
+      "seed": 0,
+      "critical": false,
+      "mutated_pointers": [
+        "/transactions/8",
+        "/transactions/9"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": false,
+      "flagged_pointers": [],
+      "detected": true,
+      "localized": false
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "reorder_rows",
+      "seed": 1,
+      "critical": false,
+      "mutated_pointers": [
+        "/transactions/18",
+        "/transactions/19"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": false,
+      "flagged_pointers": [],
+      "detected": true,
+      "localized": false
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "reorder_rows",
+      "seed": 2,
+      "critical": false,
+      "mutated_pointers": [
+        "/transactions/1",
+        "/transactions/2"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": false,
+      "flagged_pointers": [],
+      "detected": true,
+      "localized": false
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "typo_description",
+      "seed": 0,
+      "critical": false,
+      "mutated_pointers": [
+        "/transactions/20/description"
+      ],
+      "validation_failed": false,
+      "alignment_flagged": false,
+      "flagged_pointers": [],
+      "detected": false,
+      "localized": false
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "typo_description",
+      "seed": 1,
+      "critical": false,
+      "mutated_pointers": [
+        "/transactions/16/description"
+      ],
+      "validation_failed": false,
+      "alignment_flagged": false,
+      "flagged_pointers": [],
+      "detected": false,
+      "localized": false
+    },
+    {
+      "case_id": "case_scotiabank_1",
+      "operator": "typo_description",
+      "seed": 2,
+      "critical": false,
+      "mutated_pointers": [
+        "/transactions/19/description"
+      ],
+      "validation_failed": false,
+      "alignment_flagged": false,
+      "flagged_pointers": [],
+      "detected": false,
+      "localized": false
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "flip_digit",
+      "seed": 0,
+      "critical": true,
+      "mutated_pointers": [
+        "/line_items/3/unit_price"
+      ],
+      "validation_failed": false,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/line_items/3/unit_price",
+        "/line_items/3"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "flip_digit",
+      "seed": 1,
+      "critical": true,
+      "mutated_pointers": [
+        "/line_items/0/amount"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/line_items/0/amount",
+        "/line_items/0"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "flip_digit",
+      "seed": 2,
+      "critical": true,
+      "mutated_pointers": [
+        "/line_items/0/unit_price"
+      ],
+      "validation_failed": false,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/line_items/0/unit_price",
+        "/line_items/0"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "drop_row",
+      "seed": 0,
+      "critical": true,
+      "mutated_pointers": [
+        "/line_items/0"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "drop_row",
+      "seed": 1,
+      "critical": true,
+      "mutated_pointers": [
+        "/line_items/3"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "drop_row",
+      "seed": 2,
+      "critical": true,
+      "mutated_pointers": [
+        "/line_items/1"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "duplicate_row",
+      "seed": 0,
+      "critical": true,
+      "mutated_pointers": [
+        "/line_items/3"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/line_items/2/description",
+        "/line_items/2/quantity",
+        "/line_items/2/unit_price",
+        "/line_items/2/amount",
+        "/line_items/2",
+        "/line_items/2"
+      ],
+      "detected": true,
+      "localized": false
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "duplicate_row",
+      "seed": 1,
+      "critical": true,
+      "mutated_pointers": [
+        "/line_items/3"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/line_items/2/description",
+        "/line_items/2/quantity",
+        "/line_items/2/unit_price",
+        "/line_items/2/amount",
+        "/line_items/2",
+        "/line_items/2"
+      ],
+      "detected": true,
+      "localized": false
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "duplicate_row",
+      "seed": 2,
+      "critical": true,
+      "mutated_pointers": [
+        "/line_items/1"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/line_items/0/description",
+        "/line_items/0/quantity",
+        "/line_items/0/unit_price",
+        "/line_items/0/amount",
+        "/line_items/0",
+        "/line_items/0"
+      ],
+      "detected": true,
+      "localized": false
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "fabricate_row",
+      "seed": 0,
+      "critical": true,
+      "mutated_pointers": [
+        "/line_items/1"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/line_items/1/description",
+        "/line_items/1/quantity",
+        "/line_items/1/unit_price",
+        "/line_items/1/amount",
+        "/line_items/1",
+        "/line_items/1"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "fabricate_row",
+      "seed": 1,
+      "critical": true,
+      "mutated_pointers": [
+        "/line_items/5"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/line_items/5/description",
+        "/line_items/5/quantity",
+        "/line_items/5/unit_price",
+        "/line_items/5/amount",
+        "/line_items/5",
+        "/line_items/5"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "fabricate_row",
+      "seed": 2,
+      "critical": true,
+      "mutated_pointers": [
+        "/line_items/3"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/line_items/3/description",
+        "/line_items/3/quantity",
+        "/line_items/3/unit_price",
+        "/line_items/3/amount",
+        "/line_items/3",
+        "/line_items/3"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "perturb_total",
+      "seed": 0,
+      "critical": true,
+      "mutated_pointers": [
+        "/total"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/total"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "perturb_total",
+      "seed": 1,
+      "critical": true,
+      "mutated_pointers": [
+        "/total"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/total"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "perturb_total",
+      "seed": 2,
+      "critical": true,
+      "mutated_pointers": [
+        "/total"
+      ],
+      "validation_failed": true,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/total"
+      ],
+      "detected": true,
+      "localized": true
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "reorder_rows",
+      "seed": 0,
+      "critical": false,
+      "mutated_pointers": [
+        "/line_items/2",
+        "/line_items/3"
+      ],
+      "validation_failed": false,
+      "alignment_flagged": false,
+      "flagged_pointers": [],
+      "detected": false,
+      "localized": false
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "reorder_rows",
+      "seed": 1,
+      "critical": false,
+      "mutated_pointers": [
+        "/line_items/2",
+        "/line_items/3"
+      ],
+      "validation_failed": false,
+      "alignment_flagged": false,
+      "flagged_pointers": [],
+      "detected": false,
+      "localized": false
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "reorder_rows",
+      "seed": 2,
+      "critical": false,
+      "mutated_pointers": [
+        "/line_items/1",
+        "/line_items/2"
+      ],
+      "validation_failed": false,
+      "alignment_flagged": false,
+      "flagged_pointers": [],
+      "detected": false,
+      "localized": false
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "typo_description",
+      "seed": 0,
+      "critical": false,
+      "mutated_pointers": [
+        "/line_items/1/description"
+      ],
+      "validation_failed": false,
+      "alignment_flagged": false,
+      "flagged_pointers": [],
+      "detected": false,
+      "localized": false
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "typo_description",
+      "seed": 1,
+      "critical": false,
+      "mutated_pointers": [
+        "/line_items/3/description"
+      ],
+      "validation_failed": false,
+      "alignment_flagged": false,
+      "flagged_pointers": [],
+      "detected": false,
+      "localized": false
+    },
+    {
+      "case_id": "case_acme_cloud",
+      "operator": "typo_description",
+      "seed": 2,
+      "critical": false,
+      "mutated_pointers": [
+        "/line_items/4/description"
+      ],
+      "validation_failed": false,
+      "alignment_flagged": true,
+      "flagged_pointers": [
+        "/line_items/4/description",
+        "/line_items/4"
+      ],
+      "detected": true,
+      "localized": true
+    }
+  ],
+  "by_operator": {
+    "flip_digit": {
+      "runs": 6,
+      "detected": 6,
+      "localized": 6
+    },
+    "swap_columns": {
+      "runs": 3,
+      "detected": 3,
+      "localized": 3
+    },
+    "drop_row": {
+      "runs": 6,
+      "detected": 6,
+      "localized": 6
+    },
+    "duplicate_row": {
+      "runs": 6,
+      "detected": 6,
+      "localized": 0
+    },
+    "fabricate_row": {
+      "runs": 6,
+      "detected": 6,
+      "localized": 6
+    },
+    "perturb_total": {
+      "runs": 6,
+      "detected": 6,
+      "localized": 6
+    },
+    "reorder_rows": {
+      "runs": 6,
+      "detected": 3,
+      "localized": 0
+    },
+    "typo_description": {
+      "runs": 6,
+      "detected": 1,
+      "localized": 1
+    }
+  },
+  "critical_detection_recall": 1.0,
+  "localization_rate": 0.8182,
+  "clean_false_positives": 0,
+  "clean_review_pending_median": 1.0
+}

@@ -1,0 +1,409 @@
+{
+  "run_id": "eval_4e6e56254c3d",
+  "dataset_id": "ds_invoice_gold",
+  "started_at": "2026-12-04T14:37:14.433910Z",
+  "finished_at": "2026-12-04T14:37:14.527196Z",
+  "git_sha": "d874df8fa78eed56085ca6b8ff33a9e4933c2222",
+  "aligner": {
+    "weights": {
+      "by_type": {
+        "date": 0.8,
+        "text": 0.8,
+        "amount": 1.0,
+        "id": 1.0
+      },
+      "by_role": {
+        "balance": 1.5
+      },
+      "evidence_boost": 0.05
+    },
+    "amount": {
+      "decimal_comma": false,
+      "ignore_sign": true,
+      "currency_symbols": [
+        "$",
+        "€",
+        "£",
+        "CAD",
+        "USD"
+      ]
+    },
+    "date": {
+      "day_first": false,
+      "infer_missing_year": true
+    },
+    "min_row_score": 0.55,
+    "out_of_order_min": 0.8,
+    "exact_text": 0.97,
+    "scalar_min": 0.7,
+    "ambiguity_margin": 0.05,
+    "twin_confidence_cap": 0.9,
+    "max_ambiguous_candidates": 4
+  },
+  "llm": null,
+  "iou_threshold": 0.5,
+  "aggregate": {
+    "link_precision": 1.0,
+    "link_recall": 1.0,
+    "coverage": 1.0,
+    "extraction_accuracy": null,
+    "mean_iou": 1.0,
+    "row_match_rate": 1.0,
+    "by_field_type": {
+      "text": {
+        "total": 15,
+        "linked": 15,
+        "correct": 15,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "id": {
+        "total": 3,
+        "linked": 3,
+        "correct": 3,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "date": {
+        "total": 6,
+        "linked": 6,
+        "correct": 6,
+        "precision": 1.0,
+        "recall": 1.0
+      },
+      "amount": {
+        "total": 45,
+        "linked": 45,
+        "correct": 45,
+        "precision": 1.0,
+        "recall": 1.0
+      }
+    }
+  },
+  "cases": [
+    {
+      "case_id": "case_acme_cloud",
+      "metrics": {
+        "link_precision": 1.0,
+        "link_recall": 1.0,
+        "coverage": 1.0,
+        "extraction_accuracy": null,
+        "mean_iou": 1.0,
+        "row_match_rate": 1.0,
+        "by_field_type": {
+          "text": {
+            "total": 6,
+            "linked": 6,
+            "correct": 6,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "id": {
+            "total": 1,
+            "linked": 1,
+            "correct": 1,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "date": {
+            "total": 2,
+            "linked": 2,
+            "correct": 2,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "amount": {
+            "total": 18,
+            "linked": 18,
+            "correct": 18,
+            "precision": 1.0,
+            "recall": 1.0
+          }
+        }
+      },
+      "report": {
+        "total_nodes": 33,
+        "coverage": 1.0,
+        "by_status": {
+          "exact": 32,
+          "derived": 1
+        },
+        "by_field_type": {
+          "text": {
+            "total": 7,
+            "linked": 7,
+            "exact": 6,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 1,
+            "unlinked": 0
+          },
+          "amount": {
+            "total": 18,
+            "linked": 18,
+            "exact": 18,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 0,
+            "unlinked": 0
+          },
+          "object": {
+            "total": 5,
+            "linked": 5,
+            "exact": 5,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 0,
+            "unlinked": 0
+          },
+          "id": {
+            "total": 1,
+            "linked": 1,
+            "exact": 1,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 0,
+            "unlinked": 0
+          },
+          "date": {
+            "total": 2,
+            "linked": 2,
+            "exact": 2,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 0,
+            "unlinked": 0
+          }
+        },
+        "json_items": 5,
+        "rows_matched": 5,
+        "unmatched_items": [],
+        "missing_rows": [],
+        "untracked_pointers": [],
+        "timings_ms": {
+          "geometry": 24.93,
+          "extract": 0.0,
+          "align": 5.79,
+          "total": 30.73
+        }
+      },
+      "failures": []
+    },
+    {
+      "case_id": "case_techcorp_hardware",
+      "metrics": {
+        "link_precision": 1.0,
+        "link_recall": 1.0,
+        "coverage": 1.0,
+        "extraction_accuracy": null,
+        "mean_iou": 1.0,
+        "row_match_rate": 1.0,
+        "by_field_type": {
+          "text": {
+            "total": 5,
+            "linked": 5,
+            "correct": 5,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "id": {
+            "total": 1,
+            "linked": 1,
+            "correct": 1,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "date": {
+            "total": 2,
+            "linked": 2,
+            "correct": 2,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "amount": {
+            "total": 15,
+            "linked": 15,
+            "correct": 15,
+            "precision": 1.0,
+            "recall": 1.0
+          }
+        }
+      },
+      "report": {
+        "total_nodes": 28,
+        "coverage": 1.0,
+        "by_status": {
+          "exact": 27,
+          "derived": 1
+        },
+        "by_field_type": {
+          "text": {
+            "total": 6,
+            "linked": 6,
+            "exact": 5,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 1,
+            "unlinked": 0
+          },
+          "amount": {
+            "total": 15,
+            "linked": 15,
+            "exact": 15,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 0,
+            "unlinked": 0
+          },
+          "object": {
+            "total": 4,
+            "linked": 4,
+            "exact": 4,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 0,
+            "unlinked": 0
+          },
+          "id": {
+            "total": 1,
+            "linked": 1,
+            "exact": 1,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 0,
+            "unlinked": 0
+          },
+          "date": {
+            "total": 2,
+            "linked": 2,
+            "exact": 2,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 0,
+            "unlinked": 0
+          }
+        },
+        "json_items": 4,
+        "rows_matched": 4,
+        "unmatched_items": [],
+        "missing_rows": [],
+        "untracked_pointers": [],
+        "timings_ms": {
+          "geometry": 33.89,
+          "extract": 0.0,
+          "align": 5.27,
+          "total": 39.16
+        }
+      },
+      "failures": []
+    },
+    {
+      "case_id": "case_nordic_logistics",
+      "metrics": {
+        "link_precision": 1.0,
+        "link_recall": 1.0,
+        "coverage": 1.0,
+        "extraction_accuracy": null,
+        "mean_iou": 1.0,
+        "row_match_rate": 1.0,
+        "by_field_type": {
+          "text": {
+            "total": 4,
+            "linked": 4,
+            "correct": 4,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "id": {
+            "total": 1,
+            "linked": 1,
+            "correct": 1,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "date": {
+            "total": 2,
+            "linked": 2,
+            "correct": 2,
+            "precision": 1.0,
+            "recall": 1.0
+          },
+          "amount": {
+            "total": 12,
+            "linked": 12,
+            "correct": 12,
+            "precision": 1.0,
+            "recall": 1.0
+          }
+        }
+      },
+      "report": {
+        "total_nodes": 23,
+        "coverage": 1.0,
+        "by_status": {
+          "exact": 22,
+          "derived": 1
+        },
+        "by_field_type": {
+          "text": {
+            "total": 5,
+            "linked": 5,
+            "exact": 4,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 1,
+            "unlinked": 0
+          },
+          "amount": {
+            "total": 12,
+            "linked": 12,
+            "exact": 12,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 0,
+            "unlinked": 0
+          },
+          "object": {
+            "total": 3,
+            "linked": 3,
+            "exact": 3,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 0,
+            "unlinked": 0
+          },
+          "id": {
+            "total": 1,
+            "linked": 1,
+            "exact": 1,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 0,
+            "unlinked": 0
+          },
+          "date": {
+            "total": 2,
+            "linked": 2,
+            "exact": 2,
+            "fuzzy": 0,
+            "ambiguous": 0,
+            "derived": 0,
+            "unlinked": 0
+          }
+        },
+        "json_items": 3,
+        "rows_matched": 3,
+        "unmatched_items": [],
+        "missing_rows": [],
+        "untracked_pointers": [],
+        "timings_ms": {
+          "geometry": 18.4,
+          "extract": 0.0,
+          "align": 4.45,
+          "total": 22.85
+        }
+      },
+      "failures": []
+    }
+  ]
+}

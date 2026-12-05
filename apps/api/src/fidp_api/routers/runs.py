@@ -126,6 +126,7 @@ def list_document_runs(
                 started_at=run.started_at,
                 finished_at=run.finished_at,
                 triggered_by=run.triggered_by,
+                llm=run.config.llm,
                 nodes=run.nodes,
                 error=run.error,
             )

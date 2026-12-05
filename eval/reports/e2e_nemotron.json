@@ -1,0 +1,45 @@
+{
+  "run_id": "e2e_e8edb56a0385",
+  "api_url": "http://localhost:8000",
+  "dataset_id": "ds_demo_statements_e2e",
+  "provider": "openrouter",
+  "model": "nvidia/nemotron-3.5-super-vl:free",
+  "started_at": "2026-12-04T16:50:37.000083Z",
+  "cases": [
+    {
+      "case_id": "case_stmt_aug_2026",
+      "document_id": "doc_fdfb3135b3bb",
+      "run_id": "run_04f4719ab37b",
+      "status": "needs_review",
+      "extraction_accuracy": 1.0,
+      "validation_passed": true,
+      "failed_checks": [],
+      "review_pending": 0,
+      "metrics": null,
+      "failures": [],
+      "latency_ms": 112476,
+      "cost_usd": null,
+      "tokens_in": 2694,
+      "tokens_out": 11966
+    },
+    {
+      "case_id": "case_stmt_nov_2024",
+      "document_id": "doc_a85bb6e3d003",
+      "run_id": "run_133e7607bce1",
+      "status": "needs_review",
+      "extraction_accuracy": 0.7975,
+      "validation_passed": true,
+      "failed_checks": [],
+      "review_pending": 0,
+      "metrics": null,
+      "failures": [],
+      "latency_ms": 98020,
+      "cost_usd": null,
+      "tokens_in": 1822,
+      "tokens_out": 10054
+    }
+  ],
+  "aggregate": null,
+  "mean_extraction_accuracy": 0.8987,
+  "total_cost_usd": 0.0
+}

@@ -50,7 +50,7 @@ export const SettingsPage: React.FC = () => {
     try {
       const boot = await getBootstrap()
       setBootstrap(boot)
-      setUser(boot.user, Boolean(boot.features?.sovereign_mode))
+      setUser(boot.user, Boolean(boot.features?.sovereign_mode), boot.settings?.llm ?? null)
     } catch (err) {
       console.error('Failed to load settings:', err)
     } finally {
@@ -59,24 +59,8 @@ export const SettingsPage: React.FC = () => {
   }, [setUser])
 
   useEffect(() => {
-    let ignore = false
-    getBootstrap()
-      .then((boot) => {
-        if (!ignore) {
-          setBootstrap(boot)
-          setUser(boot.user, Boolean(boot.features?.sovereign_mode))
-        }
-      })
-      .catch((err) => {
-        console.error('Failed to load settings:', err)
-      })
-      .finally(() => {
-        if (!ignore) setLoading(false)
-      })
-    return () => {
-      ignore = true
-    }
-  }, [setUser])
+    void loadData()
+  }, [loadData])
 
   if (loading) {
     return <div className="state-screen"><span className="spinner spinner-lg" /><span>Loading system configuration…</span></div>

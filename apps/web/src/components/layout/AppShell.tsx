@@ -42,6 +42,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   const toggleTheme = useThemeStore((s) => s.toggle)
   const user = useAuthStore((s) => s.user)
   const sovereignMode = useAuthStore((s) => s.sovereignMode)
+  const activeLlm = useAuthStore((s) => s.activeLlm)
 
   useEffect(() => {
     let cancelled = false
@@ -233,6 +234,17 @@ export const AppShell: React.FC<AppShellProps> = ({
                   <LogOut width={12} height={12} /> Sign Out
                 </button>
               </div>
+            )}
+            {activeLlm && (
+              <button
+                type="button"
+                className="chip chip-blue"
+                style={{ cursor: 'pointer', textTransform: 'none' }}
+                onClick={() => onNavigate('/settings?tab=models')}
+                title="Active default LLM provider & model (click to change)"
+              >
+                LLM: {activeLlm.provider} · {activeLlm.model.split('/').pop()}
+              </button>
             )}
             {sovereignMode && (
               <span className="chip chip-green" title="Egress allowlist & strict token auth enforced">

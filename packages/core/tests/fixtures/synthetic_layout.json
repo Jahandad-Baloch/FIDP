@@ -384,8 +384,8 @@
   {
    "id": "p1w19",
    "page": 1,
-   "text": "Student",
-   "norm": "student",
+   "text": "Basic",
+   "norm": "basic",
    "bbox": [
     79.12,
     183.66,
@@ -420,8 +420,8 @@
   {
    "id": "p1w21",
    "page": 1,
-   "text": "Advantage",
-   "norm": "advantage",
+   "text": "Plus",
+   "norm": "plus",
    "bbox": [
     140.05,
     183.66,
@@ -6245,7 +6245,7 @@
     163.11,
     121.66
    ],
-   "text": "MR JAHANDAD JAHANDAD",
+   "text": "MR JIMMY SILK",
    "word_ids": [
     "p1w2",
     "p1w3",
@@ -6266,7 +6266,7 @@
     458.7,
     133.66
    ],
-   "text": "170 LEES AVENUE UNIT 2016 Your account number:",
+   "text": "123 GALAXY AVENUE UNIT 2016 Your account number:",
    "word_ids": [
     "p1w5",
     "p1w6",
@@ -6293,7 +6293,7 @@
     437.82,
     145.66
    ],
-   "text": "OTTAWA ON 90266 03346 85",
+   "text": "OTTAWA ON 90099 01234 58",
    "word_ids": [
     "p1w13",
     "p1w14",
@@ -6317,7 +6317,7 @@
     475.13,
     191.66
    ],
-   "text": "Your Student Banking Advantage Plan account www.scotiabank.com",
+   "text": "Your Basic Banking Plus Plan account www.scotiabank.com",
    "word_ids": [
     "p1w18",
     "p1w19",
@@ -6634,7 +6634,7 @@
     175.58,
     355.66
    ],
-   "text": "University of Ottawa",
+   "text": "ShawShank Brewing Company",
    "word_ids": [
     "p1w86",
     "p1w87",
@@ -7132,7 +7132,7 @@
     195.11,
     81.66
    ],
-   "text": "MR JAHANDAD JAHANDAD",
+   "text": "MR JIMMY SILK",
    "word_ids": [
     "p2w0",
     "p2w1",
@@ -7153,7 +7153,7 @@
     329.82,
     93.66
    ],
-   "text": "April 18 to May 17, 2023 90266 03346 85",
+   "text": "April 18 to May 17, 2023 90099 01234 58",
    "word_ids": [
     "p2w3",
     "p2w4",
@@ -7527,7 +7527,7 @@
     175.58,
     309.66
    ],
-   "text": "University of Ottawa",
+   "text": "ShawShank Brewing Company",
    "word_ids": [
     "p2w89",
     "p2w90",
@@ -7860,7 +7860,7 @@
   {
    "id": "p1L2s0",
    "line": "p1L2",
-   "text": "MR JAHANDAD JAHANDAD",
+   "text": "MR JIMMY SILK",
    "word_ids": [
     "p1w2",
     "p1w3",
@@ -7876,7 +7876,7 @@
   {
    "id": "p1L3s0",
    "line": "p1L3",
-   "text": "170 LEES AVENUE UNIT 2016",
+   "text": "123 GALAXY AVENUE UNIT 2016",
    "word_ids": [
     "p1w5",
     "p1w6",
@@ -7925,7 +7925,7 @@
   {
    "id": "p1L4s1",
    "line": "p1L4",
-   "text": "90266 03346 85",
+   "text": "90099 01234 58",
    "word_ids": [
     "p1w15",
     "p1w16",
@@ -7941,7 +7941,7 @@
   {
    "id": "p1L5s0",
    "line": "p1L5",
-   "text": "Your Student Banking Advantage Plan account",
+   "text": "Your Basic Banking Plus Plan account",
    "word_ids": [
     "p1w18",
     "p1w19",
@@ -8373,7 +8373,7 @@
   {
    "id": "p1L18s0",
    "line": "p1L18",
-   "text": "University of Ottawa",
+   "text": "ShawShank Brewing Company",
    "word_ids": [
     "p1w86",
     "p1w87",
@@ -8982,7 +8982,7 @@
   {
    "id": "p2L0s0",
    "line": "p2L0",
-   "text": "MR JAHANDAD JAHANDAD",
+   "text": "MR JIMMY SILK",
    "word_ids": [
     "p2w0",
     "p2w1",
@@ -9017,7 +9017,7 @@
   {
    "id": "p2L1s1",
    "line": "p2L1",
-   "text": "90266 03346 85",
+   "text": "90099 01234 58",
    "word_ids": [
     "p2w9",
     "p2w10",
@@ -9513,7 +9513,7 @@
   {
    "id": "p2L16s0",
    "line": "p2L16",
-   "text": "University of Ottawa",
+   "text": "ShawShank Brewing Company",
    "word_ids": [
     "p2w89",
     "p2w90",
@@ -10134,7 +10134,7 @@
        ]
       },
       "desc": {
-       "text": "Payroll dep. University of Ottawa",
+       "text": "Payroll dep. ShawShank Brewing Company",
        "word_ids": [
         "p1w82",
         "p1w83",
@@ -11623,7 +11623,7 @@
        ]
       },
       "desc": {
-       "text": "Payroll dep. University of Ottawa",
+       "text": "Payroll dep. ShawShank Brewing Company",
        "word_ids": [
         "p2w85",
         "p2w86",

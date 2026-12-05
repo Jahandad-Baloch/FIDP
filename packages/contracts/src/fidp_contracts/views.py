@@ -173,6 +173,7 @@ class RunSummary(Contract):
     started_at: datetime | None = None
     finished_at: datetime | None = None
     triggered_by: str = "system"
+    llm: LlmSelection | None = None
     nodes: list[PipelineNodeState] = []
     error: ApiError | None = None
 
@@ -195,6 +196,8 @@ class ResultVersionSummary(Contract):
     created_at: datetime
     created_by: str
     corrections: int = 0
+    llm: LlmSelection | None = None
+    failed_checks: int = 0
 
 
 class TableSummary(Contract):

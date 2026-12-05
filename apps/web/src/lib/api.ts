@@ -180,12 +180,19 @@ export async function uploadDocument(
   requestedType: string = 'auto',
   priority: number = 0,
   processingMode: 'realtime' | 'batch' = 'realtime',
+  options?: { onDuplicate?: 'dedupe' | 'rerun'; provider?: string; model?: string; batchId?: string },
 ): Promise<DocumentRecord> {
   const formData = new FormData()
   formData.append('file', file)
   formData.append('requested_type', requestedType)
   formData.append('priority', String(priority))
   formData.append('processing_mode', processingMode)
+  if (options?.onDuplicate) formData.append('on_duplicate', options.onDuplicate)
+  if (options?.provider && options?.model) {
+    formData.append('provider', options.provider)
+    formData.append('model', options.model)
+  }
+  if (options?.batchId) formData.append('batch_id', options.batchId)
   const res = await apiFetch('/api/v1/documents', { method: 'POST', body: formData })
   if (!res.ok) throw await httpError(res, 'Upload failed')
   return res.json()

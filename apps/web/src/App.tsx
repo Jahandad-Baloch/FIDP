@@ -45,7 +45,7 @@ export default function App() {
     setBootLoading(true)
     try {
       const boot = await getBootstrap()
-      setUser(boot.user, Boolean(boot.features?.sovereign_mode))
+      setUser(boot.user, Boolean(boot.features?.sovereign_mode), boot.settings?.llm ?? null)
     } catch {
       // 401 is handled inside apiFetch -> setAuthRequired(true)
     } finally {
@@ -54,21 +54,8 @@ export default function App() {
   }, [setUser])
 
   useEffect(() => {
-    let ignore = false
-    getBootstrap()
-      .then((boot) => {
-        if (!ignore) setUser(boot.user, Boolean(boot.features?.sovereign_mode))
-      })
-      .catch(() => {
-        // 401 is handled inside apiFetch -> setAuthRequired(true)
-      })
-      .finally(() => {
-        if (!ignore) setBootLoading(false)
-      })
-    return () => {
-      ignore = true
-    }
-  }, [setUser])
+    void hydrateAuth()
+  }, [hydrateAuth])
 
   const navigate = useCallback((to: string) => {
     if (window.location.pathname + window.location.search !== to) {

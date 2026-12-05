@@ -37,8 +37,8 @@ def build_extraction():
         )
     return {
         "institution": "Scotiabank",
-        "account_holder": "MR JAHANDAD JAHANDAD",
-        "account_number_masked": "90266 03346 85",
+        "account_holder": "MR JIMMY SILK",
+        "account_number_masked": "90099 01234 58",
         "currency": "CAD",
         "period_start": "2023-04-18",
         "period_end": "2023-05-17",

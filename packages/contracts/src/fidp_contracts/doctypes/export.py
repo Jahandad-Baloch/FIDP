@@ -42,7 +42,7 @@ class ExportSheet(Contract):
     columns: list[ExportColumn]
 
     @model_validator(mode="after")
-    def _columns_ok(self):
+    def _columns_ok(self) -> "ExportSheet":
         if not self.columns:
             raise ValueError("a sheet needs at least one column")
         headers = [c.header for c in self.columns]
@@ -55,7 +55,7 @@ class ExportColumnMapping(Contract):
     sheets: list[ExportSheet]
 
     @model_validator(mode="after")
-    def _sheets_ok(self):
+    def _sheets_ok(self) -> "ExportColumnMapping":
         names = [s.name for s in self.sheets]
         if not names or len(names) != len(set(names)):
             raise ValueError("mapping needs at least one sheet and sheet names must be unique")

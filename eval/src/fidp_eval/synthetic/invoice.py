@@ -1,5 +1,9 @@
 # eval/src/fidp_eval/synthetic/invoice.py
-"""Synthetic invoice PDF generator and ground-truth benchmark dataset builder."""
+"""Synthetic invoice PDFs + ledger-based ground truth (no substring matching).
+
+Public API preserved: DATASET_CONFIGS, make_invoice_pdf, build_synthetic_invoice_case,
+generate_invoice_dataset. New: HARD_CONFIGS, generate_invoice_hard_dataset.
+"""
 
 from __future__ import annotations
 
@@ -8,8 +12,7 @@ from decimal import Decimal
 from pathlib import Path
 from typing import Any
 
-import pdfplumber
-from fidp_contracts.common import Rect, utcnow
+from fidp_contracts.common import utcnow
 from fidp_contracts.doctypes.base import DocumentType
 from fidp_contracts.evaluation import (
     EvalCase,
@@ -21,12 +24,12 @@ from fidp_contracts.evaluation import (
 from reportlab.lib.pagesizes import letter
 from reportlab.pdfgen import canvas
 
-PAGE_W, PAGE_H = letter
+from fidp_eval.truth import DrawLedger, capture_truth
 
-# (description, quantity, unit_price, amount, continuation_lines)
+PAGE_W, PAGE_H = letter
 InvoiceRowData = tuple[str, str, str, str, list[str]]
 
-DATASET_CONFIGS = [
+DATASET_CONFIGS: list[dict[str, Any]] = [
     {
         "case_id": "case_acme_cloud",
         "filename": "synthetic_invoice_acme.pdf",
@@ -116,89 +119,116 @@ DATASET_CONFIGS = [
     },
 ]
 
-
-def _r(v: float) -> float:
-    return round(float(v), 2)
-
-
-def _union_boxes(words: list[dict[str, Any]]) -> Rect:
-    return (
-        _r(min(w["x0"] for w in words)),
-        _r(min(w["top"] for w in words)),
-        _r(max(w["x1"] for w in words)),
-        _r(max(w["bottom"] for w in words)),
-    )
+# Hard split: twin-row stress (identical qty/price/amount) and heavy wrapping.
+HARD_CONFIGS: list[dict[str, Any]] = [
+    {
+        "case_id": "case_twin_amounts",
+        "filename": "synthetic_invoice_twins.pdf",
+        "vendor": "Uniform Services LLC",
+        "invoice_number": "US-000111",
+        "invoice_date": "2026-04-01",
+        "due_date": "2026-05-01",
+        "currency": "USD",
+        "tax_rate": Decimal("0.10"),
+        "tax_name": "Tax (10%)",
+        "items": [
+            (f"Managed Endpoint License Seat {i}", "1", "45.00", "45.00", []) for i in range(6)
+        ],
+    },
+    {
+        "case_id": "case_heavy_wrap",
+        "filename": "synthetic_invoice_wrap.pdf",
+        "vendor": "Verbose Consulting Group",
+        "invoice_number": "VC-777001",
+        "invoice_date": "2026-04-15",
+        "due_date": "2026-05-15",
+        "currency": "GBP",
+        "tax_rate": Decimal("0.20"),
+        "tax_name": "VAT (20%)",
+        "items": [
+            (
+                f"Advisory Workstream {i}",
+                "2",
+                "310.00",
+                "620.00",
+                [
+                    f"Phase {i} discovery workshops and stakeholder interviews",
+                    f"Deliverable {i} architecture decision records",
+                    f"Reference PO-2026-{i:04d} cost centre CC-{i}",
+                ],
+            )
+            for i in range(4)
+        ],
+    },
+]
 
 
 def make_invoice_pdf(
     path: str | Path, config: dict[str, Any]
 ) -> tuple[dict[str, Any], list[GroundTruthLink]]:
+    """Draw the invoice (byte-identical layout to v1) and capture ledger truth."""
+    L = DrawLedger(PAGE_H)
     c = canvas.Canvas(str(path), pagesize=letter)
-
-    vendor_name = config["vendor"]
-    invoice_number = config["invoice_number"]
-    invoice_date = config["invoice_date"]
-    due_date = config["due_date"]
-    currency = config["currency"]
-    tax_rate = config["tax_rate"]
-    tax_label = config["tax_name"]
     items: list[InvoiceRowData] = config["items"]
+    subtotal = sum((Decimal(it[3]) for it in items), Decimal(0))
+    tax = (subtotal * config["tax_rate"]).quantize(Decimal("0.01"))
+    total = subtotal + tax
+    sub_s, tax_s, tot_s = f"{subtotal:.2f}", f"{tax:.2f}", f"{total:.2f}"
 
-    subtotal_dec = sum((Decimal(it[3]) for it in items), Decimal(0))
-    tax_dec = (subtotal_dec * tax_rate).quantize(Decimal("0.01"))
-    total_dec = subtotal_dec + tax_dec
-
-    subtotal_str = f"{subtotal_dec:.2f}"
-    tax_str = f"{tax_dec:.2f}"
-    total_str = f"{total_dec:.2f}"
-
-    # Header section
     c.setFont("Helvetica-Bold", 14)
-    c.drawString(50, PAGE_H - 50, vendor_name)
+    L.draw(c, 50, PAGE_H - 50, config["vendor"], font="Helvetica-Bold", size=14, tag="/vendor_name")
     c.setFont("Helvetica", 9)
-    c.drawString(50, PAGE_H - 65, "Corporate Headquarters, Commercial District")
-    c.drawString(50, PAGE_H - 77, "Financial Accounts Department")
+    L.draw(
+        c, 50, PAGE_H - 65, "Corporate Headquarters, Commercial District", font="Helvetica", size=9
+    )
+    L.draw(c, 50, PAGE_H - 77, "Financial Accounts Department", font="Helvetica", size=9)
 
-    # Invoice Metadata (Right Block)
     c.setFont("Helvetica-Bold", 16)
-    c.drawRightString(PAGE_W - 50, PAGE_H - 50, "INVOICE")
-
+    L.draw_right(c, PAGE_W - 50, PAGE_H - 50, "INVOICE", font="Helvetica-Bold", size=16)
     c.setFont("Helvetica", 9)
-    c.drawString(380, PAGE_H - 75, "Invoice #:")
-    c.drawString(460, PAGE_H - 75, invoice_number)
-    c.drawString(380, PAGE_H - 89, "Invoice Date:")
-    c.drawString(460, PAGE_H - 89, invoice_date)
-    c.drawString(380, PAGE_H - 103, "Due Date:")
-    c.drawString(460, PAGE_H - 103, due_date)
+    L.draw(c, 380, PAGE_H - 75, "Invoice #:", font="Helvetica", size=9)
+    L.draw(
+        c,
+        460,
+        PAGE_H - 75,
+        config["invoice_number"],
+        font="Helvetica",
+        size=9,
+        tag="/invoice_number",
+    )
+    L.draw(c, 380, PAGE_H - 89, "Invoice Date:", font="Helvetica", size=9)
+    L.draw(
+        c, 460, PAGE_H - 89, config["invoice_date"], font="Helvetica", size=9, tag="/invoice_date"
+    )
+    L.draw(c, 380, PAGE_H - 103, "Due Date:", font="Helvetica", size=9)
+    L.draw(c, 460, PAGE_H - 103, config["due_date"], font="Helvetica", size=9, tag="/due_date")
 
-    # Table Header
     y_table = PAGE_H - 145
     c.setFont("Helvetica-Bold", 9)
     c.drawString(50, y_table, "Description")
     c.drawRightString(340, y_table, "Quantity")
     c.drawRightString(430, y_table, "Unit Price")
     c.drawRightString(540, y_table, "Amount")
-
     c.setLineWidth(0.5)
     c.line(50, y_table - 4, 540, y_table - 4)
 
     curr_y = y_table - 18
-    extraction_line_items = []
-
-    for desc, qty, unit_price, amt, cont in items:
+    line_items = []
+    for idx, (desc, qty, unit_price, amt, cont) in enumerate(items):
+        p = f"/line_items/{idx}"
         c.setFont("Helvetica", 9)
-        c.drawString(50, curr_y, desc)
-        c.drawRightString(340, curr_y, qty)
-        c.drawRightString(430, curr_y, f"${unit_price}")
-        c.drawRightString(540, curr_y, f"${amt}")
-
+        L.draw(c, 50, curr_y, desc, font="Helvetica", size=9, tag=f"{p}/description")
+        L.draw_right(c, 340, curr_y, qty, font="Helvetica", size=9, tag=f"{p}/quantity")
+        L.draw_right(
+            c, 430, curr_y, f"${unit_price}", font="Helvetica", size=9, tag=f"{p}/unit_price"
+        )
+        L.draw_right(c, 540, curr_y, f"${amt}", font="Helvetica", size=9, tag=f"{p}/amount")
         sub_y = curr_y
         for cont_line in cont:
             sub_y -= 11
             c.setFont("Helvetica", 8)
-            c.drawString(60, sub_y, cont_line)
-
-        extraction_line_items.append(
+            L.draw(c, 60, sub_y, cont_line, font="Helvetica", size=8, tag=f"{p}/description")
+        line_items.append(
             {
                 "description": " ".join([desc, *cont]),
                 "quantity": qty,
@@ -208,199 +238,105 @@ def make_invoice_pdf(
         )
         curr_y = sub_y - 14
 
-    # Summary Section (Subtotal, Tax, Total)
     c.setLineWidth(0.5)
     c.line(360, curr_y, 540, curr_y)
     curr_y -= 16
-
     c.setFont("Helvetica", 9)
-    c.drawString(380, curr_y, "Subtotal:")
-    c.drawRightString(540, curr_y, f"${subtotal_str}")
-
+    L.draw(c, 380, curr_y, "Subtotal:", font="Helvetica", size=9)
+    L.draw_right(c, 540, curr_y, f"${sub_s}", font="Helvetica", size=9, tag="/subtotal")
     curr_y -= 14
-    c.drawString(380, curr_y, f"{tax_label}:")
-    c.drawRightString(540, curr_y, f"${tax_str}")
-
+    L.draw(c, 380, curr_y, f"{config['tax_name']}:", font="Helvetica", size=9)
+    L.draw_right(c, 540, curr_y, f"${tax_s}", font="Helvetica", size=9, tag="/tax_total")
     curr_y -= 16
     c.setFont("Helvetica-Bold", 10)
-    c.drawString(380, curr_y, "Total Due:")
-    c.drawRightString(540, curr_y, f"${total_str}")
-
+    L.draw(c, 380, curr_y, "Total Due:", font="Helvetica-Bold", size=10)
+    L.draw_right(c, 540, curr_y, f"${tot_s}", font="Helvetica-Bold", size=10, tag="/total")
     c.save()
 
-    # Ground truth links from rendered PDF words
-    links: list[GroundTruthLink] = []
-    with pdfplumber.open(str(path)) as pdf:
-        words = pdf.pages[0].extract_words(x_tolerance=1, y_tolerance=3, extra_attrs=["size"])
-
-        # Vendor words
-        vendor_tokens = vendor_name.split()
-        v_words = [
-            w
-            for w in words
-            if w["top"] < 70 and w["x0"] < 300 and any(t in w["text"] for t in vendor_tokens)
-        ]
-        if v_words:
-            links.append(
-                GroundTruthLink(pointer="/vendor_name", page=1, rects=[_union_boxes(v_words)])
-            )
-
-        # Invoice number
-        inv_words = [w for w in words if invoice_number in w["text"]]
-        if inv_words:
-            links.append(
-                GroundTruthLink(pointer="/invoice_number", page=1, rects=[_union_boxes(inv_words)])
-            )
-
-        # Dates
-        d_words = [w for w in words if invoice_date in w["text"]]
-        if d_words:
-            links.append(
-                GroundTruthLink(pointer="/invoice_date", page=1, rects=[_union_boxes(d_words)])
-            )
-
-        due_words = [w for w in words if due_date in w["text"]]
-        if due_words:
-            links.append(
-                GroundTruthLink(pointer="/due_date", page=1, rects=[_union_boxes(due_words)])
-            )
-
-        # Totals
-        sub_words = [w for w in words if subtotal_str in w["text"].replace(",", "")]
-        if sub_words:
-            links.append(
-                GroundTruthLink(pointer="/subtotal", page=1, rects=[_union_boxes(sub_words)])
-            )
-
-        tax_words = [w for w in words if tax_str in w["text"].replace(",", "")]
-        if tax_words:
-            links.append(
-                GroundTruthLink(pointer="/tax_total", page=1, rects=[_union_boxes(tax_words)])
-            )
-
-        tot_words = [w for w in words if total_str in w["text"].replace(",", "")]
-        if tot_words:
-            links.append(GroundTruthLink(pointer="/total", page=1, rects=[_union_boxes(tot_words)]))
-
-        # Table rows
-        header_top_canonical = PAGE_H - y_table
-        table_words = [
-            w
-            for w in words
-            if w["top"] > header_top_canonical + 5 and w["top"] < (PAGE_H - curr_y - 20)
-        ]
-
-        for idx, (desc, qty, unit_price, amt, cont) in enumerate(items):
-            desc_tokens = [w for w in desc.split() if len(w) > 2] + [
-                w for line in cont for w in line.split() if len(w) > 2
-            ]
-            d_ws = [w for w in table_words if any(t in w["text"] for t in desc_tokens)]
-            if d_ws:
-                by_line: dict[int, list[dict[str, Any]]] = {}
-                for w in d_ws:
-                    by_line.setdefault(round(w["top"] / 9), []).append(w)
-                links.append(
-                    GroundTruthLink(
-                        pointer=f"/line_items/{idx}/description",
-                        page=1,
-                        rects=[_union_boxes(l_ws) for l_ws in by_line.values()],
-                    )
-                )
-
-            amt_ws = [w for w in table_words if amt in w["text"].replace(",", "") and w["x0"] > 450]
-            if amt_ws:
-                links.append(
-                    GroundTruthLink(
-                        pointer=f"/line_items/{idx}/amount", page=1, rects=[_union_boxes(amt_ws)]
-                    )
-                )
-
-            qty_ws = [w for w in table_words if w["text"] == qty and 300 < w["x0"] < 360]
-            if qty_ws:
-                links.append(
-                    GroundTruthLink(
-                        pointer=f"/line_items/{idx}/quantity", page=1, rects=[_union_boxes(qty_ws)]
-                    )
-                )
-
-            up_ws = [
-                w
-                for w in table_words
-                if unit_price in w["text"].replace(",", "") and 370 < w["x0"] < 450
-            ]
-            if up_ws:
-                links.append(
-                    GroundTruthLink(
-                        pointer=f"/line_items/{idx}/unit_price", page=1, rects=[_union_boxes(up_ws)]
-                    )
-                )
-
-    extraction: dict[str, Any] = {
-        "vendor_name": vendor_name,
-        "invoice_number": invoice_number,
-        "invoice_date": invoice_date,
-        "due_date": due_date,
-        "currency": currency,
-        "subtotal": subtotal_str,
-        "tax_total": tax_str,
-        "total": total_str,
-        "line_items": extraction_line_items,
+    extraction = {
+        "vendor_name": config["vendor"],
+        "invoice_number": config["invoice_number"],
+        "invoice_date": config["invoice_date"],
+        "due_date": config["due_date"],
+        "currency": config["currency"],
+        "subtotal": sub_s,
+        "tax_total": tax_s,
+        "total": tot_s,
+        "line_items": line_items,
     }
-
-    return extraction, links
+    return extraction, capture_truth(path, L)
 
 
 def build_synthetic_invoice_case(pdf_path: Path, config: dict[str, Any] | None = None) -> EvalCase:
     cfg = config or DATASET_CONFIGS[0]
     extraction, links = make_invoice_pdf(pdf_path, cfg)
-    case_id_str = str(cfg["case_id"])
+    case_id = str(cfg["case_id"])
     spec = SyntheticDocSpec(
-        spec_id=f"spec_{case_id_str}",
+        spec_id=f"spec_{case_id}",
         document_type=DocumentType.INVOICE,
         seed=42,
         n_rows=len(extraction["line_items"]),
-        layout_variant=case_id_str,
+        layout_variant=case_id,
         duplicate_amount_rate=0.2,
         wrap_rate=0.5,
     )
-    truth = GroundTruth(expected_extraction=extraction, links=links)
     return EvalCase(
-        case_id=case_id_str,
+        case_id=case_id,
         spec=spec,
         pdf_path=pdf_path.name,
-        truth=truth,
+        truth=GroundTruth(expected_extraction=extraction, links=links),
     )
 
 
-def generate_invoice_dataset(output_dir: str | Path = "eval/datasets") -> EvalDataset:
-    """Generate all synthetic invoice PDFs and the EvalDataset JSON file."""
+def _generate(
+    configs: list[dict[str, Any]],
+    output_dir: str | Path,
+    dataset_id: str,
+    name: str,
+    json_name: str,
+    gold_name: str,
+) -> EvalDataset:
     dest = Path(output_dir).resolve()
     dest.mkdir(parents=True, exist_ok=True)
-
-    cases: list[EvalCase] = []
-    for cfg in DATASET_CONFIGS:
-        filename_str = str(cfg["filename"])
-        pdf_path = dest / filename_str
-        case = build_synthetic_invoice_case(pdf_path, cfg)
-        cases.append(case)
-
+    cases = [build_synthetic_invoice_case(dest / str(cfg["filename"]), cfg) for cfg in configs]
     dataset = EvalDataset(
-        dataset_id="ds_synthetic_invoices_v1",
-        name="Synthetic Invoice Alignment & Line-Item Benchmark",
+        dataset_id=dataset_id,
+        name=name,
         document_type=DocumentType.INVOICE,
-        version="1.0",
+        version="1.1",
         created_at=utcnow(),
         cases=cases,
     )
-
-    dataset_json_path = dest / "synthetic_invoices.json"
-    dataset_json_path.write_text(dataset.model_dump_json(indent=2), encoding="utf-8")
-    gold_json_path = dest / "invoice_gold.json"
-    gold_json_path.write_text(dataset.model_dump_json(indent=2), encoding="utf-8")
-    print(f"Generated {len(cases)} invoice cases -> {dataset_json_path}")
+    for fname in (json_name, gold_name):
+        (dest / fname).write_text(dataset.model_dump_json(indent=2), encoding="utf-8")
+    print(f"Generated {len(cases)} invoice cases -> {dest / gold_name}")
     return dataset
+
+
+def generate_invoice_dataset(output_dir: str | Path = "eval/datasets") -> EvalDataset:
+    return _generate(
+        DATASET_CONFIGS,
+        output_dir,
+        "ds_invoice_gold",
+        "Invoice Gold Standard Alignment Benchmark",
+        "synthetic_invoices.json",
+        "invoice_gold.json",
+    )
+
+
+def generate_invoice_hard_dataset(output_dir: str | Path = "eval/datasets") -> EvalDataset:
+    return _generate(
+        HARD_CONFIGS,
+        output_dir,
+        "ds_invoice_hard",
+        "Invoice Hard Split (twin rows, heavy wrap)",
+        "invoice_hard.json",
+        "invoice_hard.json",
+    )
 
 
 if __name__ == "__main__":
     out = sys.argv[1] if len(sys.argv) > 1 else "eval/datasets"
     generate_invoice_dataset(out)
+    if "--hard" in sys.argv:
+        generate_invoice_hard_dataset(out)

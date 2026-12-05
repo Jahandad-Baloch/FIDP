@@ -125,6 +125,25 @@ def collect(view: LayoutView, binding: ScalarBinding, value, cfg: AlignerConfig)
                 out.append(_make(view, [w.id], 1.0, "scan", binding, labels))
     elif t == "date":
         d = to_date(value)
+        seen: set[tuple[str, ...]] = set()
+
+        def add(wids: list[str], full: bool) -> None:
+            key = tuple(wids)
+            if key in seen:
+                return
+            seen.add(key)
+            out.append(
+                _make(
+                    view,
+                    wids,
+                    1.0 if full else 0.7,
+                    "scan",
+                    binding,
+                    labels,
+                    None if full else "year not printed",
+                )
+            )
+
         for ln in view.layout.lines:
             if ln.region in (WordRegion.FURNITURE, WordRegion.TABLE_HEADER):
                 continue
@@ -135,24 +154,25 @@ def collect(view: LayoutView, binding: ScalarBinding, value, cfg: AlignerConfig)
                         parse_partial_date(" ".join(w.text for w in ws[a:b]), cfg.date), d
                     )
                     if ok and (full or binding.allow_partial):
-                        out.append(
-                            _make(
-                                view,
-                                [w.id for w in ws[a:b]],
-                                1.0 if full else 0.7,
-                                "scan",
-                                binding,
-                                labels,
-                                None if full else "year not printed",
-                            )
-                        )
+                        add([w.id for w in ws[a:b]], full)
+
+        # Standalone printed dates, scanned exactly once.
+        for w in view.layout.words:
+            if w.region in (WordRegion.FURNITURE, WordRegion.TABLE_HEADER):
+                continue
+            ok, full = date_match(parse_partial_date(w.text, cfg.date), d)
+            if ok and (full or binding.allow_partial):
+                add([w.id], full)
+
         out = _drop_subsets(out)
+
     else:  # text | id
         target = str(value)
         n = max(1, len(norm_text(target).split()))
         is_masked_id = t == "id" and has_mask(target)
-        min_size = 1 if is_masked_id else max(1, n - 1)
+        min_size = 1 if t == "id" else max(1, n - 1)  # was: 1 if is_masked_id else max(1, n-1)
         max_size = max(n + 1, 5) if is_masked_id else (n + 1)
+
         sim = id_similarity if t == "id" else text_similarity
         for seg in view.layout.segments:
             ln = view.line[seg.line]

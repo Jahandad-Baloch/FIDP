@@ -57,7 +57,7 @@ def _from_row[M: BaseModel](model: type[M], row: Any) -> M:
 
 # ---- documents ---
 def document_to_row(rec: DocumentRecord) -> DocumentRow:
-    d = rec.model_dump()
+    d = rec.model_dump(exclude={"llm"})
     for k in ("detected_type", "review_summary", "error"):
         d[k] = _j(getattr(rec, k))
     d["status"], d["requested_type"] = rec.status.value, str(rec.requested_type)

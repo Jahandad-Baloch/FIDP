@@ -271,6 +271,11 @@ export const HitlToolbar: React.FC<HitlToolbarProps> = ({
         {docType && <span className="chip chip-type">{docType.replace('_', ' ')}</span>}
         <span className={`chip st-${record.status}`}>{(record.status ?? 'unknown').replace('_', ' ')}</span>
         <span className="ver-chip" title="Loaded result version">v{baseVersion}</span>
+        {record.llm && (
+          <span className="chip" style={{ textTransform: 'none' }} title={`${record.llm.provider} · ${record.llm.model}`}>
+            {record.llm.provider} · {record.llm.model.split('/').pop()}
+          </span>
+        )}
         {dirty && <span className="dirty-dot" title="Unsaved changes">● unsaved</span>}
       </div>
 
