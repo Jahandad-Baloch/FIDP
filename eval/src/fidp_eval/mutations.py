@@ -185,8 +185,9 @@ def _localized(
 def _clean_review_pending(case: EvalCase, layout, out, val) -> int:
     dt = case.spec.document_type
     ex = case.truth.expected_extraction
+    res: BankStatementResult | InvoiceResult
     if dt == DocumentType.BANK_STATEMENT:
-        parsed = BankStatementExtraction.model_validate(ex)
+        stmt = BankStatementExtraction.model_validate(ex)
         res = BankStatementResult(
             result_id="r",
             document_id="d",
@@ -195,15 +196,15 @@ def _clean_review_pending(case: EvalCase, layout, out, val) -> int:
             schema_version="1.0",
             created_at=utcnow(),
             created_by="eval",
-            document_info=stmt_info(parsed, len(layout.pages)),
-            extraction=parsed,
+            document_info=stmt_info(stmt, len(layout.pages)),
+            extraction=stmt,
             validation=val,
             node_ids=out.node_ids,
             provenance=out.provenance,
             field_meta=build_field_meta(out),
         )
     else:
-        parsed = InvoiceExtraction.model_validate(ex)
+        inv = InvoiceExtraction.model_validate(ex)
         res = InvoiceResult(
             result_id="r",
             document_id="d",
@@ -212,8 +213,8 @@ def _clean_review_pending(case: EvalCase, layout, out, val) -> int:
             schema_version="1.0",
             created_at=utcnow(),
             created_by="eval",
-            document_info=inv_info(parsed, len(layout.pages)),
-            extraction=parsed,
+            document_info=inv_info(inv, len(layout.pages)),
+            extraction=inv,
             validation=val,
             node_ids=out.node_ids,
             provenance=out.provenance,
