@@ -1,9 +1,9 @@
 {
-  "run_id": "eval_acb733f4eed9",
+  "run_id": "eval_b817552d1e30",
   "dataset_id": "ds_bank_statement_gold",
-  "started_at": "2026-12-04T14:35:35.402720Z",
-  "finished_at": "2026-12-04T14:35:35.515744Z",
-  "git_sha": "d874df8fa78eed56085ca6b8ff33a9e4933c2222",
+  "started_at": "2026-12-06T16:52:25.873260Z",
+  "finished_at": "2026-12-06T16:52:25.982789Z",
+  "git_sha": "6454a956c9e0938f37c4b85fb9f58e41f4334ef1",
   "aligner": {
     "weights": {
       "by_type": {
@@ -181,10 +181,10 @@
         "missing_rows": [],
         "untracked_pointers": [],
         "timings_ms": {
-          "geometry": 90.55,
+          "geometry": 88.52,
           "extract": 0.0,
-          "align": 21.98,
-          "total": 112.54
+          "align": 20.59,
+          "total": 109.12
         }
       },
       "failures": []

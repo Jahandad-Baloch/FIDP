@@ -1,9 +1,9 @@
 {
-  "run_id": "eval_4e6e56254c3d",
+  "run_id": "eval_41b23e63aefe",
   "dataset_id": "ds_invoice_gold",
-  "started_at": "2026-12-04T14:37:14.433910Z",
-  "finished_at": "2026-12-04T14:37:14.527196Z",
-  "git_sha": "d874df8fa78eed56085ca6b8ff33a9e4933c2222",
+  "started_at": "2026-12-06T16:52:36.918478Z",
+  "finished_at": "2026-12-06T16:52:36.992661Z",
+  "git_sha": "6454a956c9e0938f37c4b85fb9f58e41f4334ef1",
   "aligner": {
     "weights": {
       "by_type": {
@@ -181,10 +181,10 @@
         "missing_rows": [],
         "untracked_pointers": [],
         "timings_ms": {
-          "geometry": 24.93,
+          "geometry": 27.93,
           "extract": 0.0,
-          "align": 5.79,
-          "total": 30.73
+          "align": 6.01,
+          "total": 33.94
         }
       },
       "failures": []
@@ -289,10 +289,10 @@
         "missing_rows": [],
         "untracked_pointers": [],
         "timings_ms": {
-          "geometry": 33.89,
+          "geometry": 16.95,
           "extract": 0.0,
-          "align": 5.27,
-          "total": 39.16
+          "align": 4.2,
+          "total": 21.15
         }
       },
       "failures": []
@@ -397,10 +397,10 @@
         "missing_rows": [],
         "untracked_pointers": [],
         "timings_ms": {
-          "geometry": 18.4,
+          "geometry": 14.78,
           "extract": 0.0,
-          "align": 4.45,
-          "total": 22.85
+          "align": 3.85,
+          "total": 18.63
         }
       },
       "failures": []

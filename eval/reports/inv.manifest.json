@@ -1,11 +1,11 @@
 {
   "dataset_id": "ds_invoice_gold",
   "dataset_version": "1.1",
-  "dataset_sha256": "e345d09b5cd95c046d80bf67d1bcab32eda13b51735c8003b54bd9c9903211af",
+  "dataset_sha256": "1073598c73003c3d3a29b68bc7627a2f8479124f5a87bc1fe7cec43eeb9dfedc",
   "extractor": "oracle",
   "iou_threshold": 0.5,
-  "git_sha": "d874df8fa78eed56085ca6b8ff33a9e4933c2222",
-  "run_id": "eval_4e6e56254c3d",
+  "git_sha": "6454a956c9e0938f37c4b85fb9f58e41f4334ef1",
+  "run_id": "eval_41b23e63aefe",
   "gates": [
     {
       "name": "link_precision",

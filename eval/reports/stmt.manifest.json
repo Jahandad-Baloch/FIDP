@@ -1,11 +1,11 @@
 {
   "dataset_id": "ds_bank_statement_gold",
   "dataset_version": "1.1",
-  "dataset_sha256": "df3313f754dd15bee0122b71b4a75842d34e2764d61f96acc8731a0b0879fe10",
+  "dataset_sha256": "01996e8b03cdef5d2e38fceb1ce5e37828d52de2e21e8ebd03bc7b9685d85d7a",
   "extractor": "oracle",
   "iou_threshold": 0.5,
-  "git_sha": "d874df8fa78eed56085ca6b8ff33a9e4933c2222",
-  "run_id": "eval_acb733f4eed9",
+  "git_sha": "6454a956c9e0938f37c4b85fb9f58e41f4334ef1",
+  "run_id": "eval_b817552d1e30",
   "gates": [
     {
       "name": "link_precision",

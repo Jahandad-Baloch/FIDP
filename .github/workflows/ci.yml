@@ -49,6 +49,7 @@ jobs:
         run: uv run pytest packages/contracts packages/core apps/api eval -v --cov=packages --cov=apps/api --durations=10
 
       - name: Eval gates (T1 gold + hard, T2 robustness)
+        id: eval_gates
         run: |
           uv run python -m fidp_eval.synthetic.statement eval/datasets --hard
           uv run python -m fidp_eval.synthetic.invoice eval/datasets --hard
@@ -57,8 +58,13 @@ jobs:
           uv run fidp-eval eval/datasets/statement_hard.json     --fail-on-gate
           uv run fidp-eval eval/datasets/invoice_hard.json       --fail-on-gate
           uv run python -m fidp_eval.mutations --fail-under 0.95 --json eval/reports/mutations.json
-          uses: actions/upload-artifact@v4
-          with: { name: eval-reports, path: eval/reports/ }
+
+      - name: Upload eval reports
+        if: ${{ !cancelled() && (steps.eval_gates.outcome == 'success' || steps.eval_gates.outcome == 'failure') }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: eval-reports
+          path: eval/reports/
 
   # =========================================================================
   # 2. Strict Schema Drift & TypeScript Contract Parity
