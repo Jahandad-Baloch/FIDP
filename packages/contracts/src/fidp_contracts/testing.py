@@ -3,6 +3,7 @@
 
 from datetime import UTC, date, datetime
 from decimal import Decimal
+from typing import Any
 
 from fidp_contracts.doctypes.registry import AnyResult
 
@@ -16,13 +17,13 @@ from .settings import LlmProvider, LlmSelection
 NOW = datetime(2026, 10, 15, tzinfo=UTC)
 
 
-def make_llm_selection(**over) -> LlmSelection:
+def make_llm_selection(**over: Any) -> LlmSelection:
     """A valid `LlmSelection`; override any field."""
     base = {"provider": LlmProvider.OPENAI, "model": "test-model"}
     return LlmSelection(**(base | over))
 
 
-def make_document_record(**over) -> DocumentRecord:
+def make_document_record(**over: Any) -> DocumentRecord:
     """A minimal queued-document record; override any field."""
     base: dict[str, object] = {
         "document_id": "d1",
@@ -36,7 +37,7 @@ def make_document_record(**over) -> DocumentRecord:
     return DocumentRecord.model_validate(base | over)
 
 
-def make_result(**over) -> tuple[AnyResult, str, str]:
+def make_result(**over: Any) -> tuple[AnyResult, str, str]:
     """A one-transaction bank-statement result; returns (result, node_id_1, node_id_2).
 
     n1 is the linked, low-confidence withdrawal; n2 is the unlinked, high-confidence balance.

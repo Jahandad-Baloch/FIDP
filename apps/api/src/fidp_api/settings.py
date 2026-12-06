@@ -74,12 +74,14 @@ class AppSettings(BaseSettings):
             v = v.strip()
             if v.startswith("[") and v.endswith("]"):
                 try:
-                    return json.loads(v)
+                    parsed = json.loads(v)
+                    if isinstance(parsed, list):
+                        return [str(origin).strip() for origin in parsed if str(origin).strip()]
                 except Exception:
                     pass
             return [origin.strip() for origin in v.split(",") if origin.strip()]
         if isinstance(v, list):
-            return v
+            return [str(origin) for origin in v]
         return ["http://localhost:5173", "http://localhost:80", "http://localhost"]
 
     @field_validator("database_url", mode="after")

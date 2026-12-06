@@ -98,7 +98,7 @@ def corrections_to_rows(res: AnyResult) -> list[CorrectionRow]:
     ]
 
 
-def _jv(v):
+def _jv(v: Any) -> Any:
     return TypeAdapter(object).dump_python(v, mode="json")
 
 
@@ -130,12 +130,12 @@ def artifact_from_row(row: ArtifactRow) -> Artifact:
     return Artifact.model_validate(row, from_attributes=True)
 
 
-def job_to_row(j: Job) -> JobRow:
+def job_to_row(j: Job[Any]) -> JobRow:
     d = j.model_dump(exclude={"payload", "last_error"})
     return JobRow(**d, payload=_j(j.payload), last_error=_j(j.last_error))
 
 
-def job_from_row(row: JobRow) -> Job:
+def job_from_row(row: JobRow) -> Job[JobPayload]:
     d = {
         c: getattr(row, c)
         for c in (

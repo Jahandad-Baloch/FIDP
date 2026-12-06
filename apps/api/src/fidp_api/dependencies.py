@@ -9,8 +9,8 @@ from typing import Annotated, Any
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from fidp_contracts.errors import ErrorCode, make_error
-from fidp_contracts.settings import Role
-from fidp_contracts.views import TokenClaims, UserProfile
+from fidp_contracts.settings import Role, UserProfile
+from fidp_contracts.views import TokenClaims
 from sqlalchemy import and_, select
 from sqlalchemy.orm import Session
 

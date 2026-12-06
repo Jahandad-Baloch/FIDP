@@ -4,6 +4,7 @@ Scored by match quality x context (label proximity, region), with explicit ambig
 
 import re
 from dataclasses import dataclass, field
+from typing import Any
 
 from fidp_contracts.alignment import AlignerConfig, ScalarBinding
 from fidp_contracts.layout import WordRegion
@@ -35,7 +36,7 @@ class Cand:
     context: float = 0.8
     note: str | None = None
     score: float = 0.0
-    bbox: tuple = (0, 0, 0, 0)
+    bbox: tuple[float, float, float, float] = (0.0, 0.0, 0.0, 0.0)
 
 
 @dataclass
@@ -58,7 +59,12 @@ def _label_lines(view: LayoutView, patterns: list[str]) -> list[tuple[int, int]]
     ]
 
 
-def _context(binding, label_lines, page, idx) -> float:
+def _context(
+    binding: ScalarBinding,
+    label_lines: list[tuple[int, int]],
+    page: int,
+    idx: int,
+) -> float:
     if not binding.label_patterns:
         return 0.8
     for p, i in label_lines:
@@ -70,7 +76,15 @@ def _context(binding, label_lines, page, idx) -> float:
     return 0.4
 
 
-def _make(view, wids, quality, origin, binding, label_lines, note=None) -> Cand:
+def _make(
+    view: LayoutView,
+    wids: list[str],
+    quality: float,
+    origin: str,
+    binding: ScalarBinding,
+    label_lines: list[tuple[int, int]],
+    note: str | None = None,
+) -> Cand:
     ws = [view.word[i] for i in wids]
     c = Cand(
         wids,
@@ -93,7 +107,12 @@ def _make(view, wids, quality, origin, binding, label_lines, note=None) -> Cand:
     return c
 
 
-def collect(view: LayoutView, binding: ScalarBinding, value, cfg: AlignerConfig) -> list[Cand]:
+def collect(
+    view: LayoutView,
+    binding: ScalarBinding,
+    value: Any,
+    cfg: AlignerConfig,
+) -> list[Cand]:
     labels = _label_lines(view, binding.label_patterns)
     out: list[Cand] = []
     t = binding.type
@@ -218,7 +237,7 @@ def _drop_subsets(cands: list[Cand]) -> list[Cand]:
     return keep
 
 
-def _dist(c: Cand, near) -> float:
+def _dist(c: Cand, near: tuple[int, tuple[float, float, float, float]]) -> float:
     page, rect = near
     cy, ny = (c.bbox[1] + c.bbox[3]) / 2, (rect[1] + rect[3]) / 2
     return abs(c.page - page) * 10_000 + abs(cy - ny)
@@ -227,10 +246,10 @@ def _dist(c: Cand, near) -> float:
 def align_scalar(
     view: LayoutView,
     binding: ScalarBinding,
-    value,
+    value: Any,
     cfg: AlignerConfig,
     evidence_lines: set[str] | None = None,
-    prefer_near=None,
+    prefer_near: tuple[int, tuple[float, float, float, float]] | None = None,
 ) -> ScalarResult:
     cands = collect(view, binding, value, cfg)
     cands = [c for c in cands if c.quality >= cfg.scalar_min or c.origin == "kv_mismatch"]
@@ -256,12 +275,11 @@ def align_scalar(
             candidates=[c.word_ids for c in near[: cfg.max_ambiguous_candidates]],
             note=f"{len(near)} equally plausible locations",
         )
-    chosen = min(
-        near,
-        key=(lambda c: _dist(c, prefer_near))
-        if prefer_near
-        else (lambda c: (c.page, c.line_idx, c.x0)),
-    )
+    if prefer_near is not None:
+        anchor = prefer_near
+        chosen = min(near, key=lambda c: _dist(c, anchor))
+    else:
+        chosen = min(near, key=lambda c: (c.page, c.line_idx, c.x0))
     exact = chosen.origin in ("kv", "scan") and chosen.quality >= cfg.exact_text
     # Using c.score for ranking/disambiguation, but report exact quality (1.0)
     # when an exact match has valid context (>= 0.8) so scalars are not

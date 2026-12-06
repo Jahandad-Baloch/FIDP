@@ -107,7 +107,7 @@ def _json_default(obj: Any) -> Any:
 
 
 def generate_json_export(
-    result: ExtractionResult | dict[str, Any],
+    result: ExtractionResult[Any, Any] | dict[str, Any],
     profile: ExportProfile = ExportProfile.CLEAN,
     include_provenance: bool = False,
 ) -> bytes:
@@ -300,7 +300,7 @@ def generate_xlsx_export(data: dict[str, Any], mapping: ExportColumnMapping) -> 
 
 
 def export_document_result(
-    result: ExtractionResult | dict[str, Any],
+    result: ExtractionResult[Any, Any] | dict[str, Any],
     doc_type: DocumentType,
     fmt: ExportFormat,
     mapping: ExportColumnMapping | None = None,

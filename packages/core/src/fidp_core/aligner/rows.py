@@ -23,13 +23,13 @@ from .view import LayoutView
 
 
 # ---- field-level comparison
-def parse_json_value(ftype: str, v: Any):
+def parse_json_value(ftype: str, v: Any) -> Any:
     if v is None:
         return None
     return {"amount": to_decimal, "date": to_date}.get(ftype, str)(v)
 
 
-def parse_cell_text(ftype: str, text: str, cfg: AlignerConfig):
+def parse_cell_text(ftype: str, text: str, cfg: AlignerConfig) -> Any:
     if ftype == "amount":
         return parse_amount(text, cfg.amount)
     if ftype == "date":
@@ -37,7 +37,7 @@ def parse_cell_text(ftype: str, text: str, cfg: AlignerConfig):
     return text
 
 
-def pair_score(ftype: str, jp, cp, cfg: AlignerConfig) -> float:
+def pair_score(ftype: str, jp: Any, cp: Any, cfg: AlignerConfig) -> float:
     """0..1 similarity between a parsed JSON value and a parsed cell value."""
     if jp is None or cp is None:
         return 0.0
@@ -86,7 +86,11 @@ def _evidence_lines(evidence: dict[str, list[str]], base: str, i: int) -> set[st
 
 
 def score_matrix(
-    items, rows, binding: ArrayBinding, cfg: AlignerConfig, evidence
+    items: list[dict[str, Any]],
+    rows: list[TableRow],
+    binding: ArrayBinding,
+    cfg: AlignerConfig,
+    evidence: dict[str, list[str]],
 ) -> list[list[float]]:
     fields = binding.fields
     jp = [{f: parse_json_value(fb.type, it.get(f)) for f, fb in fields.items()} for it in items]
@@ -144,7 +148,13 @@ def monotone_match(S: list[list[float]], thr: float) -> dict[int, int]:
 
 
 # ---- field linking
-def _confidence(status: LinkStatus, sim: float, row_score: float, item: ItemResult, cfg) -> float:
+def _confidence(
+    status: LinkStatus,
+    sim: float,
+    row_score: float,
+    item: ItemResult,
+    cfg: AlignerConfig,
+) -> float:
     if status == LinkStatus.EXACT:
         c = 0.97 + 0.03 * min(1.0, row_score)
         if item.twin:
@@ -154,7 +164,12 @@ def _confidence(status: LinkStatus, sim: float, row_score: float, item: ItemResu
     return round(c * (0.85 if item.out_of_order else 1.0), 4)
 
 
-def link_fields(item_json: dict, res: ItemResult, binding: ArrayBinding, cfg: AlignerConfig):
+def link_fields(
+    item_json: dict[str, Any],
+    res: ItemResult,
+    binding: ArrayBinding,
+    cfg: AlignerConfig,
+) -> None:
     row = res.row
     for f, fb in binding.fields.items():
         jv = item_json.get(f)
@@ -190,7 +205,14 @@ def link_fields(item_json: dict, res: ItemResult, binding: ArrayBinding, cfg: Al
         )
 
 
-def _swap_candidate(item_json, f, fb, row, binding, cfg) -> FieldResult | None:
+def _swap_candidate(
+    item_json: dict[str, Any],
+    f: str,
+    fb: FieldBinding,
+    row: TableRow,
+    binding: ArrayBinding,
+    cfg: AlignerConfig,
+) -> FieldResult | None:
     """JSON says 'deposit 344.22' but the row has it in the withdrawn column -> flag a likely swap."""
     if fb.type != "amount":
         return None
@@ -216,10 +238,10 @@ def _swap_candidate(item_json, f, fb, row, binding, cfg) -> FieldResult | None:
 def align_array(
     view: LayoutView,
     binding: ArrayBinding,
-    items: list[dict],
+    items: list[dict[str, Any]],
     cfg: AlignerConfig,
     evidence: dict[str, list[str]] | None = None,
-):
+) -> tuple[list[ItemResult], list[str]]:
     evidence = evidence or {}
     table = view.table(binding.table_kind)
     rows = [r for r in (table.rows if table else []) if r.kind in binding.row_kinds]

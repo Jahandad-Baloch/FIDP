@@ -10,8 +10,9 @@ from __future__ import annotations
 import copy
 import random
 import zlib
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 from fidp_contracts.evaluation import EvalCase
 
@@ -39,9 +40,9 @@ def _walk(node: Any, rng: random.Random, rate: float) -> Any:
     return node
 
 
-def make_noise_extractor(rate: float, seed: int):
+def make_noise_extractor(rate: float, seed: int) -> Callable[[EvalCase, Path], dict[str, Any]]:
     def extract(case: EvalCase, pdf: Path) -> dict[str, Any]:
         rng = random.Random(seed ^ zlib.crc32(case.case_id.encode()))
-        return _walk(copy.deepcopy(case.truth.expected_extraction), rng, rate)
+        return cast(dict[str, Any], _walk(copy.deepcopy(case.truth.expected_extraction), rng, rate))
 
     return extract

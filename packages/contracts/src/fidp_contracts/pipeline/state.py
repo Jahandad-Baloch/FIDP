@@ -80,7 +80,7 @@ class HitlDecision(Contract):
     decided_at: datetime | None = None
 
     @model_validator(mode="after")
-    def _rules(self):
+    def _rules(self) -> "HitlDecision":
         if self.action == HitlAction.EDIT_AND_APPROVE and self.result_version is None:
             raise ValueError("edit_and_approve requires result_version")
         if self.action == HitlAction.REJECT and not (self.comment or "").strip():

@@ -20,9 +20,12 @@ from fidp_contracts.doctypes.bank_statement import BankStatementExtraction, Bank
 from fidp_contracts.doctypes.base import DocumentType
 from fidp_contracts.doctypes.invoice import InvoiceExtraction, InvoiceResult
 from fidp_contracts.evaluation import EvalCase, EvalDataset
+from fidp_contracts.layout import LayoutIndex
 from fidp_contracts.provenance import LinkStatus
+from fidp_contracts.results import ValidationReport
 from fidp_contracts.settings import HitlPolicy
 from fidp_core.aligner import align_document, build_field_meta
+from fidp_core.aligner.engine import AlignmentOutput
 from fidp_core.doctypes import get_profile
 from fidp_core.doctypes.bank_statement import build_document_info as stmt_info
 from fidp_core.doctypes.invoice import build_document_info as inv_info
@@ -37,7 +40,7 @@ ARRAY_PTR = {DocumentType.BANK_STATEMENT: "/transactions", DocumentType.INVOICE:
 
 
 # ---- operators: fn(extraction, rng, doc_type) -> mutated pointers -------------
-def _flip_digit(ex, rng, dt):
+def _flip_digit(ex: dict[str, Any], rng: random.Random, dt: DocumentType) -> list[str]:
     if dt == DocumentType.BANK_STATEMENT:
         i = rng.randrange(len(ex["transactions"]))
         t = ex["transactions"][i]
@@ -55,7 +58,7 @@ def _flip_digit(ex, rng, dt):
     return [ptr]
 
 
-def _swap_columns(ex, rng, dt):
+def _swap_columns(ex: dict[str, Any], rng: random.Random, dt: DocumentType) -> list[str]:
     cands = [i for i, t in enumerate(ex["transactions"]) if t.get("withdrawal")]
     i = rng.choice(cands)
     t = ex["transactions"][i]
@@ -63,21 +66,21 @@ def _swap_columns(ex, rng, dt):
     return [f"/transactions/{i}/deposit", f"/transactions/{i}/withdrawal"]
 
 
-def _drop_row(ex, rng, dt):
+def _drop_row(ex: dict[str, Any], rng: random.Random, dt: DocumentType) -> list[str]:
     key = "transactions" if dt == DocumentType.BANK_STATEMENT else "line_items"
     i = rng.randrange(len(ex[key]))
     ex[key].pop(i)
     return [f"{ARRAY_PTR[dt]}/{i}"]
 
 
-def _duplicate_row(ex, rng, dt):
+def _duplicate_row(ex: dict[str, Any], rng: random.Random, dt: DocumentType) -> list[str]:
     key = "transactions" if dt == DocumentType.BANK_STATEMENT else "line_items"
     i = rng.randrange(len(ex[key]))
     ex[key].insert(i + 1, copy.deepcopy(ex[key][i]))
     return [f"{ARRAY_PTR[dt]}/{i + 1}"]
 
 
-def _fabricate_row(ex, rng, dt):
+def _fabricate_row(ex: dict[str, Any], rng: random.Random, dt: DocumentType) -> list[str]:
     key = "transactions" if dt == DocumentType.BANK_STATEMENT else "line_items"
     i = rng.randrange(len(ex[key]))
     row = copy.deepcopy(ex[key][i])
@@ -89,20 +92,20 @@ def _fabricate_row(ex, rng, dt):
     return [f"{ARRAY_PTR[dt]}/{i + 1}"]
 
 
-def _reorder_rows(ex, rng, dt):
+def _reorder_rows(ex: dict[str, Any], rng: random.Random, dt: DocumentType) -> list[str]:
     key = "transactions" if dt == DocumentType.BANK_STATEMENT else "line_items"
     i = rng.randrange(len(ex[key]) - 1)
     ex[key][i], ex[key][i + 1] = ex[key][i + 1], ex[key][i]
     return [f"{ARRAY_PTR[dt]}/{i}", f"{ARRAY_PTR[dt]}/{i + 1}"]
 
 
-def _perturb_total(ex, rng, dt):
+def _perturb_total(ex: dict[str, Any], rng: random.Random, dt: DocumentType) -> list[str]:
     field = "closing_balance" if dt == DocumentType.BANK_STATEMENT else "total"
     ex[field] = f"{float(ex[field]) + rng.choice([-7.0, 7.0, 0.5]):.2f}"
     return [f"/{field}"]
 
 
-def _typo_description(ex, rng, dt):
+def _typo_description(ex: dict[str, Any], rng: random.Random, dt: DocumentType) -> list[str]:
     key = "transactions" if dt == DocumentType.BANK_STATEMENT else "line_items"
     i = rng.randrange(len(ex[key]))
     d = ex[key][i]["description"]
@@ -112,7 +115,9 @@ def _typo_description(ex, rng, dt):
 
 
 # (name, fn, critical, statement_only)
-OPERATORS: list[tuple[str, Callable, bool, bool]] = [
+OPERATORS: list[
+    tuple[str, Callable[[dict[str, Any], random.Random, DocumentType], list[str]], bool, bool]
+] = [
     ("flip_digit", _flip_digit, True, False),
     ("swap_columns", _swap_columns, True, True),
     ("drop_row", _drop_row, True, False),
@@ -155,13 +160,13 @@ class MutationSuiteReport(BaseModel):
     clean_review_pending_median: float
 
 
-def _validate(ex: dict, dt: DocumentType):
+def _validate(ex: dict[str, Any], dt: DocumentType) -> ValidationReport:
     if dt == DocumentType.BANK_STATEMENT:
         return validate_bank_statement(BankStatementExtraction.model_validate(ex))
     return validate_invoice(InvoiceExtraction.model_validate(ex))
 
 
-def _flags(out) -> tuple[bool, list[str]]:
+def _flags(out: AlignmentOutput) -> tuple[bool, list[str]]:
     ptrs = [p for p, line in out.provenance.links.items() if line.status in FLAGGED]
     ptrs += list(out.report.unmatched_items)
     flagged = bool(ptrs) or bool(out.report.missing_rows)
@@ -182,7 +187,9 @@ def _localized(
     return any(anchor in missing_rows for anchor in clean_anchors.values())
 
 
-def _clean_review_pending(case: EvalCase, layout, out, val) -> int:
+def _clean_review_pending(
+    case: EvalCase, layout: LayoutIndex, out: AlignmentOutput, val: ValidationReport
+) -> int:
     dt = case.spec.document_type
     ex = case.truth.expected_extraction
     res: BankStatementResult | InvoiceResult

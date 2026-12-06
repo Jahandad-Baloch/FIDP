@@ -45,7 +45,7 @@ class PipelineDefinition(Contract):
     edges: list[PipelineEdge]
 
     @model_validator(mode="after")
-    def _edges_reference_nodes(self):
+    def _edges_reference_nodes(self) -> "PipelineDefinition":
         ids = [n.node_id for n in self.nodes]
         if len(ids) != len(set(ids)):
             raise ValueError("duplicate node_id in pipeline definition")

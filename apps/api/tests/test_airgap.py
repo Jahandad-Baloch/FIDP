@@ -69,7 +69,7 @@ def _create_minimal_pdf() -> bytes:
     return buf.getvalue()
 
 
-def test_airgap_local_provider_isolation(tmp_path: Path, socket_monitor):
+def test_airgap_local_provider_isolation(tmp_path: Path, socket_monitor) -> None:
     """Verify that running extraction with local provider makes zero external connections."""
     db_file = tmp_path / "airgap_test.db"
     engine = create_engine(f"sqlite:///{db_file}")

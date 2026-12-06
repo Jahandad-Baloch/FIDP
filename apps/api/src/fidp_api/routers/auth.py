@@ -14,13 +14,13 @@ from fidp_contracts.settings import (
     PrivacyPolicy,
     Role,
     UiPreferences,
+    UserProfile,
 )
 from fidp_contracts.views import (
     LoginRequest,
     PasswordChangeRequest,
     TokenResponse,
     UserCreateRequest,
-    UserProfile,
     UserUpdateRequest,
 )
 from sqlalchemy import select

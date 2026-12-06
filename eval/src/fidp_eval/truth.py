@@ -12,11 +12,13 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any
 
 import pdfplumber
 from fidp_contracts.common import Rect
 from fidp_contracts.evaluation import GroundTruthLink
 from reportlab.pdfbase.pdfmetrics import stringWidth
+from reportlab.pdfgen import canvas
 
 
 class TruthCaptureError(RuntimeError):
@@ -48,13 +50,31 @@ class DrawLedger:
     def _record(self, x0: float, x1: float, y: float, text: str, size: float, tag: str) -> None:
         self.spans.append(DrawnSpan(self.page, tag, text, x0, x1, self.H - y, size))
 
-    def draw(self, c, x, y, text, *, font: str, size: float, tag: str | None = None) -> None:
+    def draw(
+        self,
+        c: canvas.Canvas,
+        x: float,
+        y: float,
+        text: str,
+        *,
+        font: str,
+        size: float,
+        tag: str | None = None,
+    ) -> None:
         c.drawString(x, y, text)
         if tag:
             self._record(x, x + stringWidth(text, font, size), y, text, size, tag)
 
     def draw_right(
-        self, c, x_right, y, text, *, font: str, size: float, tag: str | None = None
+        self,
+        c: canvas.Canvas,
+        x_right: float,
+        y: float,
+        text: str,
+        *,
+        font: str,
+        size: float,
+        tag: str | None = None,
     ) -> None:
         c.drawRightString(x_right, y, text)
         if tag:
@@ -62,7 +82,15 @@ class DrawLedger:
             self._record(x_right - w, x_right, y, text, size, tag)
 
     def mark_subspan(
-        self, x, y, text, *, font: str, size: float, tag: str, tokens: tuple[int, int]
+        self,
+        x: float,
+        y: float,
+        text: str,
+        *,
+        font: str,
+        size: float,
+        tag: str,
+        tokens: tuple[int, int],
     ) -> None:
         """Record a truth span for an inclusive token slice of an already-drawn line."""
         toks = text.split()
@@ -98,7 +126,7 @@ def capture_truth(
                 f"{s.tag} (page {s.page}, baseline_top={s.baseline_top:.2f}): "
                 f"expected {expected}, captured {got}"
             )
-        lines: dict[float, list[dict]] = {}
+        lines: dict[float, list[dict[str, Any]]] = {}
         for w in band:
             lines.setdefault(round(w["top"], 1), []).append(w)
         rects: list[Rect] = [

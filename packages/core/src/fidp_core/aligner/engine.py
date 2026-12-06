@@ -13,7 +13,7 @@ from fidp_contracts.results import FieldMeta, FieldSource
 
 from ..pointers import get_ptr, iter_leaves
 from .rows import align_array
-from .scalars import align_scalar
+from .scalars import ScalarResult, align_scalar
 from .view import LayoutView
 
 LINKED = {LinkStatus.EXACT, LinkStatus.FUZZY, LinkStatus.MANUAL, LinkStatus.DERIVED}
@@ -154,10 +154,10 @@ def align_document(
 
 
 def scalar_link(
-    view,
+    view: LayoutView,
     node_id: NodeId,
-    r,
-    evidence,
+    r: ScalarResult,
+    evidence: dict[str, list[str]],
     pointer: str,
     cfg: AlignerConfig,
 ) -> Link:
@@ -197,7 +197,14 @@ def scalar_link(
 
 
 def _report(
-    links, ptype, n_items, n_matched, unmatched, missing, untracked, timings
+    links: dict[str, Link],
+    ptype: dict[str, str],
+    n_items: int,
+    n_matched: int,
+    unmatched: list[str],
+    missing: list[str],
+    untracked: list[str],
+    timings: dict[str, float],
 ) -> AlignmentReport:
     by_status: dict[str, int] = {}
     by_type: dict[str, FieldTypeStats] = {}
@@ -224,9 +231,11 @@ def _report(
     )
 
 
-def build_field_meta(out: AlignmentOutput, existing: dict | None = None) -> dict:
+def build_field_meta(
+    out: AlignmentOutput, existing: dict[str, FieldMeta] | None = None
+) -> dict[str, FieldMeta]:
     """FieldMeta for every linked pointer; alignment is one component of the composite confidence."""
-    meta = {}
+    meta: dict[str, FieldMeta] = {}
     for p, link in out.provenance.links.items():
         old = (existing or {}).get(p)
         meta[p] = (

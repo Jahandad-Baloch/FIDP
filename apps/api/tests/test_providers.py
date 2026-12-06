@@ -13,7 +13,7 @@ from fidp_contracts.llm import LlmRequest
 from fidp_contracts.settings import LlmProvider, LlmSelection
 
 
-def test_fake_provider_deterministic_completion():
+def test_fake_provider_deterministic_completion() -> None:
     payload = {
         "institution": "Royal Bank",
         "opening_balance": "500.00",
@@ -39,7 +39,7 @@ def test_fake_provider_deterministic_completion():
     assert resp.latency_ms == 15
 
 
-def test_credential_vault_roundtrip():
+def test_credential_vault_roundtrip() -> None:
     vault = CredentialVault(master_key="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=")
     raw_key = "sk-live-secret-key-12345678"
 
@@ -51,7 +51,7 @@ def test_credential_vault_roundtrip():
     assert decrypted.get_secret_value() == raw_key
 
 
-def test_schema_retry_loop_success_after_repair():
+def test_schema_retry_loop_success_after_repair() -> None:
     """Verify that corrupt JSON is fed back to the model and repaired within max_repairs."""
     provider = FakeProvider(corrupt_json_times=1)
     selection = LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna")
@@ -71,7 +71,7 @@ def test_schema_retry_loop_success_after_repair():
     assert resp.usage.input_tokens > 0
 
 
-def test_schema_retry_loop_exceeds_max_repairs():
+def test_schema_retry_loop_exceeds_max_repairs() -> None:
     """Verify that failing to validate after max_repairs raises ProviderCallError."""
     provider = FakeProvider(corrupt_json_times=3)
     selection = LlmSelection(provider=LlmProvider.OPENAI, model="gpt-6-luna")

@@ -318,7 +318,7 @@ def _handle_terminal_state(
 
 def execute_process_document(
     session: Session,
-    job: Job,
+    job: Job[Any],
     payload: ProcessDocumentJob,
     storage: Storage | None = None,
 ) -> None:
@@ -513,7 +513,7 @@ def execute_process_document(
 
 def execute_batch_submit(
     session: Session,
-    job: Job,
+    job: Job[Any],
     payload: BatchSubmitJob,
     storage: Storage | None = None,
     batch_client: BatchProviderClient | None = None,
@@ -594,7 +594,7 @@ def execute_batch_submit(
 
 def execute_poll_provider_batch(
     session: Session,
-    job: Job,
+    job: Job[Any],
     payload: PollProviderBatchJob,
     worker_id: str,
     storage: Storage | None = None,

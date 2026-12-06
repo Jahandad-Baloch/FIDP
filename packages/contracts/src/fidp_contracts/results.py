@@ -131,7 +131,7 @@ class ExtractionResult[PayloadT: BaseModel, DocTypeT](Contract):
     approval: Approval = Approval()
 
     @model_validator(mode="after")
-    def _ids_consistent(self) -> "ExtractionResult":
+    def _ids_consistent(self) -> "ExtractionResult[PayloadT, DocTypeT]":
         """node_id for a pointer must agree across node_ids, field_meta and provenance."""
         for ptr, meta in self.field_meta.items():
             nid = self.node_ids.get(ptr)

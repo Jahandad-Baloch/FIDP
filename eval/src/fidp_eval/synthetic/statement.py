@@ -135,8 +135,14 @@ def _draw_header(c: canvas.Canvas, y: float) -> None:
 
 
 def _draw_rows(
-    c, rows, y, gap_after=None, *, ledger: DrawLedger | None = None, row_offset: int = 0
-):
+    c: canvas.Canvas,
+    rows: list[ROW],
+    y: float,
+    gap_after: int | None = None,
+    *,
+    ledger: DrawLedger | None = None,
+    row_offset: int = 0,
+) -> float:
     """Identical drawing to v1; optionally tag every cell into the ledger."""
     c.setFont("Helvetica", 8)
     for i, (d, desc, cont, w, dep, bal) in enumerate(rows):

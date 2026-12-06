@@ -28,7 +28,7 @@ def enqueue(
     idempotency_key: str | None = None,
     policy: RetryPolicy | None = None,
     now: datetime | None = None,
-) -> Job:
+) -> Job[JobPayload]:
     """Insert a job. With an idempotency key, a second enqueue returns the existing job instead."""
     now = now or utcnow()
     if idempotency_key:
@@ -75,7 +75,7 @@ def reschedule(
     worker_id: str,
     fence_token: int,
     now: datetime | None = None,
-) -> Job:
+) -> Job[JobPayload]:
     """Return a polling job cleanly to QUEUED for a future run_after without counting as a retry failure."""
     ts = now or utcnow()
     row = _get(s, job_id)
@@ -104,7 +104,7 @@ def claim(
     kinds: list[JobKind] | None = None,
     lease_duration_s: float = DEFAULT_LEASE_DURATION_S,
     now: datetime | None = None,
-) -> Job | None:
+) -> Job[JobPayload] | None:
     now = now or utcnow()
     stale_cutoff = now - timedelta(seconds=lease_duration_s)
 
@@ -229,7 +229,7 @@ def complete(
     worker_id: str | None = None,
     fence_token: int | None = None,
     now: datetime | None = None,
-) -> Job:
+) -> Job[JobPayload]:
     """Marks job complete with lease guard to prevent delayed workers from overwriting reassigned jobs."""
     row = _get(s, job_id)
 
@@ -311,7 +311,7 @@ def fail(
     *,
     policy: RetryPolicy | None = None,
     now: datetime | None = None,
-) -> Job:
+) -> Job[JobPayload]:
     """Retry with exponential backoff when the error is retryable and attempts remain; otherwise fail."""
     now, policy = now or utcnow(), policy or RetryPolicy()
     row = _get(s, job_id)

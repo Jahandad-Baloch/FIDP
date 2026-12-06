@@ -8,7 +8,7 @@ from fidp_core.geometry.layout_adapter import layout_from_geometry_dict
 FIX = Path(__file__).parent / "fixtures"
 
 
-def test_layout_adapter_on_geometry_index_output():
+def test_layout_adapter_on_geometry_index_output() -> None:
     d = json.loads((FIX / "synthetic_index.json").read_text())
     ix = layout_from_geometry_dict(d)
     assert len(ix.pages) == 2 and len(ix.tables) == 1

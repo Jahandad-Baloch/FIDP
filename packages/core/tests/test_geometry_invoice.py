@@ -90,7 +90,7 @@ def invoice_index(tmp_path: Path) -> GeometryIndex:
 # packages/core/tests/test_geometry_invoice.py (Lines 91-103)
 
 
-def test_invoice_table_and_rows_detected(invoice_index: GeometryIndex):
+def test_invoice_table_and_rows_detected(invoice_index: GeometryIndex) -> None:
     assert invoice_index.table_kind == "line_items"
     assert len(invoice_index.rows) == 3
     assert all(r.kind == "line_item" for r in invoice_index.rows)
@@ -105,14 +105,14 @@ def test_invoice_table_and_rows_detected(invoice_index: GeometryIndex):
     assert Decimal(amt_val) == Decimal("300.00")
 
 
-def test_invoice_summary_key_values(invoice_index: GeometryIndex):
+def test_invoice_summary_key_values(invoice_index: GeometryIndex) -> None:
     assert len(invoice_index.label_values) >= 2
     norms = [kv["label_norm"] for kv in invoice_index.label_values]
     assert any("subtotal" in n for n in norms)
     assert any("total" in n for n in norms)
 
 
-def test_invoice_layout_adapter_conversion(invoice_index: GeometryIndex):
+def test_invoice_layout_adapter_conversion(invoice_index: GeometryIndex) -> None:
     layout = layout_from_geometry_dict(invoice_index.to_dict())
     assert len(layout.tables) == 1
     t = layout.tables[0]

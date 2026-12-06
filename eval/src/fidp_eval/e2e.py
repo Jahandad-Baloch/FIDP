@@ -19,7 +19,7 @@ import time
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from statistics import fmean
-from typing import Any
+from typing import Any, cast
 
 import httpx
 from fidp_contracts.common import new_id, utcnow
@@ -137,12 +137,12 @@ class E2EClient:
                 data=data,
             )
         r.raise_for_status()
-        return r.json()
+        return cast(dict[str, Any], r.json())
 
     def detail(self, doc_id: str) -> dict[str, Any]:
         r = self.c.get(f"/api/v1/documents/{doc_id}")
         r.raise_for_status()
-        return r.json()
+        return cast(dict[str, Any], r.json())
 
     def wait_terminal(self, doc_id: str, *, expected_run_id: str | None) -> dict[str, Any]:
         t0 = time.monotonic()

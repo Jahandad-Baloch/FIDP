@@ -2,7 +2,7 @@
 """Document intake and management endpoints."""
 
 import hashlib
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
 from fidp_contracts.artifacts import Artifact, ArtifactKind
@@ -633,7 +633,7 @@ def execute_bulk_action(
     return BulkActionResponse(results=results)
 
 
-def _llm_from_run_config(config: dict | None) -> LlmSelection | None:
+def _llm_from_run_config(config: dict[str, Any] | None) -> LlmSelection | None:
     if not config or not isinstance(config.get("llm"), dict):
         return None
     try:

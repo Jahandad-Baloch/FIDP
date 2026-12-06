@@ -1,6 +1,8 @@
 # FILE: eval/src/fidp_eval/score.py
 """Scoring for the evaluation harness: does each JSON value link to the right place in the PDF?"""
 
+from typing import Any
+
 from fidp_contracts.alignment import LayoutProfile
 from fidp_contracts.common import Rect
 from fidp_contracts.evaluation import EvalFailure, EvalMetrics, FieldScore, GroundTruth
@@ -27,7 +29,7 @@ def rects_iou(a: list[Rect], b: list[Rect]) -> float:
     return inter / union if union > 0 else 0.0
 
 
-def pointer_types(profile: LayoutProfile, extraction: dict) -> dict[str, str]:
+def pointer_types(profile: LayoutProfile, extraction: dict[str, Any]) -> dict[str, str]:
     out: dict[str, str] = {s.pointer: str(s.type) for s in profile.scalars}
     for b in profile.arrays:
         for i, _ in enumerate(get_ptr(extraction, b.pointer) or []):
@@ -37,7 +39,7 @@ def pointer_types(profile: LayoutProfile, extraction: dict) -> dict[str, str]:
     return out
 
 
-def linkable_pointers(profile: LayoutProfile, extraction: dict) -> set[str]:
+def linkable_pointers(profile: LayoutProfile, extraction: dict[str, Any]) -> set[str]:
     """Pointers that can legitimately carry a link: profile-bound, non-derived,
     non-container, AND holding a non-null value in the extraction.
 
@@ -60,7 +62,7 @@ def score_alignment(
     truth: GroundTruth,
     ptypes: dict[str, str],
     *,
-    extraction: dict | None = None,
+    extraction: dict[str, Any] | None = None,
     iou_threshold: float = 0.5,
     unjudged_pointers: set[str] | None = None,
 ) -> tuple[EvalMetrics, list[EvalFailure]]:

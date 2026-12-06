@@ -30,7 +30,7 @@ def usage_summary(s: Session, user_id: str, from_day: date, to_day: date) -> Usa
         .scalars()
         .all()
     )
-    agg: dict[tuple, UsageRecord] = {}
+    agg: dict[tuple[date, str, str], UsageRecord] = {}
     for r in rows:
         k = (r.started_at.date(), r.provider, r.model)
         u = agg.setdefault(

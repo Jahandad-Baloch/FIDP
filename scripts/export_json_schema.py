@@ -184,7 +184,8 @@ def discover(package: str) -> Discovered:
 
 
 def _defs_of(schema: dict[str, Any]) -> dict[str, Any]:
-    return schema.pop("$defs", {})
+    defs = schema.pop("$defs", None)
+    return defs if isinstance(defs, dict) else {}
 
 
 def _merge_def(defs: dict[str, Any], name: str, schema: dict[str, Any], origin: str) -> None:

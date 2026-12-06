@@ -131,7 +131,7 @@ def build_post_extract_graph() -> Any:
     return graph
 
 
-def build_postgres_checkpointer(database_url: str) -> BaseCheckpointSaver:
+def build_postgres_checkpointer(database_url: str) -> BaseCheckpointSaver[Any]:
     """Constructs a persistent PostgresSaver if PostgreSQL is configured, with graceful fallback."""
     serde = _build_checkpoint_serde()
     try:
@@ -163,7 +163,7 @@ def build_postgres_checkpointer(database_url: str) -> BaseCheckpointSaver:
 class PipelineRunner:
     """Orchestrates full, pre-extract, and post-extract pipeline execution."""
 
-    def __init__(self, checkpointer: BaseCheckpointSaver | None = None) -> None:
+    def __init__(self, checkpointer: BaseCheckpointSaver[Any] | None = None) -> None:
         self.checkpointer = checkpointer or MemorySaver(serde=_build_checkpoint_serde())
         self.graph = build_pipeline_graph().compile(
             checkpointer=self.checkpointer,

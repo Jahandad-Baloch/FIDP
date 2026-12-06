@@ -11,7 +11,9 @@ from fidp_contracts.settings import HitlPolicy
 from fidp_core.pointers import get_ptr
 
 
-def compute_review_items(result: ExtractionResult, policy: HitlPolicy) -> list[ReviewItem]:
+def compute_review_items(
+    result: ExtractionResult[Any, Any], policy: HitlPolicy
+) -> list[ReviewItem]:
     reasons: dict[str, set[ReviewReason]] = {}
     extraction_data: Any = (
         result.extraction.model_dump(mode="python")
@@ -19,7 +21,7 @@ def compute_review_items(result: ExtractionResult, policy: HitlPolicy) -> list[R
         else (result.extraction or {})
     )
 
-    def add(ptr: str, why: ReviewReason):
+    def add(ptr: str, why: ReviewReason) -> None:
         reasons.setdefault(ptr, set()).add(why)
 
     for ptr, meta in result.field_meta.items():
@@ -78,7 +80,7 @@ def compute_review_items(result: ExtractionResult, policy: HitlPolicy) -> list[R
 
 
 def summarize(items: list[ReviewItem]) -> ReviewSummary:
-    def n(reason):
+    def n(reason: ReviewReason) -> int:
         return sum(1 for i in items if reason in i.reasons)
 
     return ReviewSummary(

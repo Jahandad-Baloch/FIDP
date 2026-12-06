@@ -6,7 +6,7 @@ import json
 import time
 from collections.abc import Callable
 from contextlib import suppress
-from typing import Any
+from typing import Any, Protocol
 
 from fidp_api.db.models import RunNodeRow
 from fidp_api.pipeline.context import bind_pipeline_context, get_pipeline_context
@@ -21,12 +21,14 @@ from sqlalchemy import select, text
 from ..tracing import get_current_trace_id, start_span
 
 
-def audit_node(kind: NodeKind, node_id: str) -> Callable:
+class PipelineNode(Protocol):
+    def __call__(self, state: PipelineState) -> PipelineState: ...
+
+
+def audit_node(kind: NodeKind, node_id: str) -> Callable[[PipelineNode], PipelineNode]:
     """Wraps a LangGraph node function with timing, persistence, and PostgreSQL NOTIFY."""
 
-    def decorator(
-        func: Callable[[PipelineState], PipelineState],
-    ) -> Callable[[PipelineState], PipelineState]:
+    def decorator(func: PipelineNode) -> PipelineNode:
         @functools.wraps(func)
         def wrapper(state: PipelineState) -> PipelineState:
             bind_pipeline_context(state.run_id)
