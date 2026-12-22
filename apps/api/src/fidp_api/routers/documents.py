@@ -4,7 +4,7 @@
 import hashlib
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, File, Form, HTTPException, Query, UploadFile, status
+from fastapi import APIRouter, Depends, File, Form, Header, HTTPException, Query, UploadFile, status
 from fidp_contracts.artifacts import Artifact, ArtifactKind
 from fidp_contracts.common import Paged, new_id, utcnow
 from fidp_contracts.doctypes import DocumentType, DocumentTypeChoice
@@ -61,6 +61,8 @@ from ..dependencies import (
     require_role,
     tenant_filter,
 )
+from ..rate_limit import enforce_tenant_rate_limit
+from ..settings import get_settings
 from ..storage import Storage
 from ..tracing import get_current_otel_traceparent, get_current_trace_id, parse_traceparent
 
@@ -68,12 +70,18 @@ router = APIRouter(prefix="/api/v1/documents", tags=["documents"])
 _BATCH_SUPPORTED_PROVIDERS = {LlmProvider.OPENAI, LlmProvider.ANTHROPIC, LlmProvider.GOOGLE}
 
 
-@router.post("", response_model=DocumentRecord, status_code=status.HTTP_201_CREATED)
+@router.post(
+    "",
+    response_model=DocumentRecord,
+    status_code=status.HTTP_201_CREATED,
+    dependencies=[Depends(enforce_tenant_rate_limit)],
+)
 async def upload_document(
     file: Annotated[UploadFile, File(...)],
     profile: Annotated[UserProfile, Depends(require_role(Role.ADMIN, Role.REVIEWER))],
     db: Annotated[Session, Depends(get_db)],
     storage: Annotated[Storage, Depends(get_storage)],
+    idempotency_key: Annotated[str | None, Header(alias="Idempotency-Key")] = None,
     requested_type: Annotated[DocumentTypeChoice, Form()] = "auto",
     priority: Annotated[int, Form()] = 0,
     processing_mode: Annotated[ProcessingMode, Form()] = ProcessingMode.REALTIME,
@@ -87,6 +95,43 @@ async def upload_document(
         raise HTTPException(status_code=400, detail="Uploaded file is empty.")
     sha256 = hashlib.sha256(content).hexdigest()
     user_id, org_id = get_tenant_scope(profile)
+    scoped_idem_key = (
+        f"upload:{org_id or user_id}:{idempotency_key.strip()}"
+        if idempotency_key and idempotency_key.strip()
+        else None
+    )
+    # 1. HTTP Idempotency-Key replay check (before reading/storing bytes)
+    if scoped_idem_key:
+        prior_job = (
+            db.execute(select(JobRow).where(JobRow.idempotency_key == scoped_idem_key))
+            .scalars()
+            .first()
+        )
+        if prior_job and isinstance(prior_job.payload, dict):
+            prior_doc_id = prior_job.payload.get("document_id")
+            if prior_doc_id:
+                prior_doc = db.get(DocumentRow, prior_doc_id)
+                if prior_doc and prior_doc.deleted_at is None:
+                    return document_from_row(prior_doc)
+
+    # 2. Queue depth backpressure guard (503 + Retry-After)
+    active_depth = int(
+        db.execute(
+            select(func.count())
+            .select_from(JobRow)
+            .where(JobRow.status.in_([JobStatus.QUEUED.value, JobStatus.RUNNING.value]))
+        ).scalar_one()
+    )
+    max_depth = get_settings().max_queue_depth
+    if active_depth >= max_depth:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail=make_error(
+                ErrorCode.PROVIDER_UNAVAILABLE,
+                f"Work queue saturated ({active_depth}/{max_depth} active jobs). Retry shortly.",
+            ).model_dump(mode="json"),
+            headers={"Retry-After": "30"},
+        )
 
     # Resolve settings + effective LLM once, before dedupe handling:
     # the rerun branch needs llm/hitl/privacy too.
@@ -202,6 +247,7 @@ async def upload_document(
                 ),
                 # Preserve the stored priority; the form default (0) must not downgrade it.
                 priority=existing.priority,
+                idempotency_key=scoped_idem_key,
                 now=now,
             )
             db.commit()
@@ -495,7 +541,9 @@ def get_document_detail(
     )
 
 
-@router.post("/bulk", response_model=BulkActionResponse)
+@router.post(
+    "/bulk", response_model=BulkActionResponse, dependencies=[Depends(enforce_tenant_rate_limit)]
+)
 def execute_bulk_action(
     req: BulkActionRequest,
     db: Annotated[Session, Depends(get_db)],

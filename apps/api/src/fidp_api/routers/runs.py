@@ -41,6 +41,7 @@ from ..dependencies import (
     get_tenant_scope,
     tenant_filter,
 )
+from ..rate_limit import enforce_tenant_rate_limit
 from ..settings import get_settings
 
 router = APIRouter(prefix="/api/v1", tags=["runs"])
@@ -134,7 +135,11 @@ def list_document_runs(
     return summaries
 
 
-@router.post("/runs/{run_id}/resume", status_code=status.HTTP_200_OK)
+@router.post(
+    "/runs/{run_id}/resume",
+    status_code=status.HTTP_200_OK,
+    dependencies=[Depends(enforce_tenant_rate_limit)],
+)
 def resume_run(
     run_id: str,
     decision: HitlDecision,

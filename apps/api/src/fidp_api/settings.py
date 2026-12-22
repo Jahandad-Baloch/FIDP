@@ -38,6 +38,10 @@ class AppSettings(BaseSettings):
     jwt_secret: SecretStr | None = None
     jwt_ttl_s: int = Field(default=3600, ge=60)
 
+    # Rate Limiting & Backpressure
+    rate_limit_rpm: int = Field(default=120, ge=0)  # 0 disables per-tenant RPM limit
+    max_queue_depth: int = Field(default=1000, ge=1)
+
     # CORS
     cors_origins: Annotated[list[str], NoDecode] = [
         "http://localhost:5173",

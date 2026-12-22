@@ -4,7 +4,7 @@
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 [![Python](https://img.shields.io/badge/Python-3.13-3776AB.svg?logo=python)](https://python.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.6-3178C6.svg?logo=typescript)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7.0-3178C6.svg?logo=typescript)](https://www.typescriptlang.org/)
 [![Docker](https://img.shields.io/badge/Docker-Production%20Stack-2496ED.svg?logo=docker)](docker-compose.yml)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1.svg?logo=postgresql)](https://www.postgresql.org/)
 [![CI](https://github.com/Jahandad-Baloch/FIDP/actions/workflows/ci.yml/badge.svg)](https://github.com/Jahandad-Baloch/FIDP/actions/workflows/ci.yml)
@@ -19,6 +19,15 @@
 
 FIDP is a self-hosted, contract-first, human-in-the-loop platform for extracting, validating, aligning, and auditing structured data from digital bank statements and invoices. **FIDP Studio** is its React review workspace.
 
+## Control-Plane & Inference Systems Architecture
+
+FIDP implements a self-hosted **AI inference & document control plane** designed for strict correctness, multi-tenant isolation, and sovereign deployments:
+
+- **AuthN/AuthZ & Secrets Vault:** `scrypt` password hashing, HS256 JWT + `HttpOnly` sessions, `admin`/`reviewer`/`viewer` RBAC, `org_id`/`user_id` tenant isolation across DB and SSE streams, Fernet-encrypted API key vault (`FIDP_MASTER_KEY`), and configurable PII masking.
+- **Inference Gateway & Metering:** Provider-agnostic routing (**Cohere `/v2/chat`**, OpenAI, Anthropic, Google Gemini, OpenRouter, local **vLLM/Ollama**), 50%-discounted async **Batch API** pipeline (`pre_extract` / `post_extract` graph split), bounded schema self-repair retries, and per-call token/latency/error/cost metering (`llm_calls`).
+- **Concurrency, Rate Limiting & Backpressure:** PostgreSQL `SELECT ... FOR UPDATE SKIP LOCKED` work queue with monotonic `fence_token` split-brain protection, lease heartbeats, `Idempotency-Key` intake replay safety, per-tenant sliding-window rate limiting (`429` + `Retry-After`), queue-depth backpressure (`503`), and optimistic concurrency (`409` vs `422`).
+- **Sovereign & Air-Gap Observability:** `FIDP_SOVEREIGN_MODE` endpoint host allowlisting, W3C `traceparent` propagation linking FastAPI → Postgres (`Psycopg`) → Worker → `httpx` LLM spans in **OpenTelemetry / Jaeger** (zero outbound calls when disabled), and 5 CI gates (Ruff, Mypy, `import-linter`, Pydantic→TS schema parity, zero-AGPL license audit).
+
 ## Why it's built this way
 
 - **LLMs extract, code verifies.** Arithmetic balance chains, totals reconciliation, and chronology checks run deterministically, so a model that swaps a deposit for a withdrawal is caught instead of reaching the ledger.
@@ -27,6 +36,39 @@ FIDP is a self-hosted, contract-first, human-in-the-loop platform for extracting
 - **Boring infrastructure on purpose.** PostgreSQL `SKIP LOCKED` job queue, `LISTEN/NOTIFY` for live SSE, and no separate broker. Zero AGPL dependencies.
 - **Air-gap safe observability.** An in-DB LLM call ledger always runs; OpenTelemetry/Jaeger export is a strict no-op unless configured.
 - **Provider-agnostic.** Cohere, OpenAI, Anthropic, Gemini, or local vLLM, swapped with no code changes, plus ~50% cheaper batch mode.
+
+## Benchmarks & Guardrail Evaluation (`eval/`)
+
+FIDP evaluates its geometry, alignment, and deterministic verification pipeline across three tiers using a renderer-captured `DrawLedger` ground-truth harness (`eval/src/fidp_eval/truth.py`) — never circular `GeometryIndex` self-truth:
+
+### Tier 1 — Deterministic Alignment & Latency (`gold` Splits)
+
+| Dataset | Docs | Scored Links | Link Precision | Link Recall | Coverage | Mean IoU | Row Match | Aligner Time | Total (Geom + Align) | Report |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :--- |
+| `ds_bank_statement_gold` | 1 | 98 | **100.0%** | **100.0%** | **100.0%** | **1.00** | **100.0%** | 22.0 ms | 112.5–128.2 ms | [scorecard](eval/reports/bank_statement_scorecard.md) |
+| `ds_invoice_gold` | 3 | 69 | **100.0%** | **100.0%** | **100.0%** | **1.00** | **100.0%** | 4.5–5.8 ms | 22.9–39.2 ms | [scorecard](eval/reports/invoice_scorecard.md) |
+
+*Every PR in CI enforces `STATEMENT_GATES` (`P/R/Coverage/Row ≥ 95%`, `IoU ≥ 0.85`), `INVOICE_GATES` (`P/Row ≥ 90%`, `R/Coverage ≥ 85%`, `IoU ≥ 0.70`), plus parametric `hard` splits (`statement_hard.json`, `invoice_hard.json`).*
+
+### Tier 2 — Mutation Robustness ("Code Verifies" Gate)
+
+Seeded LLM-class corruptions injected into oracle extractions (`45` runs across `8` operators, [`eval/reports/mutations_scorecard.md`](eval/reports/mutations_scorecard.md)):
+
+- **Critical-Error Detection Recall:** **100.0%** (`33/33` caught across `flip_digit`, `swap_columns`, `drop_row`, `duplicate_row`, `fabricate_row`, `perturb_total`; CI gate ≥ 95%)
+- **Error Localization Rate:** **81.8%** (`100%` pointer/row localization on `flip_digit`, `swap_columns`, `drop_row`, `fabricate_row`, `perturb_total`)
+- **Clean-Control False Positives:** **0** (CI gate = 0)
+
+### Tier 3 — Live Multi-Page Bank Statement Model Comparison (`e2e`)
+
+End-to-end API → Worker → Provider runs on two sanitized 2-page Scotiabank statements (`ds_demo_statements_e2e`, `17` transactions each; non-gating):
+
+| Provider / Model | Mean Extraction Acc. | `case_stmt_aug_2026` | `case_stmt_nov_2024` | Latency Range | Guardrail Outcome |
+| :--- | :---: | :--- | :--- | :---: | :--- |
+| `openrouter/nvidia/nemotron-3.5-super-vl:free` | **89.9%** | `100.0%` · Validation `PASS` · `0` pending | `79.8%` · Validation `PASS` · `0` pending | 98.0–112.5 s | Clean extraction auto-passed `aug_2026`; `nov_2024` surfaced for review |
+| `cohere/command-a-03-2025` | **84.8%** | `97.1%` · `FAIL (balance_chain, summary_totals)` · `4` pending | `72.5%` · `FAIL (summary_totals)` · `10` pending | **13.8–31.7 s** | **100%** of column-swap/totals errors caught & routed to HITL |
+| `cohere/command-a-plus-05-2026` | **78.4%** | `77.0%` · Validation `PASS` · `31` pending | `79.8%` · Validation `PASS` · `0` pending | 54.3–74.7 s | `31` low-confidence/unlinked pointers flagged in Review Queue |
+
+*Key takeaway: `command-a-03-2025` ran **3.5–7× faster** than `nemotron-3.5-super-vl:free` while reaching `97.1%` on `aug_2026`; when it misclassified incoming deposits as withdrawals, deterministic `balance_chain` and `summary_totals` checks blocked ERP export and isolated the exact rows for human repair.*
 
 ## Tour
 
